@@ -11,11 +11,42 @@ both Audio_Stim and Visual_Stim are populated and the GLM regresses the distract
 out — identical to the explicit-cue exporter, just fed by the latent closed loop.
 """
 
+from collections import defaultdict
+
 import numpy as np
 import torch
 
 from .export import RNNSessionExporter, ExportConfig      # noqa: F401 (ExportConfig re-exported)
 from rnn.task_latent import CTX_VISUAL
+
+
+def balance_trials(glm_data_dict, keys=('context', 'choice', 'outcome'),
+                   rng=None, verbose=False):
+    """
+    Subsample a per-trial glm_data_dict to EQUAL counts per (keys) cell so the GLM
+    is not biased by any condition. With keys=(context, choice, outcome) the two
+    contexts end up with identical trial counts AND identical L/R-choice and
+    correct/incorrect distributions — the balanced test battery the paper (and the
+    CPI comparison) requires: context differences can't then be confounded by a
+    choice/outcome imbalance, and neither context is over-fit.
+
+    Returns (balanced_dict re-indexed 0..M-1, per_cell_n, n_cells).
+    """
+    rng = np.random.default_rng(0) if rng is None else rng
+    cells = defaultdict(list)
+    for k, td in glm_data_dict.items():
+        cells[tuple(int(td[key]) for key in keys)].append(k)
+    per_cell = min(len(v) for v in cells.values())
+    keep = []
+    for ks in cells.values():
+        keep += list(rng.choice(ks, per_cell, replace=False))
+    keep.sort()
+    if verbose:
+        print(f'  [balance] {len(cells)} cells x {per_cell} = {len(keep)} trials '
+              f'(from {len(glm_data_dict)}); keys={keys}')
+        for c in sorted(cells):
+            print(f'    {c}: {len(cells[c])} -> {per_cell}')
+    return {j: glm_data_dict[k] for j, k in enumerate(keep)}, per_cell, len(cells)
 
 
 def _stim_codes(context, side, dist_side):

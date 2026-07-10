@@ -86,6 +86,8 @@ GLM readout (~1–1.5 min per GLM fit; the recurrent readout fits 4 models, the 
    and takes `coupling_gain = FDE(coupling) − FDE(no-coupling)` — the same quantity the
    `network_pc*` lesions estimate, in 2 fits. This also matches the pipeline's real
    two-model structure. `run_lesion_models` is still available via `fit(run_lesion=True)`.
+   **Validated in Phase 1 §1.2:** the nested gain tracks the canonical `network_pc`
+   lesion at **r = 0.972** (bias +0.004 ± 0.036), so the fast version is used for the sweep.
 
 2. **Irrelevant modality = uninformative random-side DISTRACTOR, not pure noise.** With
    the irrelevant channel as pure noise, the network can infer context *within* a trial
@@ -111,6 +113,74 @@ GLM readout (~1–1.5 min per GLM fit; the recurrent readout fits 4 models, the 
 5. **Poisson observation noise on the exported deconv** (`observation_noise='poisson'`,
    `SimulatedNeurons` precedent) so per-unit FDE is realistic (~0.1–0.3) rather than the
    near-deterministic ~0.8 you get injecting the smooth rate directly.
+
+## Phase 1 — analysis hardening (pre-sweep; no retraining)
+
+Four analyses added to `GLMReadout` and surfaced as panels in notebook 04, each
+callable at every future sweep point. Driver: `analysis/phase1_hardening.py`
+(writes `report/phase1_results.pkl`, `report/phase1_metrics.csv`, and the figures);
+regression test: `tests/test_phase1_regression.py`. Run on `results/RNN/latent_v1_rec`
+(+ its feedforward twin as the floor). **No RNN retraining** — the only compute is
+GLM re-fits (§1.2 lesion, §1.3 per-context, §1.1 leave-one-out). **Each finding was put
+through an adversarial audit** (5 independent skeptics recomputing from the pkls); it
+caught a decisive self-prediction confound in §1.1 (below) and sharpened the caveats on
+§1.2–1.4 — those corrections are baked into the numbers reported here.
+
+- **§1.1 block coupling — the "double dissociation" is a self-prediction artifact at
+  this recurrence level (corrected via leave-one-out).** The naive `block_coupling()`
+  (self-inclusive subpopulation PCA) shows CI units predicted **5.4×** better by CI-net
+  coupling (0.209 vs 0.039) and CD units **4.9×** better by CD-net (0.434 vs 0.089),
+  with `|CPI|` scaling CD-net gain **+0.84** / CI-net **−0.20** — the sign+ratio of the
+  real Fig 4. **An adversarial audit found this is a leakage artifact:** the coupling
+  PCs are fit on `Y[:, class_mask]`, which **includes the target unit itself** (a CD
+  unit is 1/8 of the CD PCA, and the lag-0 basis carries its instantaneous activity),
+  so the within-class diagonal is inflated by units predicting themselves. The
+  leakage-corrected **`block_coupling_loo()`** (target excluded from its own class's
+  PCA; 24 single-unit refits) **collapses the effect**: CI-net→CI 0.209→**0.032** (now
+  *below* the off-diagonal 0.039, ratio **0.82×** — the CI "backbone" arm vanishes),
+  CD-net→CD 0.434→**0.121** (vs 0.089, ratio **1.36×** — only a weak CD "periphery" arm
+  survives, 7/8 CD units); the correlations flip to **both positive** (CI-net +0.55,
+  CD-net +0.48). **So the backbone/periphery architecture is NOT cleanly present at this
+  single dense (L1=0) recurrence point** — testing whether it *emerges with recurrence*
+  is exactly the sweep's job, now with the leave-one-out test as the standard.
+  Regression test locks both the raw numbers and the qualitative collapse. Coupling is
+  also DIRECTIONAL evidence (magnitudes inflated vs data ~0.06–0.09; decision 4).
+
+- **§1.2 `validate_coupling_lesion()` — nested gain vs the canonical lesion.** The
+  fast nested coupling gain (`FDE_coupling − FDE_base`, 2 fits) is validated against
+  the canonical per-group `network_pc` lesion from `run_lesion_models` (13 refits),
+  via Pearson correlation + Bland–Altman. Result: **r = 0.972**, Bland–Altman bias
+  **+0.004 ± 0.036** (near-zero, tight limits of agreement) — the two agree, so the
+  cheap 2-fit nested gain is **trustworthy for the sweep**. Audit caveat: both quantities
+  share the identical full-coupling FDE term, so raw r overstates independence; the
+  **partial correlation controlling for FDE_coupling is 0.82** (still strong), and the
+  near-zero Bland–Altman bias — the genuinely informative part, since a different baseline
+  reference is all that differs — is the primary evidence.
+
+- **§1.3 `weak_vs_strong_cd()` — weak-form vs strong-form (remapping) CD.** The joint
+  model's per-context FDE cannot tell "silent in one context" from "active in both
+  with different tuning", so this fits a **separate GLM per context** and reads each
+  high-`|CPI|` unit's FDE in its non-preferred context. Current `latent_v1_rec`: all
+  **8 CD units are visual-preferring** (the modality asymmetry Phase 2 §2.1 fixes),
+  **7 weak-form** (silent in audio) + **1 candidate strong-form/remapping** (unit 62:
+  held-out test FDE 0.12 visual / 0.14 audio when fit separately). Audit caveat: that
+  single strong-form call is **estimator-marginal** (its independent 3-fold CV FDE is
+  0.095, just below the 0.1 cut) and "silent in audio" is a threshold definition — several
+  "weak" units carry sub-threshold audio tuning; treat n_strong=1 as a fragile n=1 and use
+  the `strong_robust_cd_mask` (test AND CV > 0.1) for a conservative count. The joint
+  `(FDE_visual, FDE_audio)` ratio-artifact guard scatter flags **7/8** as one-context-only
+  — but it **over-flags**: it can't see remapping, and the per-context fits are what
+  definitively rescue unit 62 (its audio tuning is real, just invisible to the shared-weight
+  joint model). The two are complementary and both tracked at every sweep point.
+
+- **§1.4 `hidden_dimensionality()` — participation ratio + k90.** On the smoothed
+  activity the GLM analyzes (suppresses per-unit Poisson shot noise): recurrent
+  **PR 17.4 / k90 53** vs feedforward **PR 26.7 / k90 60** — the recurrent net is
+  **lower-dimensional**, matching Kong's manifold prediction (more recurrence → lower-D).
+  Corroborated on responsive-only units (**PR rec 13.4 < ff 20.7**). Audit caveats: the
+  gap is **de-noising-specific** — on the raw Poisson deconv both nets sit near **PR ~62**
+  (shot noise inflates PR toward n_units), so cite PR only on the smoothed signal; and it
+  is a **single seed** — the monotone "recurrence → lower-D" claim needs the sweep.
 
 ## Status / caveat
 

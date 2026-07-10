@@ -138,6 +138,103 @@ else:
     ax.set_title("Sub-population coupling (CI-net vs CD-net)"); ax.legend(); plt.tight_layout(); plt.show()
 '''
 
+P1_SETUP = '''\
+# PHASE 1 — analysis hardening. Fast items (§1.1 block coupling, §1.4 dimensionality)
+# are recomputed live from the pkls export_and_read just wrote; the slow items
+# (§1.2 canonical lesion, §1.3 per-context CD fits) are loaded from the driver's
+# saved results — run `python analysis/phase1_hardening.py` once to (re)generate them.
+import pickle
+from readout.glm_readout import GLMReadout, ReadoutConfig
+rd_rec = GLMReadout(RESULTS, mouse_ID=C.MOUSE_ID, date=C.DATE_TAG+"_rec", config=ReadoutConfig())
+rd_ff  = GLMReadout(RESULTS, mouse_ID=C.MOUSE_ID, date=C.DATE_TAG+"_ff",  config=ReadoutConfig())
+P1_PKL = os.path.join(RNN_ROOT, "report", "phase1_results.pkl")
+P1 = None
+if os.path.exists(P1_PKL):
+    with open(P1_PKL, "rb") as f: P1 = pickle.load(f)
+    print("loaded", P1_PKL)
+else:
+    print("NO phase1_results.pkl — run  python analysis/phase1_hardening.py  for §1.2/§1.3 panels")
+'''
+
+P1_BLOCK = '''\
+# §1.1 backbone(CI)/periphery(CD) block coupling. The RAW block_coupling reads the
+# shared-PCA subpop pkls but is CONFOUNDED by self-prediction (the target unit is in
+# its own class PCA), inflating the diagonal. The regression check locks the raw
+# (leaky) numbers; the trustworthy result is block_coupling_loo (leave-target-out).
+bc = rd_rec.block_coupling(verbose=True)
+_exp = dict(mean_gain_ci_on_ci=0.209, mean_gain_cd_on_ci=0.039, mean_gain_ci_on_cd=0.089,
+            mean_gain_cd_on_cd=0.434, corr_abscpi_gain_ci=-0.202, corr_abscpi_gain_cd=0.838)
+for k,v in _exp.items(): assert abs(bc[k]-v) < 0.005, (k, bc[k], v)
+print("RAW (leaky) reproduces: CI %.1fx / CD %.1fx  <-- self-prediction artifact"%(bc["diag_ratio_ci"], bc["diag_ratio_cd"]))
+# leakage-corrected: prefer the driver's cached result; else recompute (24 refits, ~4 min)
+bl = P1.get("block_loo") if P1 else None
+if bl is None:
+    bl = rd_rec.block_coupling_loo(verbose=True)
+print("CORRECTED (leave-target-out): CI %.2fx (backbone gone) / CD %.2fx (weak periphery) | corr(|CPI|,CInet)=%+.2f corr(|CPI|,CDnet)=%+.2f"%(
+    bl["diag_ratio_ci"], bl["diag_ratio_cd"], bl["corr_abscpi_gain_ci"], bl["corr_abscpi_gain_cd"]))
+xp=np.arange(2); w=0.36
+fig,ax=plt.subplots(1,2,figsize=(11,4.4),sharey=True)
+for a,blk,ttl in [(ax[0],bc,"RAW (self-inclusive PCA)"),(ax[1],bl,"CORRECTED (leave-target-out)")]:
+    B=blk["block_matrix"]; E=blk["block_matrix_sem"]
+    a.bar(xp-w/2,B[:,0],w,yerr=E[:,0],color="tab:blue",label="CI-net source",capsize=3)
+    a.bar(xp+w/2,B[:,1],w,yerr=E[:,1],color="tab:red",label="CD-net source",capsize=3)
+    a.set_xticks(xp); a.set_xticklabels(["CI units","CD units"]); a.legend(fontsize=8)
+    a.set_title("%s\\nCI %.2fx / CD %.2fx"%(ttl, blk["diag_ratio_ci"], blk["diag_ratio_cd"]), fontsize=9)
+ax[0].set_ylabel("mean coupling gain (ΔFDE)")
+plt.tight_layout(); plt.show()
+print("The 5x double dissociation is a SELF-PREDICTION artifact; corrected it largely collapses.")
+print("Coupling is also DIRECTIONAL evidence — magnitudes inflated vs data (~0.06-0.09).")
+'''
+
+P1_DIM = '''\
+# §1.4 hidden-activity dimensionality (participation ratio + k90), rec vs feedforward
+dr = rd_rec.hidden_dimensionality(); df = rd_ff.hidden_dimensionality()
+drr = rd_rec.hidden_dimensionality(responsive_only=True); dfr = rd_ff.hidden_dimensionality(responsive_only=True)
+print("all-128:   PR rec=%.1f ff=%.1f | k90 rec=%d ff=%d"%(dr["participation_ratio"],df["participation_ratio"],dr["k90"],df["k90"]))
+print("responsive: PR rec=%.1f ff=%.1f  (fairer population)"%(drr["participation_ratio"],dfr["participation_ratio"]))
+fig,ax=plt.subplots(1,2,figsize=(8,3.8))
+ax[0].bar(["rec","ff"],[dr["participation_ratio"],df["participation_ratio"]],color=["tab:green","tab:gray"],edgecolor="k"); ax[0].set_title("participation ratio (all 128)")
+ax[1].bar(["rec","ff"],[dr["k90"],df["k90"]],color=["tab:green","tab:gray"],edgecolor="k"); ax[1].set_title("k90")
+plt.tight_layout(); plt.show()
+print("recurrent LOWER-D than feedforward — consistent with Kong. CAVEATS: gap is de-noising-")
+print("specific (raw-deconv PR ~62 for BOTH), and this is a SINGLE seed (monotonicity needs the sweep).")
+'''
+
+P1_LESION = '''\
+# §1.2 nested coupling gain vs canonical network_pc lesion (loaded from driver pkl)
+if P1 and "lesion" in P1:
+    l=P1["lesion"]; resp=l["responsive"]; x=l["nested_gain"][resp]; y=l["lesion_gain"][resp]
+    print("corr(nested, canonical)=%.3f (partial, ctrl shared FDE_cpl=%.2f) | Bland-Altman bias=%+.3f SD=%.3f"%(
+        l["corr"], l.get("partial_corr", float("nan")), l["ba_mean_diff"], l["ba_sd_diff"]))
+    fig,ax=plt.subplots(1,2,figsize=(10,4))
+    ax[0].scatter(x,y,s=24,c="tab:purple",edgecolor="k",lw=0.3); lim=max(0.02,float(np.nanmax(np.r_[x,y]))*1.05)
+    ax[0].plot([0,lim],[0,lim],":",color="gray"); ax[0].set_xlim(0,lim); ax[0].set_ylim(0,lim)
+    ax[0].set_xlabel("nested ΔFDE"); ax[0].set_ylabel("canonical Σ network_pc lesion ΔFDE"); ax[0].set_title("r=%.3f"%l["corr"])
+    d=x-y; m=(x+y)/2; ax[1].scatter(m,d,s=24,c="tab:purple",edgecolor="k",lw=0.3)
+    for yy,ls in [(l["ba_mean_diff"],"-"),(l["ba_loa"][0],"--"),(l["ba_loa"][1],"--")]: ax[1].axhline(yy,ls=ls,color="k",lw=0.8)
+    ax[1].set_xlabel("mean of gains"); ax[1].set_ylabel("nested - canonical"); ax[1].set_title("Bland-Altman")
+    plt.tight_layout(); plt.show()
+else:
+    print("no lesion results — run  python analysis/phase1_hardening.py")
+'''
+
+P1_WEAKSTRONG = '''\
+# §1.3 weak-form (silent in non-preferred ctx) vs strong-form/remapping CD (from driver pkl)
+if P1 and "ws" in P1:
+    w=P1["ws"]; print("CD=%d = weak %d + candidate-remap %d (CV-robust %d) | ratio-artifact flags=%d"%(
+        w["n_cd"], w["n_weak_cd"], w["n_strong_cd"], w.get("n_strong_robust_cd",0), w["n_artifact"]))
+    cd_idx=np.where(w["cd_mask"])[0]; npf=w["fde_nonpref_fit"][cd_idx]; pf=w["fde_pref_fit"][cd_idx]
+    order=np.argsort(npf); strong=w["strong_cd_mask"][cd_idx][order]
+    fig,ax=plt.subplots(figsize=(6.8,4))
+    ax.bar(np.arange(len(cd_idx)),pf[order],color="lightsteelblue",label="preferred-ctx fit FDE")
+    ax.bar(np.arange(len(cd_idx)),npf[order],color=np.where(strong,"tab:red","lightgray"),
+           edgecolor="k",lw=0.3,label="non-preferred-ctx fit FDE")
+    ax.axhline(0.1,ls="--",color="k"); ax.set_xlabel("CD unit (sorted)"); ax.set_ylabel("FDE (per-context fit)")
+    ax.legend(fontsize=8); ax.set_title("weak vs strong-form CD"); plt.tight_layout(); plt.show()
+else:
+    print("no weak/strong results — run  python analysis/phase1_hardening.py")
+'''
+
 SUMMARY = '''\
 resp_r=res_rec["responsive"]; resp_f=res_ff["responsive"]
 checks = {
@@ -178,6 +275,25 @@ def build():
         ('code', SUBPOP),
         ('md', "## M2 (latent + navigation) done criteria"),
         ('code', SUMMARY),
+        ('md', "# Phase 1 — analysis hardening\\n\\n"
+               "Four hardening panels added before the recurrence sweep (M3). An adversarial "
+               "audit caught a **self-prediction confound** in the §1.1 block-coupling test "
+               "(the target unit was in its own class's coupling PCA); the corrected "
+               "leave-target-out result (`block_coupling_loo`) shows the apparent 5× double "
+               "dissociation largely **collapses** at this single dense recurrence level. "
+               "The block coupling (§1.1) and dimensionality (§1.4) are recomputed live; the "
+               "canonical lesion (§1.2), per-context CD split (§1.3), and the cached "
+               "leave-target-out fits load from `report/phase1_results.pkl` (produced by "
+               "`analysis/phase1_hardening.py` — re-fits GLMs, ~35 min, kept out of the notebook)."),
+        ('code', P1_SETUP),
+        ('md', "## §1.1 Backbone(CI)/periphery(CD) block-coupling double dissociation"),
+        ('code', P1_BLOCK),
+        ('md', "## §1.4 Hidden-activity dimensionality (participation ratio, k90)"),
+        ('code', P1_DIM),
+        ('md', "## §1.2 Nested coupling gain vs canonical network_pc lesion"),
+        ('code', P1_LESION),
+        ('md', "## §1.3 Weak-form vs strong-form (remapping) CD"),
+        ('code', P1_WEAKSTRONG),
     ]
     make_notebook(cells, os.path.join(HERE, "04_latent_navigation_readout.ipynb"))
 

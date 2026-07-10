@@ -23,9 +23,15 @@ Input channels (n_inputs = N_CORE + position block)
     1  audio_evidence     signed side*coh in audio context, distractor otherwise
     2  prev_choice        network's previous choice, +1 (R) / -1 (L), 0 on trial 0
     3  prev_reward        previous outcome, +1 rewarded / -1 not, 0 on trial 0
-    4  context_cue        signed +/-cue_gain (curriculum only; -> 0 for pure latent)
-    5  go_pulse           1.0 during the decision window
-   6..  position block (NAVIGATION axis) per position_mode: 'none' -> 0 channels;
+    4  cue_visual         one-hot context cue: cue_gain in visual blocks, 0 in audio
+    5  cue_audio          one-hot context cue: cue_gain in audio blocks, 0 in visual
+                          (SYMMETRIC two-channel cue — replaces the old signed cue so
+                           neither context is the "+" default; curriculum fades both to 0
+                           for pure latent inference. Fixes the visual-preference bias
+                           that a signed cue imprinted, so audio- and visual-preferring
+                           CD units can both appear in the GLM readout.)
+    6  go_pulse           1.0 during the decision window
+   7..  position block (NAVIGATION axis) per position_mode: 'none' -> 0 channels;
          'ramp' -> 1 corridor-progress ramp (weak monotonic tuning only);
          'placefields' -> n_place_fields Gaussian channels tiling the corridor, so
          units inherit LOCALIZED position-locked temporal responses (place fields) —
@@ -46,9 +52,10 @@ IDX_VISUAL   = 0
 IDX_AUDIO    = 1
 IDX_PREVCH   = 2
 IDX_PREVRW   = 3
-IDX_CUE      = 4
-IDX_GO       = 5
-N_CORE       = 6          # core channels; the position block starts at index N_CORE
+IDX_CUE_VIS  = 4          # symmetric two-channel context cue (one-hot per context)
+IDX_CUE_AUD  = 5
+IDX_GO       = 6
+N_CORE       = 7          # core channels; the position block starts at index N_CORE
 
 CTX_VISUAL = 1
 CTX_AUDIO  = 2
@@ -179,10 +186,11 @@ class LatentCrossModalTask:
         # feedback channels: constant across the trial
         x[:, :, IDX_PREVCH] = (cfg.feedback_amp * prev_choice)[:, None]
         x[:, :, IDX_PREVRW] = (cfg.feedback_amp * prev_reward)[:, None]
-        # curriculum cue (0 at pure latent)
+        # curriculum cue (0 at pure latent) — SYMMETRIC one-hot: each context drives
+        # its OWN channel positively, so neither context is the signed "+" default.
         if cue_gain != 0.0:
-            cue = np.where(is_vis, +cue_gain, -cue_gain)
-            x[:, :, IDX_CUE] = cue[:, None]
+            x[:, :, IDX_CUE_VIS] = np.where(is_vis, cue_gain, 0.0)[:, None]
+            x[:, :, IDX_CUE_AUD] = np.where(is_vis, 0.0, cue_gain)[:, None]
         # go pulse
         x[:, cfg.go_start:, IDX_GO] = cfg.go_amp
         # navigation: corridor progress -> position block starting at N_CORE
@@ -201,7 +209,8 @@ class LatentCrossModalTask:
         # noise on evidence + cue channels
         x[:, :, IDX_VISUAL] += cfg.input_noise * rng.standard_normal((B, T))
         x[:, :, IDX_AUDIO]  += cfg.input_noise * rng.standard_normal((B, T))
-        x[:, :, IDX_CUE]    += cfg.context_noise * rng.standard_normal((B, T))
+        x[:, :, IDX_CUE_VIS] += cfg.context_noise * rng.standard_normal((B, T))
+        x[:, :, IDX_CUE_AUD] += cfg.context_noise * rng.standard_normal((B, T))
 
         correct_side = (side > 0).astype(int)   # 0 = L, 1 = R
         meta = {

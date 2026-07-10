@@ -6,8 +6,8 @@ Work in `RNN_modeling/` (inside the `GLM_encoding_model` repo). Same rules as be
 The single-network latent/reward-inference readout (regime ii, notebooks 03–04) is validated: recurrent net matches mouse accuracy (~75%, matched across contexts), holds a decodable context belief, feedforward twin is a clean negative control (0 CD units). **New (verified by hand from the saved pkls, not yet in the code):** the backbone/periphery block-coupling dissociation already emerges — CI units are predicted ~5× better by other CI units, CD units ~5× better by other CD units, matching the sign and rough ratio of the real Fig 4. That is the scientific headline and it is currently uncomputed in the pipeline.
 
 But three issues make the current readout not yet sweep-ready, and this phase fixes them **before** M3:
-1. The 8 CD units are the **weak form** (readable in visual, ~silent in audio: every one has FDE_audio ≈ 0) and **all visual-preferring** — a modality asymmetry. Real CPI is symmetric.
-2. Latent units encode context as a **per-trial DC offset** (~96% of variance) the GLM structurally can't read; this was patched with place-field inputs, which inflates CI and makes CD count depend on an arbitrary `place_field_gain` knob.
+1. The 8 CD units are the **weak form** (readable in visual, ~silent in audio) and **all visual-preferring** — a modality asymmetry (real CPI is symmetric). **Now diagnosed (§2.1):** the network encodes audio symmetrically, so this is a GLM readout basis-mismatch, fixable cheaply without retraining.
+2. Context was originally encoded as a **per-trial DC offset** the GLM can't read. The place-field patch already largely fixed this — the shipped net is now ~93% *within-trial* variance (DC ~7%), symmetric across contexts — but the place-field crutch inflates CI and makes CD count depend on the `place_field_gain` knob (motivates §2.2).
 3. Coupling **magnitudes** are inflated (0.2–0.43 vs data 0.06–0.09) because recurrent noise is the only shared pathway — so model coupling is **directional/architectural evidence, not a quantitative anchor**. Bake that interpretation in; do not tune to match data magnitudes.
 
 > Ordering note (confirm with Akhil): the recommended path is fidelity-first (Phases 1→2→3). A faster proof-of-concept could run the Phase 3 sweep on the *current* readout, but CD counts would be knob-dependent and weak-form — flag that loudly if taking the fast path.
@@ -58,10 +58,26 @@ Add participation ratio and k90 (fraction of PCs for 90% variance) of the hidden
 
 ## Phase 2 — Readout fidelity (the root fixes; requires retraining)
 
-### 2.1 Diagnose and fix the modality asymmetry
-All CD units are visual-preferring with FDE_audio ≈ 0. First **diagnose**: (a) does the audio stimulus predictor group get meaningful weight in the GLM at all? (b) is audio-context activity genuinely present in the hidden units (decode audio evidence from hidden state) but GLM-unreadable, or is the network under-using audio? (c) is the asymmetry from the stimulus encoding — visual gratings map to a clean time-locked predictor while the audio code (`Audio_Stim` 0/90 vs `Visual_Stim` −90/90) does not? Make visual and audio enter **both** the network inputs and the `glm_data_dict` predictors symmetrically (same temporal profile, comparable stimulus coding). **Done:** CD units split roughly evenly between visual- and audio-preferring, or the residual asymmetry has a documented mechanistic reason.
+### 2.1 Fix the modality asymmetry — it's a GLM readout basis-mismatch, not a network deficit (no retraining)
+**Already diagnosed** from the shipped `latent_v1_rec` activity: audio is represented as strongly as visual *in the network*. Population decode from hidden activity (decision window, balanced, held-out):
 
-### 2.2 Give the trial genuine within-trial dynamics (root fix for the DC-offset / weak-CD problem)
+| decode | visual ctx | audio ctx |
+|---|---|---|
+| choice | 0.75 | 0.76 |
+| relevant evidence | 0.71 | 0.70 |
+| choice, per-trial DC removed | 0.61 | 0.61 |
+
+Audio and visual are symmetric — even with the per-trial DC offset removed (the part the GLM structurally can't read), audio choice/evidence stays as decodable as visual. But the fitted GLM assigns the audio stimulus predictors ~half the weight of the visual ones (**0.27 vs 0.50**), which zeroes FDE_audio for the 8 marginal CD units so they all read visual-preferring. Information linearly present but under-captured by the fitted bases = a **predictor basis-mismatch**, fixable in the export **without retraining**.
+
+**Fix in `readout/export_latent.py` / the `glm_data_dict` encoding:**
+1. **Symmetrize stimulus coding.** `visual_stim` is {−90, +90} (centered → clean contrast) but `audio_stim` is {0, 90} (not centered → weaker contrast predictor, baseline leaks into the intercept). Recode audio to ± around 0, matching visual.
+2. **Align audio onset / temporal support.** The synthetic kinematics turn visual on at frame 0 (sustained) and audio at ~frame 13 (`audio_start_frame`). Make the RNN's actual audio-evidence timing agree with the GLM's `audio_start_frame`, and give the audio and visual stimulus predictors matched temporal support.
+
+**Acceptance test:** re-run the readout and confirm (a) audio predictor weight climbs toward visual, (b) FDE_audio > 0.1 for audio-driven units, (c) CD splits ~50/50 visual/audio. **Guardrail:** the free-decode symmetry (0.61/0.61) is the ceiling the GLM should approach — you are surfacing audio that is already there, **not manufacturing it**.
+
+**Only if a gap survives the readout fix:** symmetrize the network inputs (match the two evidence channels' amplitude / noise / coherence scaling) and consider a gentle symmetrizing loss — but the decode says this is probably unnecessary. This item is cheap, needs no retraining, and is independent of §2.2 — run it alongside Phase 1.
+
+### 2.2 Give the trial genuine within-trial dynamics (for strong-form/remapping CD; reduce the place-field crutch)
 Redesign the trial from a near-instantaneous choice into a **temporal rollout** so units carry within-trial structure the GLM reads natively and context modulates *within-trial* coding:
 - Evidence streams in over the approach phase (frames ~0→125); the network **accumulates** toward a decision and commits at the turn (~frame 125); outcome at ITI (~140) — mirroring the real corridor→T→reward timeline.
 - Context gates **which modality's evidence is weighted**, so a context-modulated unit is active in both contexts with different tuning (strong-form CD / remapping) rather than silent in one.
@@ -69,7 +85,7 @@ Redesign the trial from a near-instantaneous choice into a **temporal rollout** 
 - Losses: choice at the turn; optionally an accumulation/evidence-decoding aux loss. Keep the reward-inference / latent-context machinery from regime ii.
 
 **Done (measurable):**
-- DC-offset fraction of per-unit variance drops substantially from ~96% (target: within-trial variance is a meaningful share).
+- Context-bearing structure is within-trial and GLM-readable (already ~93% of variance in the shipped net) but comes from **context-gated evidence** rather than the context-invariant place-field crutch.
 - Units pass FDE > 0.1 without heavy `place_field_gain` (target: comparable responsive count at gain ≈ 1).
 - A non-trivial fraction of CD units are **strong-form** (§1.3), spread across both modalities.
 - Behavior stays matched (~75% both contexts) and the feedforward twin stays at 0 CD (negative control preserved).
