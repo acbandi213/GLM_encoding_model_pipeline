@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from fef import config as C                             # noqa: E402
 from fef.design.predictors import FEFPredictorBuilder   # noqa: E402
-from fef.design import reparam                          # noqa: E402
+from fef.design import qc, reparam                      # noqa: E402
 from fef.fit import invariants                          # noqa: E402
 from fef.io import NHPSessionConverter                  # noqa: E402
 
@@ -265,3 +265,60 @@ def test_trial_subsetting_forbidden():
 def test_pupil_flag_refuses():
     with pytest.raises(NotImplementedError, match="pupil"):
         FEFPredictorBuilder(verbose=False, include_pupil=True)
+
+
+# ------------------------------------------------------------- qc module
+
+@pytest.fixture(scope="module")
+def staged_S(glm_S):
+    b = FEFPredictorBuilder(verbose=False)
+    return qc.stage_design(glm_S, b, monkey="S")
+
+
+def test_design_qc_verdicts_S(staged_S):
+    """0136a default design clears every hard QC bound through the REAL
+    staging path (stack_design_matrices z-scoring, not a hand-rolled one)."""
+    r = qc.design_qc(staged_S["X"], staged_S["names"], staged_S["pinfo"],
+                     staged_S["ctx_frames"], X_raw=staged_S["X_raw"],
+                     feature_group_size=staged_S["feature_group_size"])
+    assert r["full_rank"] and r["rank"] == r["n_cols"] == 228
+    assert np.isfinite(r["cond"])
+    assert r["alias_hard_ok"], (
+        f'{r["worst_alias_col"]} aliases ctx_main at |r|={r["max_alias_r"]:.3f}')
+    assert r["liveness_ok"], r["liveness_failures"]
+    assert r["feature_group_size_ok"]
+
+
+def test_design_qc_liveness_classes_S(staged_S):
+    r = qc.design_qc(staged_S["X"], staged_S["names"], staged_S["pinfo"],
+                     staged_S["ctx_frames"], X_raw=staged_S["X_raw"])
+    live = r["liveness"]
+    assert live["go"] == "sac_only" and live["delay"] == "sac_only"
+    assert live["jump"] == "pur_only"
+    for g in ("target", "movement", "direction_shared", "direction_diff",
+              "context", "eye_velocity"):
+        assert live[g] == "shared", f"{g}: {live[g]}"
+
+
+def test_degeneracy_report_S(glm_S):
+    b = FEFPredictorBuilder(verbose=False)
+    b.build(glm_S, monkey="S")
+    d = qc.degeneracy_report("0136a", "S", glm_S, builder=b, win_post=1500)
+    assert d["jump_levels"] == (-1.0, 1.0)
+    assert 0.4 < d["jump_forward_frac"] < 0.6          # era 1 ~50% forward
+    assert d["magnitude_levels_match_config"]
+    assert d["groups_dropped"] == ""
+    assert d["n_blocks"] == 2 and not d["is_repeated_block"]
+    assert np.isfinite(d["r_time_ctx"]) and abs(d["r_time_ctx"]) > 0.5
+
+
+def test_degeneracy_report_Y(glm_Y):
+    b = FEFPredictorBuilder(verbose=False)
+    b.build(glm_Y, monkey="Y")
+    d = qc.degeneracy_report("Ya_250619_s412", "Y", glm_Y, builder=b,
+                             win_post=1350)
+    assert len(d["jump_levels"]) == 1                  # all-backward pursuit
+    assert d["jump_forward_frac"] == 0.0
+    assert "jump" in d["groups_dropped"]
+    assert d["magnitude_levels_match_config"]
+    assert np.isfinite(d["r_time_ctx"])
