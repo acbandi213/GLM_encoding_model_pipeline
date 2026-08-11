@@ -1,0 +1,179 @@
+{
+  "S": {
+    "matrix_median_dgi_corr": {
+      "VS": 0.3749,
+      "SP": 0.3035,
+      "VP": 0.30345
+    },
+    "n_usable_qc": {
+      "VS": 2922,
+      "SP": 2840,
+      "VP": 2514
+    },
+    "diagonal_median_reliability": {
+      "V": 0.64835,
+      "S": 0.7746999999999999,
+      "P": 0.6130500000000001
+    },
+    "probe_level": {
+      "vs": {
+        "n_probes_ge5": 31,
+        "mean_of_medians": 0.3268709677419355,
+        "sem": 0.04039356502662498,
+        "lFEF": {
+          "n": 15,
+          "mean": 0.38695
+        },
+        "rFEF": {
+          "n": 16,
+          "mean": 0.27054687499999996
+        }
+      },
+      "sp": {
+        "n_probes_ge5": 32,
+        "mean_of_medians": 0.2921359375,
+        "sem": 0.03479414109021114,
+        "lFEF": {
+          "n": 16,
+          "mean": 0.28552500000000003
+        },
+        "rFEF": {
+          "n": 16,
+          "mean": 0.29874687499999997
+        }
+      },
+      "vp": {
+        "n_probes_ge5": 32,
+        "mean_of_medians": 0.312403125,
+        "sem": 0.03052806085693914,
+        "lFEF": {
+          "n": 16,
+          "mean": 0.24519687499999998
+        },
+        "rFEF": {
+          "n": 16,
+          "mean": 0.379609375
+        }
+      }
+    },
+    "_scope": "unit-level medians are SECONDARY; probe_level is the S2-compliant summary (probes with >=5 usable QC units)"
+  },
+  "Y": {
+    "matrix_median_dgi_corr": {
+      "VS": 0.36955,
+      "SP": 0.0886,
+      "VP": 0.06705
+    },
+    "n_usable_qc": {
+      "VS": 602,
+      "SP": 563,
+      "VP": 434
+    },
+    "diagonal_median_reliability": {
+      "V": 0.42395,
+      "S": 0.50025,
+      "P": 0.3893
+    },
+    "probe_level": {
+      "vs": {
+        "n_probes_ge5": 16,
+        "mean_of_medians": 0.28422499999999995,
+        "sem": 0.07892644769551797,
+        "lFEF": {
+          "n": 10,
+          "mean": 0.365435
+        },
+        "rFEF": {
+          "n": 6,
+          "mean": 0.148875
+        }
+      },
+      "sp": {
+        "n_probes_ge5": 16,
+        "mean_of_medians": 0.095421875,
+        "sem": 0.05029000542038439,
+        "lFEF": {
+          "n": 10,
+          "mean": 0.16983499999999999
+        },
+        "rFEF": {
+          "n": 6,
+          "mean": -0.02860000000000001
+        }
+      },
+      "vp": {
+        "n_probes_ge5": 16,
+        "mean_of_medians": 0.056475,
+        "sem": 0.0673601596210005,
+        "lFEF": {
+          "n": 10,
+          "mean": 0.048435000000000006
+        },
+        "rFEF": {
+          "n": 6,
+          "mean": 0.069875
+        }
+      }
+    },
+    "_scope": "unit-level medians are SECONDARY; probe_level is the S2-compliant summary (probes with >=5 usable QC units)"
+  },
+  "pooled": {
+    "matrix_median_dgi_corr": {
+      "VS": 0.374,
+      "SP": 0.2685,
+      "VP": 0.26695
+    },
+    "n_usable_qc": {
+      "VS": 3524,
+      "SP": 3403,
+      "VP": 2948
+    },
+    "diagonal_median_reliability": {
+      "V": 0.5996,
+      "S": 0.73755,
+      "P": 0.5627
+    },
+    "probe_level": {
+      "vs": {
+        "n_probes_ge5": 47,
+        "mean_of_medians": 0.3123531914893617,
+        "sem": 0.03744666479741786,
+        "lFEF": {
+          "n": 25,
+          "mean": 0.378344
+        },
+        "rFEF": {
+          "n": 22,
+          "mean": 0.2373636363636364
+        }
+      },
+      "sp": {
+        "n_probes_ge5": 48,
+        "mean_of_medians": 0.22656458333333332,
+        "sem": 0.03137432255909928,
+        "lFEF": {
+          "n": 26,
+          "mean": 0.24102884615384615
+        },
+        "rFEF": {
+          "n": 22,
+          "mean": 0.20947045454545454
+        }
+      },
+      "vp": {
+        "n_probes_ge5": 48,
+        "mean_of_medians": 0.22709375,
+        "sem": 0.034672600247825064,
+        "lFEF": {
+          "n": 26,
+          "mean": 0.16951923076923076
+        },
+        "rFEF": {
+          "n": 22,
+          "mean": 0.29513636363636364
+        }
+      }
+    },
+    "_scope": "unit-level medians are SECONDARY; probe_level is the S2-compliant summary (probes with >=5 usable QC units)"
+  }
+}

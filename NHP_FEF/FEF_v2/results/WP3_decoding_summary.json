@@ -1,0 +1,147 @@
+{
+  "pooled": {
+    "n_probes": 48,
+    "within_sac": [
+      0.5477500000000001,
+      0.02864127173867304
+    ],
+    "within_pur": [
+      0.3412354166666667,
+      0.023213374356631757
+    ],
+    "cross_sp": [
+      0.16072291666666666,
+      0.004778770873366492
+    ],
+    "cross_ps": [
+      0.18992499999999998,
+      0.009158106173655298
+    ],
+    "cross_null": 0.12453958333333333,
+    "cross_sp_ztrain": [
+      0.14069166666666666,
+      0.003136270927545844
+    ],
+    "bin_within": [
+      0.8400541666666665,
+      0.016933223357216032
+    ],
+    "bin_cross": [
+      0.58994375,
+      0.01315628697708791
+    ],
+    "n_probes_cross_above_null95": 23,
+    "n_probes_within_above_null95": 43,
+    "transfer_ratio_cross_over_within": 0.4375972929013896,
+    "ci_frac_vs_cross": {
+      "pearson_r": 0.3211180181553426,
+      "p": 0.035761771541477604,
+      "spearman_rho": 0.33327044007624157,
+      "p_rho": 0.028972557276952488,
+      "n": 43
+    },
+    "subpop_matched": {
+      "n_probes": 13,
+      "ci_cross_mean": 0.20313076923076923,
+      "cd_cross_mean": 0.07606153846153846,
+      "wilcoxon_p": 0.000244140625
+    }
+  },
+  "S": {
+    "n_probes": 32,
+    "within_sac": [
+      0.660240625,
+      0.022201846615373243
+    ],
+    "within_pur": [
+      0.42776562500000004,
+      0.022058853010905936
+    ],
+    "cross_sp": [
+      0.17420625,
+      0.005441368085614605
+    ],
+    "cross_ps": [
+      0.2202,
+      0.008464944315118943
+    ],
+    "cross_null": 0.124846875,
+    "cross_sp_ztrain": [
+      0.14648125,
+      0.0039054847637546033
+    ],
+    "bin_within": [
+      0.899984375,
+      0.013050890124888625
+    ],
+    "bin_cross": [
+      0.6287640624999999,
+      0.014807641988580448
+    ],
+    "n_probes_cross_above_null95": 23,
+    "n_probes_within_above_null95": 32,
+    "transfer_ratio_cross_over_within": 0.37427543918330275,
+    "ci_frac_vs_cross": {
+      "pearson_r": 0.3374166674526615,
+      "p": 0.0589473262534059,
+      "spearman_rho": 0.41147891001894754,
+      "p_rho": 0.019294774414461636,
+      "n": 32
+    },
+    "subpop_matched": {
+      "n_probes": 13,
+      "ci_cross_mean": 0.20313076923076923,
+      "cd_cross_mean": 0.07606153846153846,
+      "wilcoxon_p": 0.000244140625
+    }
+  },
+  "Y": {
+    "n_probes": 16,
+    "within_sac": [
+      0.32276875,
+      0.024737902293764387
+    ],
+    "within_pur": [
+      0.16817500000000002,
+      0.007684348269914198
+    ],
+    "cross_sp": [
+      0.13375625000000002,
+      0.004422970049921206
+    ],
+    "cross_ps": [
+      0.12937500000000002,
+      0.011206298452209811
+    ],
+    "cross_null": 0.12392500000000001,
+    "cross_sp_ztrain": [
+      0.12911250000000002,
+      0.004000946502599937
+    ],
+    "bin_within": [
+      0.72019375,
+      0.023550692609684187
+    ],
+    "bin_cross": [
+      0.512303125,
+      0.01085904813656757
+    ],
+    "n_probes_cross_above_null95": 0,
+    "n_probes_within_above_null95": 11,
+    "transfer_ratio_cross_over_within": 0.5642410003375632,
+    "ci_frac_vs_cross": {
+      "pearson_r": 0.2495429469637374,
+      "p": 0.4592929776364863,
+      "spearman_rho": 0.1889581505725527,
+      "p_rho": 0.5779072535389949,
+      "n": 11
+    }
+  },
+  "design": {
+    "normalization": "per-task z-score (headline); ztrain variant = pursuit normalized with saccade stats",
+    "n_perm": 30,
+    "chance_8way": 0.125,
+    "chance_binary": 0.5,
+    "units": "all pass-QC units per probe (no tuning gate)"
+  }
+}

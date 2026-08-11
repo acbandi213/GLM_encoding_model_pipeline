@@ -1,0 +1,316 @@
+{
+  "_README": [
+    "AUTHORITATIVE source for every threshold that partitions neurons or trials.",
+    "STANDING_RULES S1.1: a threshold is written here, WITH its derivation rule,",
+    "BEFORE the analysis that consumes it is run. Changing one afterwards requires",
+    "a dated entry in `changelog` saying what changed and why. The DGI_* constants",
+    "in fef/config.py are provisional defaults that WP2 overwrites here; read this",
+    "file, not those constants."
+  ],
+
+  "unit_qc": {
+    "_registered": "2026-08-04",
+    "_registered_by": "WP0.5, before any QC value was computed",
+    "_derivation": [
+      "ADOPTED VERBATIM from Noneman, Lopez, Smith & Mayo (2026) Methods,",
+      "lines 167-177 of the manuscript PDF. These are NOT tuned to this dataset",
+      "and were not chosen after inspecting any distribution: they are the",
+      "authors' own published criteria, copied so that our neuron set is",
+      "comparable to theirs. Their pipeline rejected 67% of Kilosort4 clusters",
+      "(35,190 -> 11,411) across 47 probe-sessions.",
+      "",
+      "Two of the five CANNOT be computed from the released files: nn_hit_rate",
+      "and l_ratio both need per-spike PC features, and the files carry",
+      "`pc_feature_ind` (which channels) but not the feature values. They are",
+      "recorded here as `computable: false` so the gap is explicit rather than",
+      "silently dropped (S8), and isolation proxies are registered in their place."
+    ],
+    "criteria": {
+      "firing_rate_hz": {
+        "op": ">=", "value": 0.1, "computable": true,
+        "source": "Noneman Methods 1); Hunt et al. 2025",
+        "definition": "session-wide spike count / recording duration, where duration is the probe's own last spike time (see recording_truncation below), NOT the behavioural session span"
+      },
+      "amplitude_cutoff": {
+        "op": "<=", "value": 0.1, "computable": true,
+        "source": "Noneman Methods 2); Hill et al. 2011; Siegle et al. 2021",
+        "definition": "estimated fraction of missing spikes from the per-unit amplitude histogram (Allen/SpikeInterface method: 500 bins, gaussian smoothing sigma=3, integrate the tail beyond the point where the smoothed density returns to its first-bin value; capped at 0.5)"
+      },
+      "isi_violations_ratio": {
+        "op": "<=", "value": 0.10, "computable": true,
+        "source": "Noneman Methods 3); Hill et al. 2011",
+        "definition": "Hill/SpikeInterface ratio = violation_rate / total_rate, with violation_time = 2 * n_spikes * (isi_threshold - min_isi)",
+        "isi_threshold_ms": 1.0,
+        "min_isi_ms": 0.0,
+        "_note": "isi_threshold_ms is NOT a free choice -- 1.0 ms is stored in the files themselves at protocol.quality_metrics.isi_violation.isi_threshold_ms"
+      },
+      "nn_hit_rate": {
+        "op": ">=", "value": 0.2, "computable": false,
+        "source": "Noneman Methods 4); Siegle et al. 2021; Chung et al. 2017",
+        "blocked_by": "per-spike PC features absent from the released files"
+      },
+      "l_ratio": {
+        "op": "<=", "value": 5, "computable": false,
+        "source": "Noneman Methods 5); Schmitzer-Torbert et al. 2005",
+        "blocked_by": "per-spike PC features absent from the released files"
+      }
+    },
+    "isolation_proxies": {
+      "_why": [
+        "nn_hit_rate and l_ratio are the two ISOLATION metrics -- they detect a",
+        "unit contaminated by a neighbour. That failure mode matters more here",
+        "than anywhere else in the project, because cross-contamination between",
+        "two nearby units manufactures exactly the correlation the WP8-WP11",
+        "coupling analysis measures. These proxies are REPORTED, not gated on:",
+        "they flag suspect pairs for a sensitivity analysis rather than deleting",
+        "units on a threshold nobody published."
+      ],
+      "max_template_similarity": {
+        "gate": false, "report": true,
+        "definition": "per unit, the maximum off-diagonal value of sorting.similar_templates",
+        "flag_above": 0.8
+      },
+      "nearest_unit_distance_um": {
+        "gate": false, "report": true,
+        "definition": "distance to the nearest other unit's median spike position on the probe",
+        "flag_below": 20.0
+      }
+    }
+  },
+
+  "task_relevance": {
+    "_registered": "2026-08-04",
+    "_registered_by": "WP0.5, before WP1 computed any epoch spike count",
+    "_derivation": [
+      "ADOPTED VERBATIM from Noneman, Lopez, Smith & Mayo (2026) Methods,",
+      "lines 235-253 ('Neuron inclusion criteria'). Not tuned to this dataset and",
+      "not chosen after inspecting any distribution. Their yield is 11,411 post-QC",
+      "-> 3,716 task-responsive (32.6%), which is a CHECKABLE PREDICTION for us:",
+      "our 11,878 post-QC units should give ~3,900 if the port is faithful. Treat a",
+      "large divergence as an implementation bug, not a finding -- the same",
+      "cross-check that validated unit_qc at 68.2% against their 67%.",
+      "",
+      "This is SEPARATE from unit_qc. unit_qc asks 'is this a neuron?';",
+      "task_relevance asks 'does this neuron do anything in this task?'. They are",
+      "applied in that order and reported separately."
+    ],
+    "epochs_ms": {
+      "visual": [50, 150],
+      "saccade": [-50, 50],
+      "pursuit": [-50, 50],
+      "baseline": [-100, 0],
+      "_note": "already matches fef/config.py EPOCH_* exactly; anchors are target onset, saccade onset, pursuit onset, and target onset respectively"
+    },
+    "criteria": {
+      "_all_required": true,
+      "_scope": "evaluated PER EPOCH; a neuron is included if all four hold in AT LEAST ONE epoch",
+      "presence": {
+        "op": ">=", "value": 0.90,
+        "definition": "fraction of condition blocks in which the unit fired at least once, where a block is one correct trial per unique condition combination",
+        "source": "Noneman Methods (1)",
+        "_deviation": "DEVIATION FROM THE PAPER, stated deliberately. They evaluate per task, replacing the usual presence_ratio over 60 s bins. But 'unique condition combination' does not transfer: Monkey S has 8 directions x 2 eccentricities x 5 delays = 80 cells while Monkey Y has 8, so the same 90% rule means very different things per animal. WE DEFINE A BLOCK BY DIRECTION ONLY (8 cells), per task. Report the count this changes."
+      },
+      "baseline_modulation": {
+        "test": "wilcoxon_signed_rank", "alpha": 0.05,
+        "definition": "per-trial epoch firing rate vs per-trial rate in the 100 ms window immediately preceding target onset",
+        "source": "Noneman Methods (2)"
+      },
+      "rate_floor_hz": {
+        "op": ">=", "value": 1.0,
+        "definition": "mean rate in the epoch, for AT LEAST ONE direction (not the overall mean)",
+        "source": "Noneman Methods (3); Cohen and Kohn 2011; Khanna et al. 2019",
+        "_note": "10x stricter than unit_qc's 0.1 Hz session-wide floor, and applied per epoch rather than session-wide"
+      },
+      "direction_tuning": {
+        "test": "permutation", "alpha": 0.05, "n_permutations": 1000,
+        "statistic": "range of mean firing rate across the 8 directions (best minus worst)",
+        "rule": "observed statistic must exceed the 95th percentile of the null built by shuffling direction labels",
+        "multi_level_conditions": "tested separately within each level of any non-direction condition (eccentricity, ramp speed); tuned if significant in at least one level. PD and SI computed on all trials pooled.",
+        "selectivity_index_max": 1.0,
+        "source": "Noneman Methods (4), eq. 1-2"
+      }
+    },
+    "cross_task_exclusion": {
+      "baseline_rate_diff_sd_max": 3.0,
+      "definition": "exclude neurons whose baseline firing rate differs by more than 3 SD between the saccade and pursuit tasks",
+      "rationale_paper": "large baseline shifts between tasks likely reflect recording instability rather than genuine task-related modulation",
+      "_our_note": "PARTIALLY REDUNDANT with recording_truncation below, which is a known, per-probe cause of exactly this signature. Apply the truncation gate FIRST and report how many units this criterion still removes afterwards -- if it removes many, there is a second instability source we have not identified."
+    },
+
+    "_THE_TRAP": [
+      "The inclusion rule is an OR ACROSS EPOCHS, and that is load-bearing, not",
+      "incidental. Requiring significance in BOTH tasks selects for units that are",
+      "well measured in both -- which is the definition of context-invariant. A",
+      "both-tasks gate would inflate the CI fraction BY CONSTRUCTION and manufacture",
+      "the headline result. v1 reached the same conclusion via GATE_MODE='either'.",
+      "",
+      "But DGI needs a tuning curve in BOTH tasks to correlate them, so the naive",
+      "move -- 'keep units tuned in both, compute DGI' -- reintroduces exactly that",
+      "bias. The inclusion gate and the DGI-computability gate MUST stay separate."
+    ],
+    "taxonomy": {
+      "_rule": "report all three bins, every time; never silently drop bin 2",
+      "tuned_both_tasks": "DGI is defined here and ONLY here",
+      "tuned_one_task_only": "a category in its own right, COUNTED not dropped",
+      "tuned_neither": "excluded",
+      "_caution": "bin 2 is NOT simply 'the CD neurons'. In mouse PPC a genuine CD cell is ACTIVE IN BOTH contexts with REVERSED tuning (remapping) -- see the RNN work, where conflating 'silent in one context' with 'context-dependent' was a substantive error. A unit tuned only in saccade is a DIFFERENT phenomenon and must be named differently."
+    },
+
+    "two_kinds_of_dependence": {
+      "_registered": "2026-08-04, at Akhil's instruction: do not measure dependence only on units responsive in both",
+      "_problem": [
+        "'Context-dependent' names two distinct things, and DGI can only see one:",
+        "",
+        "  REMAPPING      -- tuned in BOTH tasks, but tuning differs or reverses.",
+        "                    DGI measures this well. It is what mouse Fig 2d shows.",
+        "  EXCLUSIVITY    -- tuned in ONE task and not the other. DGI cannot measure",
+        "                    this AT ALL: a correlation needs variance in both arms.",
+        "",
+        "These are the most context-dependent units by any plain reading, so",
+        "restricting the dependence analysis to both-tuned units does not merely",
+        "shrink n -- it deletes an entire kind of dependence and biases the surviving",
+        "sample toward invariance. The reliability floor exists for a numerical",
+        "reason (DGI = cross / sqrt(rel_sac * rel_pur) diverges as either reliability",
+        "-> 0), but this is its side effect."
+      ],
+      "rule": [
+        "Dependence is reported on TWO axes that together span both kinds, and the",
+        "CD population is a UNION whose components are always named:",
+        "",
+        "  1. DGI                 -- continuous, WITHIN the both-tuned bin. Measures",
+        "                            REMAPPING. State this scope explicitly wherever",
+        "                            DGI is reported; it is not 'the' CD axis.",
+        "  2. tuning_depth_ratio  -- depth(pursuit)/depth(saccade), already specified",
+        "                            in PLAN WP2 step 3. DEFINED EVEN WHEN ONE TASK",
+        "                            HAS NO TUNING (it goes to 0 or diverges), so it",
+        "                            is the continuous version of EXCLUSIVITY and",
+        "                            covers exactly the units DGI drops.",
+        "",
+        "Never report a single 'CD fraction' without stating which components it",
+        "contains. A CD count computed on both-tuned units alone is an underestimate",
+        "by construction and must be labelled as such."
+      ],
+      "power_caveat": "The exclusivity axis is the one most exposed to the pursuit power deficit (see power_matching). 'Tuned in saccade only' is inflated by pursuit's 2.1x lower rate and its truncation losses. Spike-count matching is REQUIRED before any exclusivity count is interpreted, and the matched and unmatched counts should both be shown.",
+      "preserve_at_extraction": "WP1 must keep every post-QC unit in the epoch table with per-task tuning flags as COLUMNS. No unit is dropped at extraction time -- the decision about which bins enter which analysis belongs to WP2 and later, and must remain reversible."
+    },
+    "power_matching": {
+      "_required": true,
+      "_why": "Every one of the four criteria is power-dependent, and pursuit has systematically less power than saccade: 2.1x lower firing rate PLUS 8.3% of correct pursuit trials lost to recording truncation (up to 70.7% on single probes). So 'more units are saccade-tuned than pursuit-tuned' is confounded before any biology is involved.",
+      "rule": "before comparing pass rates between tasks, subsample saccade trials per unit to match THAT unit's pursuit spike count, then re-test",
+      "also_report": "gate pass rate as a function of firing rate, so the one-task-only bin can be checked against being just the low-rate tail"
+    },
+    "known_subtlety": {
+      "selectivity_index_is_axial": "Noneman eq. 1-2 use the 2*theta harmonic, so their PD is a preferred AXIS (theta and theta+180 are identical) and SI is orientation selectivity, not direction selectivity. Their significance TEST (criterion 4) is on the best-minus-worst range and IS direction-sensitive, so the gate itself is fine. Do not build a directional analysis on the axial SI; fef/config.py already flags harmonic=2 as 'Noneman's convention, quotable on their axis'."
+    }
+  },
+
+  "recording_truncation": {
+    "_registered": "2026-08-04",
+    "_derivation": [
+      "NOT a tuned threshold -- an exact, per-probe data fact discovered in WP0.5.",
+      "Noneman Methods lines 129-131: recordings were truncated at motion",
+      "artifacts, minus a 5 s buffer. The sorted spike train therefore ENDS before",
+      "the behavioural session does on some probes, and every trial after that",
+      "point has literally zero spikes on that probe.",
+      "",
+      "This is what v1's DROP_DEAD_TRIALS heuristic (population rate < 0.30 x",
+      "alive baseline) was detecting. On 0136a the exact rule and the heuristic",
+      "agree closely: truncation removes 49.3% of correct pursuit trials on lFEF,",
+      "and v1's gate kept 51%. The exact rule is preferable because it is",
+      "per-probe, has a published cause, and needs no tuned fraction.",
+      "",
+      "CRITICAL: truncation is PER PROBE, not per session. On 0137a the lFEF",
+      "train ends at 2485 s (72% of its correct pursuit trials lost) while rFEF",
+      "runs to 6819 s and loses none. Any hemisphere comparison that ignores this",
+      "compares two different amounts of data -- a candidate explanation for v1's",
+      "contradictory lFEF/rFEF asymmetry claims (docs/01 section 5)."
+    ],
+    "rule": "drop trials whose imec_sec onset exceeds the probe's own last spike time",
+    "buffer_s": 0.0,
+    "_buffer_note": "the authors already subtracted their 5 s buffer before sorting; do not subtract it twice",
+    "keep_v1_heuristic_as_crosscheck": true
+  },
+
+  "trial_selection": {
+    "_registered": "2026-08-04",
+    "_derivation": "carried from v1 unchanged; re-validated in WP0 (results/WP0_data_validation.md Result 2)",
+    "result_correct": "CORRECT",
+    "min_reps_per_condition": 5,
+    "artifact_sd": 3.0,
+    "dead_rate_frac": 0.30,
+    "equalize_contexts": true
+  },
+
+  "dgi": {
+    "_registered": "2026-08-04",
+    "_registered_by": "WP2 step 1, BEFORE the FEF DGI distribution was computed or inspected",
+
+    "mouse_reference": {
+      "_status": "RECONCILED. The two figures were never in conflict -- they are the same file at two different CUT DEFINITIONS, plus a one-session difference.",
+      "source": "analysis/split_coupling_neurons.csv (mouse PPC), responsive neurons only",
+      "session_reconciliation": {
+        "file_as_read_by_v1": {"sessions": 40, "n_total": 62519, "n_responsive": 25406},
+        "manuscript": {"sessions": 39, "n_total": 60495, "n_responsive": 25114, "responsive_pct": 41.5},
+        "difference": "the manuscript drops KO-6-00/2026-04-06 (2,024 neurons, 292 responsive). Dropping it reproduces 60,495 / 25,114 EXACTLY and the responsive fraction lands on 41.5%.",
+        "authoritative": "the 39-session manuscript set"
+      },
+      "abs_cpi_median": 0.2246,
+      "proportions_at_0.33_0.67": {"CI": 0.628, "Int": 0.197, "CD": 0.175,
+                                   "n": [15767, 4960, 4387]},
+      "proportions_at_0.1_0.8": {"CI": 0.264, "Int": 0.598, "CD": 0.138,
+                                 "n": [6634, 15024, 3456]},
+      "_note": "fef/config.py's 62.5/19.9/17.6 is the same computation on all 40 sessions -- reproduced exactly, and the dropped session shifts nothing material (62.8/19.7/17.5 on 39). Its OTHER citation, 'CI n=6,634 and CD n=3,456 at 0.1/0.8', is also reproduced exactly. Both numbers were always correct; the config comment framed them as competing sources when they are two cuts on one source."
+    },
+
+    "cuts": {
+      "_rule": "PROPORTION-MATCHED, not value-matched: DGI and |CPI| are different quantities on different scales, so the FEF cuts are the DGI quantiles that reproduce the mouse's CI/Int/CD FRACTIONS. Both arms below are registered NOW, before the FEF DGI distribution exists, so neither can be selected after seeing a result.",
+      "primary": {
+        "name": "manuscript-matched",
+        "target_proportions": {"CI": 0.264, "Int": 0.598, "CD": 0.138},
+        "ci_thresh": 0.8156,
+        "cd_thresh": -0.5074,
+        "_why": "this is what the PAPER calls CI and CD (|CPI| < 0.1 and >= 0.8). It is the scientifically authoritative definition.",
+        "_risk": "small n. WP1 measured 930 both-tuned units, so ~246 CI and ~128 CD across 48 probes -- roughly 5 CI per probe, the same small-sample problem that pushed v1 to the looser cuts. Probes with < 6 CI or < 6 CD units are EXCLUDED from per-probe statistics and COUNTED (S8); this rule is fixed now, not after seeing which probes fail."
+      },
+      "secondary": {
+        "name": "v1-matched",
+        "target_proportions": {"CI": 0.628, "Int": 0.197, "CD": 0.175},
+        "ci_thresh": 0.1770,
+        "cd_thresh": -0.3806,
+        "_why": "v1's 0.33/0.67 was a pragmatic widening for FEF's small per-probe samples, not a claim about the mouse. Registered as a PRE-PLANNED SECONDARY ARM reported alongside the primary -- NOT as a fallback triggered by the primary being inconvenient."
+      },
+      "_both_reported": "every CI/CD number in WP2 onward states which arm it comes from. A result that appears in only one arm is reported as such."
+    },
+
+    "reliability_floor": 0.2,
+    "n_splits": 50,
+    "ci_thresh": null,
+    "cd_thresh": null,
+    "_thresh_note": "SUPERSEDED 2026-08-10: the derived values live inside cuts.primary / cuts.secondary (two registered arms, so a single top-level pair would be ambiguous). These top-level keys stay null and must not be read. The DGI_* constants in fef/config.py remain provisional defaults and must not be read by any analysis module.",
+    "derivation_population": "Monkey S only, pass_qc & usable & both-tuned (n=881). PLAN A1 makes S the primary arm and Y a replication arm on a different protocol; a replication arm is evaluated against the primary's thresholds, so the S-derived cuts are applied to Y unchanged. Y-internal quantiles are reported as a sensitivity line only (results/WP2_analysis_summary.json).",
+
+    "gate_b_abs": 0.7,
+    "gate_b_frac": 0.85,
+    "_gate_b_note": "GATE B is deliberately on an ABSOLUTE DGI value, not on the proportion-matched cuts. A proportion-matched cut is a quantile, so a fixed fraction sits above it by construction and a 'no mixture' distribution could never be detected."
+  },
+
+  "changelog": [
+    {
+      "date": "2026-08-04",
+      "by": "WP0.5",
+      "change": "File created. unit_qc, recording_truncation and trial_selection registered before any value was computed. dgi left null for WP2."
+    },
+    {
+      "date": "2026-08-04",
+      "by": "WP0.5 (post-QC, pre-WP1)",
+      "change": "Added task_relevance: Noneman's four inclusion criteria adopted verbatim, plus the cross-task baseline exclusion. Registered BEFORE WP1 computes any epoch spike count. Two deliberate deviations recorded inline (condition block defined by direction only; truncation gate applied before the cross-task baseline test). Also registers the three-bin taxonomy, the mandatory power-matching rule, and the axial-SI subtlety.",
+      "not_a_change_to": "unit_qc, which is already measured and stays as registered"
+    },
+    {
+      "date": "2026-08-10",
+      "by": "WP2 (scripts/wp2_analysis.py)",
+      "change": "Filled the DERIVED cut values from the registered proportion rule: primary (manuscript-matched) ci_thresh=+0.8156 / cd_thresh=-0.5074; secondary (v1-matched) ci_thresh=+0.1770 / cd_thresh=-0.3806. These are quantiles of the Monkey S both-tuned usable DGI_corrected distribution (n=881), NOT tuned values -- the proportion targets and the quantile RULE were registered 2026-08-04, before any FEF DGI existed. One decision the registration left open is resolved and recorded under derivation_population: the quantiles are computed on Monkey S only (PLAN A1: S is the primary arm; Y is a different protocol) and applied to Y unchanged. HONEST TIMELINE (corrected after adversarial review of this entry's first wording): the S-only choice was embodied in the exploration snippet that FIRST computed the quantiles, so the values were necessarily seen the moment the choice ran -- 'decided before inspection' is true of the RULE and the proportion targets (2026-08-04), and of the S-only intent, but there was no code artifact fixing the S-only choice before its output was visible. The values are deterministic given rule + population (independently re-derived to 6 dp by a reviewer), and nothing was altered after inspection. Top-level ci_thresh/cd_thresh stay null; the per-arm values inside cuts.* are authoritative.",
+      "not_a_change_to": "target_proportions, reliability_floor, n_splits, gate_b_* -- all as registered"
+    }
+  ]
+}

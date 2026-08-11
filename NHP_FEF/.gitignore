@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+# Raw session data (multi-GB) and fit outputs stay out of git.
+*.mat
+results/
+
+# FEF_v2 results docs are lightweight deliverables (S11), not v1 fit outputs
+!FEF_v2/results/

@@ -1,0 +1,402 @@
+{
+  "sample": {
+    "n_pooled": 930,
+    "n_S": 881,
+    "n_Y": 49,
+    "definition": "pass_qc & usable & bin==both"
+  },
+  "cuts_derived_on": "Monkey S both-tuned usable (n=881)",
+  "cuts": {
+    "primary": {
+      "cd_thresh": -0.507416,
+      "ci_thresh": 0.815636
+    },
+    "secondary": {
+      "cd_thresh": -0.3806,
+      "ci_thresh": 0.177044
+    }
+  },
+  "cuts_Y_internal_sensitivity": {
+    "primary": {
+      "cd_thresh": -0.8043440000000001,
+      "ci_thresh": 0.641116
+    },
+    "secondary": {
+      "cd_thresh": -0.77484,
+      "ci_thresh": -0.26935199999999965
+    }
+  },
+  "achieved_proportions": {
+    "primary": {
+      "S": {
+        "CI": 0.2645,
+        "Int": 0.597,
+        "CD": 0.1385,
+        "n": 881
+      },
+      "Y": {
+        "CI": 0.1633,
+        "Int": 0.5306,
+        "CD": 0.3061,
+        "n": 49
+      },
+      "pooled": {
+        "CI": 0.2591,
+        "Int": 0.5935,
+        "CD": 0.1473,
+        "n": 930
+      }
+    },
+    "secondary": {
+      "S": {
+        "CI": 0.6277,
+        "Int": 0.1964,
+        "CD": 0.1759,
+        "n": 881
+      },
+      "Y": {
+        "CI": 0.5102,
+        "Int": 0.1224,
+        "CD": 0.3673,
+        "n": 49
+      },
+      "pooled": {
+        "CI": 0.6215,
+        "Int": 0.1925,
+        "CD": 0.186,
+        "n": 930
+      }
+    }
+  },
+  "probe_class_counts": {
+    "primary": {
+      "n_probes_with_any_unit": 43,
+      "n_excluded_lt6": 32,
+      "excluded_probes": [
+        "Ya_250429_s385|lFEF",
+        "Ya_250430_s386|lFEF",
+        "Ya_250515_s395|lFEF",
+        "Ya_250520_s397|rFEF",
+        "Ya_250522_s399|lFEF",
+        "Ya_250609_s405|lFEF",
+        "Ya_250609_s405|rFEF",
+        "Ya_250619_s412|lFEF",
+        "Ya_250619_s412|rFEF",
+        "Ya_250721_s422|lFEF",
+        "Ya_250721_s422|rFEF",
+        "kendra_scrappy_0136a|lFEF",
+        "kendra_scrappy_0136a|rFEF",
+        "kendra_scrappy_0137a|lFEF",
+        "kendra_scrappy_0138a|lFEF",
+        "kendra_scrappy_0140a|lFEF",
+        "kendra_scrappy_0140a|rFEF",
+        "kendra_scrappy_0141a|lFEF",
+        "kendra_scrappy_0143a|lFEF",
+        "kendra_scrappy_0143a|rFEF",
+        "kendra_scrappy_0144a|lFEF",
+        "kendra_scrappy_0145a|lFEF",
+        "kendra_scrappy_0145a|rFEF",
+        "kendra_scrappy_0147a|lFEF",
+        "kendra_scrappy_0147a|rFEF",
+        "kendra_scrappy_0149a|lFEF",
+        "kendra_scrappy_0149a|rFEF",
+        "kendra_scrappy_0158a|lFEF",
+        "kendra_scrappy_0158a|rFEF",
+        "kendra_scrappy_0159a|rFEF",
+        "kendra_scrappy_0160a|lFEF",
+        "kendra_scrappy_0160a|rFEF"
+      ],
+      "excluded_by_monkey": {
+        "S": 21,
+        "Y": 11
+      },
+      "survivors_by_monkey": {
+        "S": 11,
+        "Y": 0
+      }
+    },
+    "secondary": {
+      "n_probes_with_any_unit": 43,
+      "n_excluded_lt6": 30,
+      "excluded_probes": [
+        "Ya_250429_s385|lFEF",
+        "Ya_250430_s386|lFEF",
+        "Ya_250515_s395|lFEF",
+        "Ya_250520_s397|rFEF",
+        "Ya_250522_s399|lFEF",
+        "Ya_250609_s405|lFEF",
+        "Ya_250609_s405|rFEF",
+        "Ya_250619_s412|lFEF",
+        "Ya_250619_s412|rFEF",
+        "Ya_250721_s422|lFEF",
+        "Ya_250721_s422|rFEF",
+        "kendra_scrappy_0136a|lFEF",
+        "kendra_scrappy_0136a|rFEF",
+        "kendra_scrappy_0137a|lFEF",
+        "kendra_scrappy_0138a|lFEF",
+        "kendra_scrappy_0140a|lFEF",
+        "kendra_scrappy_0140a|rFEF",
+        "kendra_scrappy_0141a|lFEF",
+        "kendra_scrappy_0143a|lFEF",
+        "kendra_scrappy_0143a|rFEF",
+        "kendra_scrappy_0144a|lFEF",
+        "kendra_scrappy_0145a|lFEF",
+        "kendra_scrappy_0145a|rFEF",
+        "kendra_scrappy_0147a|lFEF",
+        "kendra_scrappy_0147a|rFEF",
+        "kendra_scrappy_0149a|lFEF",
+        "kendra_scrappy_0149a|rFEF",
+        "kendra_scrappy_0159a|rFEF",
+        "kendra_scrappy_0160a|lFEF",
+        "kendra_scrappy_0160a|rFEF"
+      ],
+      "excluded_by_monkey": {
+        "S": 19,
+        "Y": 11
+      },
+      "survivors_by_monkey": {
+        "S": 13,
+        "Y": 0
+      }
+    }
+  },
+  "headline": {
+    "probe_level_S": {
+      "n_probes": 32,
+      "mean_of_medians": 0.4572859375,
+      "sem": 0.04670246036997135
+    },
+    "probe_level_Y": {
+      "n_probes": 11,
+      "mean_of_medians": 0.17662272727272726,
+      "sem": 0.17213637515903651
+    },
+    "unit_level": {
+      "median_S": 0.4428,
+      "median_Y": 0.3207,
+      "median_pooled": 0.4376
+    },
+    "hemisphere_S": {
+      "lFEF": {
+        "n_probes": 16,
+        "mean": 0.42258125,
+        "sem": 0.07191119492630592
+      },
+      "rFEF": {
+        "n_probes": 16,
+        "mean": 0.49199062499999996,
+        "sem": 0.06069173358366545
+      }
+    },
+    "monkey_effect_probe_level_mannwhitney": {
+      "U": 213.0,
+      "p": 0.30963817677051075,
+      "_note": "PRIMARY per S2 (32 vs 11 probe medians)"
+    },
+    "monkey_effect_units_mannwhitney": {
+      "U": 26007.0,
+      "p": 0.015679684709869232,
+      "_note": "SECONDARY: unit-level, pseudo-replicated (881 vs 49)"
+    },
+    "monkey_x_hemisphere_interaction": {
+      "diff_in_diff": -0.31849687499999996,
+      "p_permutation": 0.2344,
+      "n_perms": 5000
+    },
+    "loso_median_S": {
+      "min": 0.4289,
+      "max": 0.4659
+    },
+    "loso_frac_gt07_S": {
+      "min": 0.33489461358313816,
+      "max": 0.3530150753768844
+    },
+    "loso_Y_proportions_primary": {
+      "CI_range": [
+        0.1304,
+        0.2105
+      ],
+      "CD_range": [
+        0.2439,
+        0.3793
+      ],
+      "_note": "Y class fractions under S cuts, dropping one Y session at a time -- session-fragile at n=49"
+    },
+    "zero_both_tuned_probes": [
+      "Ya_250506_s390|lFEF",
+      "Ya_250514_s394|lFEF",
+      "Ya_250515_s395|rFEF",
+      "Ya_250520_s397|lFEF",
+      "Ya_250522_s399|rFEF"
+    ],
+    "y_probe_medians_small_n_caveat": {
+      "n_probes_lt6_units": 7,
+      "n_singleton_probes": 4,
+      "_note": "Y probe-level mean rests on tiny per-probe samples; quote the unit-level Y median alongside it"
+    }
+  },
+  "gate_b": {
+    "threshold_abs": 0.7,
+    "threshold_frac": 0.85,
+    "frac_gt_thresh": {
+      "dgi_sample_pooled": 0.3387096774193548,
+      "dgi_sample_S": 0.34506242905788875,
+      "dgi_sample_Y": 0.22448979591836735,
+      "sensitivity_all_usable_qc": 0.28941176470588237
+    },
+    "fires": false
+  },
+  "acceptance": {
+    "bound": 0.1,
+    "criterion": "|r| < 0.1 in >= 28 of 32 Monkey S probes (PLAN A2 restatement of \"45 of 52\"); Y separate",
+    "population": "pass_qc & usable (all bins), within probe",
+    "S_pass": 15,
+    "S_total": 32,
+    "passes": false,
+    "Y_pass": 7,
+    "Y_total": 16,
+    "per_probe_abs_r_median_S": 0.1168460881067861,
+    "s4_battery": {
+      "raw_pooled_r": 0.05864372050363177,
+      "raw_pooled_p": 0.0006235137830176909,
+      "partial_r_given_reliabilities": -0.004893988040383113,
+      "partial_p": 0.7754427609750788,
+      "decile_mean_dgi": [
+        0.14329441176470586,
+        0.1279979411764706,
+        0.18315823529411765,
+        0.1556291176470588,
+        0.22437323529411765,
+        0.24130205882352945,
+        0.12038823529411766,
+        0.23841852941176472,
+        0.29251617647058825,
+        0.2618579411764706
+      ],
+      "decile_within_r_mean": -0.0012479960862003328,
+      "decile_within_r_sem": 0.01423338422779669
+    },
+    "both_tuned_variant_S_pass": 10,
+    "both_tuned_variant_S_total": 32
+  },
+  "gate_a": {
+    "provisional": true,
+    "binding_version": "WP6 (re-run against new-export CPI)",
+    "n_shared_probes": 22,
+    "spearman_dgi_vs_abscpi": -0.1552795031055901,
+    "p": 0.4901846897803074,
+    "sign_convention": "agreement = NEGATIVE rho (high DGI = invariant, high |CPI| = dependent); the registered bar \"rank corr > 0.6\" is met if rho <= -0.6",
+    "agrees_rank": false,
+    "v1_proportions_11sess": {
+      "CI": 0.4418,
+      "CD": 0.117,
+      "n_labelled": 1666
+    },
+    "dgi_proportions_11sess": {
+      "primary": {
+        "CI": 0.2689,
+        "CD": 0.1375
+      },
+      "secondary": {
+        "CI": 0.6594,
+        "CD": 0.1693
+      }
+    },
+    "proportion_gap_pp_primary": {
+      "CI": 17.3,
+      "CD": 2.0
+    },
+    "proportion_gap_pp_secondary": {
+      "CI": 21.8,
+      "CD": 5.2
+    },
+    "agrees_overall": false,
+    "loso_rho_range": [
+      -0.2271,
+      -0.0662
+    ],
+    "v1_proportions_all_labelled_sensitivity": {
+      "CI": 0.3123,
+      "CD": 0.3759,
+      "n": 2357,
+      "_note": "without the credible filter (which removes 78% of v1 CD labels); under this accounting the CD gap is ~24 pp, so the proportion criterion fails under EITHER accounting"
+    }
+  },
+  "exclusivity_axis": {
+    "both": {
+      "n": 930,
+      "n_divergent_inf": 0,
+      "median_depth_ratio": 0.4666,
+      "median_finite_only": 0.4666,
+      "iqr_finite": [
+        0.2728,
+        0.910225
+      ],
+      "probe_level": {
+        "n_probes_ge5": 34,
+        "mean_of_medians": 0.6368485294117646,
+        "sem": 0.07793463989045082
+      },
+      "by_monkey": {
+        "S": {
+          "n": 881,
+          "median": 0.4572
+        },
+        "Y": {
+          "n": 49,
+          "median": 1.1413
+        }
+      }
+    },
+    "saccade_only": {
+      "n": 1451,
+      "n_divergent_inf": 0,
+      "median_depth_ratio": 0.2407,
+      "median_finite_only": 0.2407,
+      "iqr_finite": [
+        0.11935000000000001,
+        0.4192
+      ],
+      "probe_level": {
+        "n_probes_ge5": 45,
+        "mean_of_medians": 0.2532844444444445,
+        "sem": 0.020597820678964637
+      },
+      "by_monkey": {
+        "S": {
+          "n": 1105,
+          "median": 0.2119
+        },
+        "Y": {
+          "n": 346,
+          "median": 0.39715
+        }
+      }
+    },
+    "pursuit_only": {
+      "n": 1096,
+      "n_divergent_inf": 86,
+      "median_depth_ratio": 1.97145,
+      "median_finite_only": 1.693,
+      "iqr_finite": [
+        0.833725,
+        4.385375
+      ],
+      "probe_level": {
+        "n_probes_ge5": 43,
+        "mean_of_medians": 2.4684302325581395,
+        "sem": 0.340195229004752
+      },
+      "by_monkey": {
+        "S": {
+          "n": 922,
+          "median": 1.9921
+        },
+        "Y": {
+          "n": 174,
+          "median": 1.75345
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "file": "kendra_scrappy_0136a_g0-044e61186379fd29.mat",
+  "export_hash": "044e61186379fd29",
+  "v1_export_hash": "171af6ac94149c62",
+  "checks": {
+    "sess_name": {
+      "v1": "kendra_scrappy_0136a",
+      "v2": "kendra_scrappy_0136a",
+      "material": false,
+      "note": ""
+    },
+    "probe_labels": {
+      "v1": [
+        "lFEF",
+        "rFEF"
+      ],
+      "v2": [
+        "lFEF",
+        "rFEF"
+      ],
+      "material": false,
+      "note": ""
+    },
+    "probe_depths_mm": {
+      "v1": [
+        7.2,
+        9.8
+      ],
+      "v2": [
+        7.2,
+        9.8
+      ],
+      "material": false,
+      "note": ""
+    },
+    "n_units_lFEF": {
+      "v1": 374,
+      "v2": 366,
+      "material": true,
+      "note": "delta=-8 (-2.14%)"
+    },
+    "n_units_rFEF": {
+      "v1": 430,
+      "v2": 414,
+      "material": true,
+      "note": "delta=-16 (-3.72%)"
+    },
+    "n_trials_mdir1": {
+      "v1": 432,
+      "v2": 432,
+      "material": false,
+      "note": ""
+    },
+    "n_correct_mdir1": {
+      "v1": 400,
+      "v2": 400,
+      "material": false,
+      "note": ""
+    },
+    "per_direction_mdir1": {
+      "v1": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "v2": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ],
+      "material": false,
+      "note": "angles=[0, 45, 90, 135, 180, 225, 270, 315]"
+    },
+    "n_trials_purs1": {
+      "v1": 1467,
+      "v2": 1467,
+      "material": false,
+      "note": ""
+    },
+    "n_correct_purs1": {
+      "v1": 1330,
+      "v2": 1330,
+      "material": false,
+      "note": ""
+    },
+    "per_direction_purs1_cell_range": {
+      "v1": [
+        82,
+        85
+      ],
+      "v2": [
+        82,
+        85
+      ],
+      "material": false,
+      "note": "16 angle x jump cells, sum=1330"
+    },
+    "per_direction_purs1_angle_sum": {
+      "v1": 1330,
+      "v2": 1330,
+      "material": false,
+      "note": "angle-only counts=[167, 168, 165, 166, 166, 166, 167, 165]"
+    },
+    "mdir1.FIX_ON": {
+      "v1": 158,
+      "v2": 158.0,
+      "material": false,
+      "note": "delta=+0.0 ms"
+    },
+    "mdir1.FIXATE": {
+      "v1": 188,
+      "v2": 188.5,
+      "material": false,
+      "note": "delta=+0.5 ms"
+    },
+    "mdir1.TARG_ON": {
+      "v1": 533,
+      "v2": 533.0,
+      "material": false,
+      "note": "delta=+0.0 ms"
+    },
+    "mdir1.TARG_OFF": {
+      "v1": 650,
+      "v2": 650.0,
+      "material": false,
+      "note": "delta=+0.0 ms"
+    },
+    "mdir1.FIX_OFF": {
+      "v1": 1360,
+      "v2": 1359.5,
+      "material": false,
+      "note": "delta=-0.5 ms"
+    },
+    "mdir1.saccadeOnset": {
+      "v1": 1562,
+      "v2": 1561.5,
+      "material": false,
+      "note": "delta=-0.5 ms"
+    },
+    "mdir1.ACQUIRE_TARG": {
+      "v1": 1588,
+      "v2": 1588.0,
+      "material": false,
+      "note": "delta=+0.0 ms"
+    },
+    "purs1.FIX_ON": {
+      "v1": 158,
+      "v2": 158.0,
+      "material": false,
+      "note": "delta=+0.0 ms"
+    },
+    "purs1.FIXATE": {
+      "v1": 297,
+      "v2": 297.0,
+      "material": false,
+      "note": "delta=+0.0 ms"
+    },
+    "purs1.FIX_OFF": {
+      "v1": 1028,
+      "v2": 1028.0,
+      "material": false,
+      "note": "delta=+0.0 ms"
+    },
+    "purs1.PURSUIT_TARG_ON": {
+      "v1": 1028,
+      "v2": 1028.5,
+      "material": false,
+      "note": "delta=+0.5 ms"
+    },
+    "purs1.pursuitOnset": {
+      "v1": 1142,
+      "v2": 1142.0,
+      "material": false,
+      "note": "delta=+0.0 ms"
+    },
+    "purs1.PURSUIT_TARG_OFF": {
+      "v1": 2045,
+      "v2": 2045.0,
+      "material": false,
+      "note": "delta=+0.0 ms"
+    },
+    "purs1.TARG3_ON": {
+      "v1": 2062,
+      "v2": 2062.0,
+      "material": false,
+      "note": "delta=+0.0 ms"
+    },
+    "saccade_amplitude_10deg": {
+      "v1": 10.45,
+      "v2": 10.54,
+      "material": false,
+      "note": "n=200"
+    },
+    "saccade_amplitude_20deg": {
+      "v1": 19.51,
+      "v2": 18.57,
+      "material": false,
+      "note": "n=200"
+    },
+    "mean_rate_saccade_hz": {
+      "v1": 7.7,
+      "v2": 8.61,
+      "material": true,
+      "note": "PRE-gate 0.215 spikes/bin n=397; post-gate 8.61 Hz n=397"
+    },
+    "mean_rate_pursuit_hz": {
+      "v1": 3.6,
+      "v2": 4.06,
+      "material": true,
+      "note": "PRE-gate 0.101 spikes/bin n=1330; post-gate 7.98 Hz n=677"
+    },
+    "sac_pur_rate_ratio_pregate": {
+      "v1": 2.139,
+      "v2": 2.121,
+      "material": false,
+      "note": ""
+    }
+  },
+  "mismatches": [
+    "n_units_lFEF",
+    "n_units_rFEF",
+    "mean_rate_saccade_hz",
+    "mean_rate_pursuit_hz"
+  ],
+  "blocks": [
+    "mdir1",
+    "purs1",
+    "rfmp1"
+  ],
+  "sorting": {
+    "lFEF": {
+      "n_units": 366,
+      "n_spikes_total": 9803708
+    },
+    "rFEF": {
+      "n_units": 414,
+      "n_spikes_total": 11215739
+    }
+  },
+  "rates": {
+    "raw_saccade": [
+      0.21530259087158835,
+      8.612103634863534,
+      397
+    ],
+    "raw_pursuit": [
+      0.10149777771332864,
+      4.059911108533146,
+      1330
+    ],
+    "gated_saccade": [
+      0.21530259087158835,
+      8.612103634863534,
+      397
+    ],
+    "gated_pursuit": [
+      0.199377465105712,
+      7.97509860422848,
+      677
+    ]
+  },
+  "material_mismatch": true
+}
