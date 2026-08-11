@@ -179,9 +179,9 @@ def main():
         # trial boundaries
         for row_b, nb, tr in marks[1:]:
             ax.axvline(row_b * bin_ms / 1000.0, color='0.88', lw=0.6, zorder=0)
-    fig.text(0.19, 0.90, 'Behavioral variables', fontsize=13,
+    fig.text(0.19, 0.955, 'Behavioral variables', fontsize=13,
              fontweight='bold', ha='center')
-    fig.text(0.055, 0.028,
+    fig.text(0.055, -0.030,
              f'real data: 3 saccade + 3 pursuit trials, {SESSION} '
              f'({bin_ms:.0f} ms bins)', fontsize=7.5, style='italic')
 
@@ -212,7 +212,7 @@ def main():
             sp_.set_visible(False)
         ax.set_xticks([])
         ax.set_yticks([])
-    fig.text(0.475, 0.90, 'Basis functions', fontsize=13, fontweight='bold',
+    fig.text(0.475, 0.955, 'Basis functions', fontsize=13, fontweight='bold',
              ha='center')
 
     # ================= column 3: weights -> sum ============================
@@ -236,7 +236,7 @@ def main():
     axw.text(0.72, 0.665, '3-fold CV;\ngroup lasso', fontsize=9, ha='center')
     axw.set_xlim(0, 1)
     axw.set_ylim(0, 1)
-    fig.text(0.665, 0.90, 'Weights', fontsize=13, fontweight='bold',
+    fig.text(0.665, 0.955, 'Weights', fontsize=13, fontweight='bold',
              ha='center')
 
     # ================= column 4: observed vs model =========================
@@ -272,9 +272,9 @@ def main():
             ax.set_xlabel('time (s, held-out trials concatenated)', fontsize=8)
             ax.legend(fontsize=7.5, frameon=False, loc='upper right')
         ax.set_ylabel('rate (Hz)', fontsize=8)
-    fig.text(0.865, 0.90, 'Estimated neuronal activity', fontsize=13,
+    fig.text(0.865, 0.955, 'Estimated neuronal activity', fontsize=13,
              fontweight='bold', ha='center')
-    fig.text(0.865, 0.028,
+    fig.text(0.865, -0.030,
              f'unit {unit}, {SESSION} lFEF — 12-unit illustration fit '
              f'(production balancing, correct-trial set; WP6 is the '
              f'production fit)', fontsize=7.5, style='italic', ha='center')
