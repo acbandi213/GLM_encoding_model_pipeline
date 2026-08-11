@@ -64,11 +64,13 @@ starts from [`prompts/KICKOFF.md`](prompts/KICKOFF.md) and must read
 
 ## Status
 
-**WP0, WP0.5 and WP1 are complete** (data re-validation, per-unit QC, epoch
-extraction + task relevance — see `results/` and `prompts/HANDOFF_2026-08-04.md`).
-125 tests pass. Next action: **WP2** (model-free DGI) in `PLAN.md`; step 1
-(mouse-reference reconciliation + pre-registered cuts in `THRESHOLDS.json`) is
-done, the compute run is next.
+**WP0–WP3c complete, WP4 core complete** — see
+`prompts/HANDOFF_2026-08-11.md` (start there). The model-free arc has answered
+the generalization question: FEF partially generalizes direction across
+saccade/pursuit via a CI/CD mixture whose remapped half *anti*-generalizes;
+the shared code is movement-execution-locked. 148 tests pass. Next action:
+**WP4e** (design-QC sweep + `results/WP4_design.md`), then WP5→WP6 fits and
+the coupling arm.
 
 Scope decisions on record: the monkeys are **not pooled** — Monkey S is the
 primary arm (32 probes), Monkey Y a separate replication arm on a different
