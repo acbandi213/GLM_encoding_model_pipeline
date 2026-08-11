@@ -327,6 +327,33 @@ REWARD_WIN_MS = (0.0, 500.0)
 #: in the pursuit trial), leaving it live on saccade trials only.
 REWARD_WIN_SHARED_MS = (0.0, 250.0)
 
+#: PER-MONKEY kernel windows (WP4e QC verdict, decided by Akhil 2026-08-11;
+#: results/WP4_design.md Result 2). Monkey Y's saccades execute at the trial
+#: END (move onset median 1083-1133 ms, p95 1253-1329) and its pursuit reward
+#: is at a FIXED ~1260 ms, so kernel tails past ~+200 ms (movement) / ~+80 ms
+#: (reward) fall beyond the 1350 ms Y window on one task only — making the
+#: last bases single-task and near-exactly collinear with their context-signed
+#: copies (cond 184-2289 in 9/10 Y sessions). Shortening the Y banks to what
+#: the trial has room for restores identifiability; same principle as
+#: WIN_POST_MS_BY_MONKEY (the arms are never pooled). Exceptions ONLY: a
+#: monkey absent from these dicts keeps the v1-validated windows above, so the
+#: S design is bit-identical to the certified one. Every Y fit reports its
+#: windows. Re-certified by scripts/wp4_design_qc.py after the change.
+MOVE_WIN_MS_BY_MONKEY = {"Y": (-150.0, 200.0)}
+REWARD_WIN_MS_BY_MONKEY = {"Y": (0.0, 80.0)}       # 4 bases kept (S-comparable)
+
+#: Per-monkey eye-lag bank sizes (exceptions only; same WP4e decision). The
+#: window fix alone left cond 120-179 in 8/10 Y sessions: with ONE ramp speed
+#: and few saccade trials, Y's eye position is ~linear in time on most trials
+#: (and its tracking velocity ~constant), so the ±200 ms lagged copies of the
+#: position/velocity traces are near-collinear — the smallest Gram eigenvector
+#: was the second-difference of the position lags in every failing session.
+#: Two position lags span a line exactly; three velocity lags keep the
+#: ~50-100 ms pursuit lead expressible. Measured result: cond 45-93 in 10/10
+#: (S arm's own range is 71-99). Y default design = 208 columns.
+EYE_LAG_BASES_BY_MONKEY = {"Y": 3}     # eye_velocity bank (4 signals x lags)
+POS_LAG_BASES_BY_MONKEY = {"Y": 2}     # eye_position bank (2 signals x lags)
+
 DIRECTION_HARMONICS = 2       # [cos t, sin t, cos 2t, sin 2t]
 
 #: v2 DIRECTION PARAMETERIZATION (new). 'shared_diff' emits direction_shared

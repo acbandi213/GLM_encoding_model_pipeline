@@ -106,7 +106,7 @@ class FEFPredictorBuilder:
                  stim_offset_win=None, include_catchup_direction=None,
                  catchup_harmonics=None, include_magnitude=None,
                  direction_param=None, include_catchup_amplitude=None,
-                 include_pupil=None):
+                 include_pupil=None, n_pos_lags=None):
         self.bin_ms = C.BIN_MS if bin_ms is None else float(bin_ms)
         self.n_target = C.N_TARGET_BASES if n_target is None else n_target
         self.n_move = C.N_MOVE_BASES if n_move is None else n_move
@@ -116,6 +116,10 @@ class FEFPredictorBuilder:
         self.move_win = C.MOVE_WIN_MS if move_win is None else move_win
         self.go_win = C.GO_WIN_MS if go_win is None else go_win
         self.reward_win = C.REWARD_WIN_MS if reward_win is None else reward_win
+        # Per-monkey window overrides (build(monkey=...)) apply only when the
+        # caller did not pass an explicit window.
+        self._move_win_explicit = move_win is not None
+        self._reward_win_explicit = reward_win is not None
         self.harmonics = C.DIRECTION_HARMONICS if harmonics is None else harmonics
         self.include_sustained = (C.INCLUDE_SUSTAINED if include_sustained is None
                                   else include_sustained)
@@ -167,6 +171,13 @@ class FEFPredictorBuilder:
                                  else include_eye_lags)
         self.n_eye_lags = C.N_EYE_LAG_BASES if n_eye_lags is None else n_eye_lags
         self.eye_lag_win = C.EYE_LAG_WIN_MS if eye_lag_win is None else eye_lag_win
+        # Position-only lag count (defaults to n_eye_lags). Eye POSITION is
+        # slowly varying — on pursuit it is ~linear in time, so its lagged
+        # copies are near-collinear; the velocity bank does not have this
+        # problem and keeps its full resolution.
+        self.n_pos_lags = self.n_eye_lags if n_pos_lags is None else n_pos_lags
+        self._n_pos_lags_explicit = n_pos_lags is not None
+        self._n_eye_lags_explicit = n_eye_lags is not None
         self.direction_param = (C.DIRECTION_PARAM if direction_param is None
                                 else direction_param)
         if self.direction_param not in ('shared_diff', 'per_task'):
@@ -479,13 +490,14 @@ class FEFPredictorBuilder:
                                 ('slip_y', mv['slip_y'])]))
 
         for gname, sigs in eye_groups:
+            n_lags = (self.n_pos_lags if gname == 'eye_position'
+                      else self.n_eye_lags)
             cols, names = [], []
             for nm, sig in sigs:
                 s = self._zsafe(sig)
                 if self.include_eye_lags:
-                    cols.append(self._lagged(s, self.eye_lag_win,
-                                             self.n_eye_lags))
-                    names += [f'{nm}_lag{i}' for i in range(self.n_eye_lags)]
+                    cols.append(self._lagged(s, self.eye_lag_win, n_lags))
+                    names += [f'{nm}_lag{i}' for i in range(n_lags)]
                 else:
                     cols.append(s[:, None])
                     names.append(nm)
@@ -594,6 +606,27 @@ class FEFPredictorBuilder:
         keys = (sorted(glm_data_dict.keys()) if isinstance(glm_data_dict, dict)
                 else range(len(glm_data_dict)))
         trials = [glm_data_dict[k] for k in keys]
+
+        # Per-monkey kernel windows (WP4e: Monkey Y's late saccades and fixed
+        # ~1260 ms pursuit reward push the movement/reward kernel tails past
+        # the 1350 ms window on one task only, which made the last bases
+        # single-task and collinear with their context-signed copies — cond
+        # 184-2289. Exceptions dict; S windows untouched.)
+        if monkey is not None:
+            if not self._move_win_explicit:
+                self.move_win = C.MOVE_WIN_MS_BY_MONKEY.get(
+                    monkey, C.MOVE_WIN_MS)
+            if not self._reward_win_explicit:
+                self.reward_win = C.REWARD_WIN_MS_BY_MONKEY.get(
+                    monkey,
+                    C.REWARD_WIN_SHARED_MS if self.shared_only
+                    else C.REWARD_WIN_MS)
+            if not self._n_eye_lags_explicit:
+                self.n_eye_lags = C.EYE_LAG_BASES_BY_MONKEY.get(
+                    monkey, C.N_EYE_LAG_BASES)
+            if not self._n_pos_lags_explicit:
+                self.n_pos_lags = C.POS_LAG_BASES_BY_MONKEY.get(
+                    monkey, self.n_eye_lags)
 
         self.dropped_groups = {}
         self._scan_degeneracies(trials, monkey=monkey)

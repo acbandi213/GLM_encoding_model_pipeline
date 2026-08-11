@@ -206,6 +206,29 @@ def test_monkey_Y_h1_stimulus_flip(glm_Y):
         assert np.isclose(np.cos(2 * sd), np.cos(2 * ang), atol=1e-9)
 
 
+def test_monkey_Y_kernel_windows(glm_Y, glm_S):
+    """WP4e decision (Akhil 2026-08-11): per-monkey kernel windows + lag-bank
+    sizes restore Y identifiability (cond 45-93 in 10/10). S must be
+    bit-untouched (exceptions-only dicts)."""
+    bY = FEFPredictorBuilder(verbose=False)
+    dms, _, info = bY.build(glm_Y, monkey="Y")
+    assert bY.move_win == (-150.0, 200.0)
+    assert bY.reward_win == (0.0, 80.0)
+    assert bY.n_eye_lags == 3 and bY.n_pos_lags == 2
+    assert info["eye_position"]["end"] - info["eye_position"]["start"] == 4
+    assert info["eye_velocity"]["end"] - info["eye_velocity"]["start"] == 12
+    assert dms[0].shape[1] == 208
+    bS = FEFPredictorBuilder(verbose=False)
+    dms_S, _, _ = bS.build(glm_S, monkey="S")
+    assert bS.move_win == C.MOVE_WIN_MS and bS.n_eye_lags == 5
+    assert dms_S[0].shape[1] == 228
+    # explicit overrides still win over the per-monkey dicts
+    bE = FEFPredictorBuilder(verbose=False, move_win=(-100.0, 300.0),
+                             n_eye_lags=4)
+    bE.build(glm_Y, monkey="Y")
+    assert bE.move_win == (-100.0, 300.0) and bE.n_eye_lags == 4
+
+
 # ------------------------------------------------------------- reparam
 
 def test_per_task_equals_shared_diff_times_T(glm_S):

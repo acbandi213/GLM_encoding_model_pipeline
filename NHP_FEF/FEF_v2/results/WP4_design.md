@@ -128,26 +128,44 @@ threshold, needing the change.
 **Options for the fix (decision parked with Akhil, recommendation first):**
 
 1. **Per-monkey kernel windows** (recommended): shorten the movement-locked and
-   reward banks for Y to what the trial actually has room for — e.g.
-   `MOVE_WIN_MS_BY_MONKEY['Y'] ≈ (−150, +200)` (median saccade leaves ~220–270
-   ms of post-onset room) and `REWARD_WIN_MS_BY_MONKEY['Y'] ≈ (0, +80)`, then
-   re-run this QC to confirm cond < 100. Same principle as the per-monkey
-   analysis window (arms are never pooled); one config block; uniform across
-   all 10 Y sessions so Y weights stay comparable within-arm. Residual risk:
-   the latest-onset saccade trials still truncate — QC must confirm.
-2. Data-driven **tail-basis dropping** (extend the A5 degeneracy scan to detect
-   single-task-support columns inside shared event groups and drop them,
-   recorded like `jump`). More surgical, but group widths would then be decided
-   per trial-set, and a Y/S width difference already exists via `jump` — two
-   mechanisms for one problem is worse than one.
-3. **Accept the conditioning** and let the group lasso regularize through it —
-   rejected: the collinear pair sits in the `context` group, which is exactly
-   the CPI/coupling readout; a duplicated ±copy of `move_b5` inside `context`
-   makes the context weights uninterpretable, which is the one thing this QC
-   exists to prevent.
+   reward banks for Y to what the trial actually has room for, then re-run
+   this QC to confirm cond < 100. Same principle as the per-monkey analysis
+   window (arms are never pooled); uniform across all 10 Y sessions.
+2. Data-driven **tail-basis dropping** — more surgical, but group widths would
+   be decided per trial-set; two mechanisms for one problem.
+3. **Accept the conditioning** — rejected: the collinear pair sits in the
+   `context` group, which is exactly the CPI/coupling readout.
 
-Until decided, **the Y arm is design-blocked for WP6 fitting**; nothing blocks
-the S arm (WP5 ablations are S-only anyway, per plan).
+### RESOLUTION (same day — Akhil chose option 1; implemented and re-certified)
+
+Per-monkey exceptions in `fef/config.py`, applied by the builder at
+`build(monkey=…)`, explicit kwargs still win:
+
+- `MOVE_WIN_MS_BY_MONKEY['Y'] = (−150, +200)` (6 bases kept);
+- `REWARD_WIN_MS_BY_MONKEY['Y'] = (0, +80)` (4 bases kept, so the reward
+  group width stays S-comparable);
+- **plus a second, distinct degeneracy the window fix exposed**: with the
+  windows fixed, 8/10 Y sessions still sat at cond 120–184, and the smallest
+  Gram eigenvector was always the **lagged eye-position bank** — Monkey Y has
+  ONE ramp speed and few saccade trials, so its position trace is ~linear in
+  time on most trials (and its tracking velocity ~constant), making the
+  ±200 ms lagged copies near-collinear (the second-difference of a line is
+  zero). Two position lags span a line exactly; hence
+  `POS_LAG_BASES_BY_MONKEY['Y'] = 2` and `EYE_LAG_BASES_BY_MONKEY['Y'] = 3`
+  (velocity keeps the ~50–100 ms pursuit lead expressible). Trimming the
+  position bank alone was measured insufficient (cond 148–184) — the
+  single-ramp-speed velocity collinearity is real.
+
+**Re-certified on all 26 sessions × 3 configs (78/78 rows, 0 failures):**
+
+| arm | config | cols | cond | max alias | verdict |
+|---|---|---|---|---|---|
+| S ×16 | default / all-on / per_task | 228 / 246 / 228 | 71.0–99.8 | ≤ 0.295 | **PASS** (bit-identical to the pre-fix S rows — the dicts are exceptions-only) |
+| Y ×10 | default / all-on / per_task | 208 / 214 / 208 | **45.1–93.2** | ≤ 0.330 | **PASS** — inside the S arm's own range |
+
+Y's design is 208 columns (222 − 6 position-lag − 8 velocity-lag columns).
+**The Y arm is unblocked for WP6.** Pinned by
+`tests/test_design.py::test_monkey_Y_kernel_windows`.
 
 ## Result 3 — A5 degeneracy handling verified on all 26 sessions
 
@@ -195,6 +213,10 @@ be re-checked by the WP6 staging QC on the fitted designs.
 
 1. Every Y number states its window (−200…+1350 ms, 39 bins); raw FDE is never
    comparable across the S/Y windows.
+1b. Y's kernel banks differ from S (movement −150…+200 vs −150…+450, reward
+   0…+80 vs 0…+250, eye lags 3/2 vs 5/5 → 208 vs 228 columns): per-column
+   weight comparisons across arms are undefined for `movement`, `reward`,
+   `eye_position`, `eye_velocity`; compare at the group/readout level only.
 2. `magnitude_code` is a within-session z-score; 0142a/0147a are not
    level-comparable with other S sessions in any cross-session weight
    comparison.
