@@ -169,6 +169,19 @@ CATCHUP_EXCLUDE_MS = 150.0
 BIN_MS = 40
 WIN_PRE_MS, WIN_POST_MS = -200, 1500      # relative to target onset
 
+#: WP4 DISCOVERY (2026-08-11, MEASURED on all 10 Y sessions): Monkey Y's
+#: trials are SHORTER than the 1500 ms window assumes. END_TRIAL - target_on,
+#: 5th percentile per session: pursuit 1488-1529 ms (median 1490 on s412),
+#: saccade 1360-1420 ms. The converter's window filter requires
+#: target_on + WIN_POST <= END_TRIAL, so at 1500 ms it silently dropped 100%
+#: of Y pursuit trials and ~40% of Y saccade trials — the whole Y arm would
+#: have been unfittable (or saccade-only) without this. v1 never fit Y, so
+#: the incompatibility was latent since the port. 1350 keeps >= ~95% of both
+#: tasks' correct trials in every Y session; Y reward p95 is 1262 (pursuit) so
+#: the reward kernels stay supported. The arms are never pooled (A1), so a
+#: per-monkey window is legitimate; every Y fit must report it.
+WIN_POST_MS_BY_MONKEY = {"S": 1500, "Y": 1350}
+
 #: Noneman et al. analysis epochs, ms relative to their anchor events. Used for
 #: the model-free tuning curves in fef/readout/tuning.py.
 EPOCH_VISUAL = (50, 150)      # after target flash (saccade task)
@@ -295,6 +308,92 @@ MOUSE_PPC = {
     "decode_across": 0.73,
     "ci_frac_vs_across_decoding_r": 0.693,
 }
+
+# ----------------------------------------------------- design matrix (WP4)
+# Ported from v1 nhp/config.py 2026-08-11 (WP4a). Every measured comment is
+# carried; only the v2 changes are new. See prompts/WP4_IMPLEMENTATION_PLAN.md.
+
+#: Event-kernel basis sizes and windows (raised cosines).
+N_TARGET_BASES = 6
+N_MOVE_BASES = 6
+N_GO_BASES = 4
+N_REWARD_BASES = 4
+TARGET_WIN_MS = (0.0, 500.0)
+MOVE_WIN_MS = (-150.0, 450.0)
+GO_WIN_MS = (0.0, 400.0)
+REWARD_WIN_MS = (0.0, 500.0)
+#: Narrower reward window used when SHARED_PREDICTORS_ONLY is set: at 500 ms
+#: the last basis falls past the end of the pursuit window (reward sits later
+#: in the pursuit trial), leaving it live on saccade trials only.
+REWARD_WIN_SHARED_MS = (0.0, 250.0)
+
+DIRECTION_HARMONICS = 2       # [cos t, sin t, cos 2t, sin 2t]
+
+#: v2 DIRECTION PARAMETERIZATION (new). 'shared_diff' emits direction_shared
+#: (harmonics x target/movement kernels, both tasks) + direction_diff (the same
+#: columns x the sum-coded task indicator), so per-task tuning is recoverable
+#: in closed form: w_sac = w_shared + w_diff, w_pur = w_shared - w_diff
+#: (fef/design/reparam.py). 'per_task' emits direction_sac / direction_pur
+#: instead (the WP7 comparison variant; exactly X_shared_diff @ T).
+DIRECTION_PARAM = "shared_diff"
+
+#: Sustained basis (covers the pursuit ramp). v1 measurement: without it, 28%
+#: of pursuit bins carried <2% of peak predictor energy and FDE_pursuit was
+#: floored at 0 for 270/374 units on 0136a_lFEF.
+INCLUDE_SUSTAINED = True
+N_SUSTAINED_BASES = 8
+SUSTAINED_WIN_MS = (0.0, 1500.0)
+
+INCLUDE_SIGNED_VELOCITY = True    # eye vx/vy: the pursuit direction signal
+INCLUDE_SIGNED_ACCEL = False      # rejected in v1 ablation (+0.0005)
+
+#: Catch-up saccades: 4.35 per pursuit trial, 100% of trials — the largest
+#: identifiable unmodelled event class. Nuisance kernels shared across tasks.
+INCLUDE_CATCHUP = True
+N_CATCHUP_BASES = 6
+CATCHUP_WIN_MS = (-100.0, 300.0)
+INCLUDE_CATCHUP_DIRECTION = True
+CATCHUP_HARMONICS = 1             # [cos t, sin t] per catch-up saccade
+
+#: NEW in v2 (was inventoried, never implemented): each catch-up saccade's
+#: kernel weighted by its amplitude (deg, raw — decided pre-WP5, see plan §5
+#: open item 2). OFF until the WP5 ablation rules on it.
+INCLUDE_CATCHUP_AMPLITUDE = False
+
+#: Eye-kinematic temporal basis; negative lags let FEF activity LEAD the eye
+#: by the ~50-100 ms pursuit lead.
+INCLUDE_EYE_LAGS = True
+N_EYE_LAG_BASES = 5
+EYE_LAG_WIN_MS = (-200.0, 200.0)
+
+#: Shared-predictor constraint and the symmetric task-specific budget
+#: (v1 measurements in nhp/config.py): go+delay are the saccade side,
+#: jump (+ stim_offset anchored per task) the pursuit side.
+SHARED_PREDICTORS_ONLY = True
+INCLUDE_GO = True
+INCLUDE_DELAY = True
+INCLUDE_STEP_DIRECTION = True     # re-signs target-locked harmonics; 0 cols
+INCLUDE_JUMP = True               # step direction x target kernels, pursuit side
+INCLUDE_STIM_OFFSET = True
+N_STIM_OFFSET_BASES = 4
+STIM_OFFSET_WIN_MS = (0.0, 400.0)
+
+#: All three S9-settled rejections stay off with their v1 evidence:
+INCLUDE_TARGET_VELOCITY = False   # +0.0003 over eye_velocity alone (ablated)
+INCLUDE_RETINAL_SLIP = False      # redundant with eye velocity during tracking
+INCLUDE_DRIFT = False             # r = 0.886 with context (time-segregated blocks)
+N_DRIFT_BASES = 4
+
+#: Underpowered in v1 (mean +0.00045, 1/4 probes significant); OFF pending the
+#: WP5 ablation. DEGENERATE FOR MONKEY Y (single level in both tasks) — the
+#: builder drops it data-drivenly; see fef/design/predictors.py.
+INCLUDE_MAGNITUDE = False
+
+#: NEW in v2: pupil, within-task centered. The v2 converter does NOT yet
+#: extract the per-trial pupil trace — wiring it is a WP5 decision (plan §5
+#: open item). The flag exists so the design contract is stable.
+INCLUDE_PUPIL = False
+N_PUPIL_LAGS = 5                  # reuses EYE_LAG_WIN_MS
 
 # ------------------------------------------------------------------ helpers
 

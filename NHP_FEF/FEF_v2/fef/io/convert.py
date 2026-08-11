@@ -178,10 +178,19 @@ class NHPSessionConverter:
         self.path = str(path)
         self.bin_ms = C.BIN_MS if bin_ms is None else float(bin_ms)
         self.win_pre = C.WIN_PRE_MS if win_pre is None else float(win_pre)
-        self.win_post = C.WIN_POST_MS if win_post is None else float(win_post)
         self.verbose = verbose
 
         self.mat: NHPMatFile = open_session(self.path)
+        # WP4: the window is PER MONKEY. Y trials end 1488-1529 ms (pursuit)
+        # and 1360-1420 ms (saccade) after target onset, so the S window of
+        # 1500 ms silently dropped the whole Y pursuit block and ~40% of Y
+        # saccade trials. See config.WIN_POST_MS_BY_MONKEY for the numbers.
+        if win_post is None:
+            mk = 'S' if self.mat.monkey == 'scrappy' else 'Y'
+            self.win_post = float(C.WIN_POST_MS_BY_MONKEY.get(mk,
+                                                              C.WIN_POST_MS))
+        else:
+            self.win_post = float(win_post)
         self.n_bins = int(round((self.win_post - self.win_pre) / self.bin_ms))
         self.stats = {}
 
@@ -331,11 +340,19 @@ class NHPSessionConverter:
         return idx, fields
 
     # -- main entry point -----------------------------------------------------
-    def build(self, probe: int) -> dict:
+    def build(self, probe: int, skip_spikes: bool = False) -> dict:
         """
         Build the `glm_data_dict` for one probe (both tasks pooled).
 
         Returns dict {trial_index: trial_dict} with contiguous integer keys.
+
+        ``skip_spikes=True`` (WP4) leaves `neural.spikes` all-zero and skips
+        the per-trial HDF5 spike dereferences — the expensive part over SMB.
+        For design-matrix QC only: with all-zero population rates BOTH artifact
+        gates in `_reject_artifacts` are no-ops (sd = 0 disables the high-rate
+        gate; alive baseline = 0 disables the dead gate), so the trial set is
+        the full correct-trial set, NOT the production trial set. Never fit on
+        a skip_spikes conversion.
         """
         if self.verbose:
             print(f'Converting {self.sess_name} probe {probe} '
@@ -355,10 +372,11 @@ class NHPSessionConverter:
                 nb = self.n_bins
 
                 # ---- spikes ------------------------------------------------
-                spk = self.mat.trial_spiketimes(block, probe, int(tr))
                 counts = np.zeros((nb, n_units), dtype=np.int32)
-                for u in range(n_units):
-                    counts[:, u] = _bin_spikes(spk[u], t0, nb, self.bin_ms)
+                if not skip_spikes:
+                    spk = self.mat.trial_spiketimes(block, probe, int(tr))
+                    for u in range(n_units):
+                        counts[:, u] = _bin_spikes(spk[u], t0, nb, self.bin_ms)
 
                 # ---- eye kinematics ---------------------------------------
                 ep = np.asarray(F['eyePos'][j], float)
