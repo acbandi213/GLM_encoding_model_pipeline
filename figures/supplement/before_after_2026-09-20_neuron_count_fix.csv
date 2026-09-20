@@ -1,0 +1,20 @@
+panel,quantity,before,after
+3a FEF heatmap,population,"10,846 responsive of 37,331 fitted (no QC)","4,151 responsive of 11,878 well-isolated units"
+3a FEF heatmap,Direction,"2,931 (27%)","1,123 (27%)"
+3a FEF heatmap,Context,"4,541 (42%)","1,894 (46%)"
+3a FEF heatmap,Movement,"1,624 (15%)",540 (13%)
+3a FEF heatmap,Kinematics,682 (6%),215 (5%)
+3a FEF heatmap,Mixed,907 (8%),322 (8%)
+3a FEF heatmap,Target / Reward,141 (1%) / 20 (0%),42 (1%) / 15 (0%)
+Fig 3 FEF % responsive,overall (S / Y),29.1%,34.9% (42% / 25%)
+Fig 3 FEF % Direction per probe,mean ± SEM (S / Y),25.2 ± 1.9% (31% / 17%),26.6 ± 2.0% (30% / 18%)
+3a mouse heatmap,all classes,"25,114 responsive; Choice 8,187 (33%)",unchanged
+3h FEF histogram (assembled figure),n (TD / Int / TI),"1,785 (447 / 891 / 447) = retired tuning gate, stale panel","1,123 (281 / 561 / 281) = lesion Direction class"
+3h FEF histogram,cuts TD <= / TI >=,old gate panel (not the Fig-4 cuts),0.464 / 0.570 (identical to what Figure 4 has used since 2026-09-14)
+3g mouse histogram,"n, cuts","8,187; 0.500 / 0.644",unchanged
+3i mouse held-out dial,"slope/10pct, r, p, n","+0.076, +0.68, 3.6e-06, 37",unchanged (reproduced)
+3j FEF held-out dial,"slope/10pct, r, p, n","+0.060, +0.65, 0.0015, 21","unchanged (reproduced; already on the 1,123 group)"
+3j FEF within Monkey S,"slope/10pct, r, p, n",not reported,"+0.060, +0.49, 0.067, 15"
+3j FEF within Monkey Y,"slope/10pct, r, p, n",not reported,"+0.037, +0.82, 0.046, 6"
+"Figure 4 FEF (three-point, sweep, ablation, dial, ladder)",all CSVs,"1,123-neuron group",byte-identical after re-run (no label changed)
+Figure 5 (mouse),TI/TD labels,"8,187-neuron group",unchanged

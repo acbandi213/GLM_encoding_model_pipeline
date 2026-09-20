@@ -1,5 +1,7 @@
 # Archived old files (reorganization backup)
 old/
+# ...except the archived working notebooks (only the ones already tracked are committed; the rest stay local)
+!analysis/notebooks/old/
 
 # Python cache
 __pycache__/

@@ -1,0 +1,11 @@
+species,step,n,rule,dropped,not_QC_gated_reference
+mouse,fitted units,60495,,0,60495.0
+mouse,well-isolated units,60495,ROI curation at segmentation (every fitted ROI passes),0,60495.0
+mouse,task-responsive,25114,FDE > 0.1,35381,25114.0
+mouse,Choice lesion class,8187,"dominant merged lesion group, mixed margin applied",16927,8187.0
+mouse,finite snCCGP (enters histogram),8187,0 without a finite snCCGP,0,
+fef,fitted units,37331,,0,37331.0
+fef,well-isolated units,11878,"spike-sorting QC: rate >= 0.1 Hz, amplitude cutoff <= 0.1, ISI-violation ratio <= 0.1",25453,37331.0
+fef,task-responsive,4151,FDE > 0.05,7727,10846.0
+fef,Direction lesion class,1123,"dominant merged lesion group, mixed margin applied",3028,2931.0
+fef,finite snCCGP (enters histogram),1123,0 without a finite snCCGP,0,

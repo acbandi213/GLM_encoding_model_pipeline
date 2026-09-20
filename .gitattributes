@@ -1,0 +1,2 @@
+# paper figure notebooks are committed without outputs (see analysis/paper/strip_nb_outputs.py)
+analysis/notebooks/Fig*.ipynb filter=nbstrip

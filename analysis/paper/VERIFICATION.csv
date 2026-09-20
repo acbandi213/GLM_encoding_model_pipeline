@@ -1,0 +1,132 @@
+figure,file,reference,status,detail
+Fig1,behavior_saccade_pursuit_by_monkey.svg,NHP_FEF/FEF_v2/figures/paper_style/behavior_saccade_pursuit_by_monkey.svg,identical,"13 text items, 81 paths"
+Fig1,uni_behavior.svg,figures/figure_1/uni_behavior.svg,identical,"10 text items, 58 paths"
+Fig2,alignment_both.svg,figures/updated_figure_2/fig2_e_both.svg,identical,"21 text items, 75 paths"
+Fig2,alignment_fef.svg,figures/updated_figure_2/fig2_e_fef.svg,identical,"15 text items, 57 paths"
+Fig2,alignment_mouse.svg,figures/updated_figure_2/fig2_e_mouse.svg,identical,"20 text items, 65 paths"
+Fig2,axis_alignment_both.svg,figures/updated_figure_2/fig2_e_alignment_both.svg,identical,"16 text items, 125 paths"
+Fig2,cd_method_example_both.svg,figures/updated_figure_2/fig2_a2_method_schematic.svg,identical,"91 text items, 500 paths"
+Fig2,decoding_both.svg,figures/updated_figure_2/fig2_c_both.svg,identical,"44 text items, 82 paths"
+Fig2,decoding_fef.svg,figures/updated_figure_2/fig2_c_fef.svg,identical,"24 text items, 57 paths"
+Fig2,decoding_mouse.svg,figures/updated_figure_2/fig2_c_mouse.svg,identical,"29 text items, 69 paths"
+Fig2,decoding_within_across_both.svg,figures/updated_figure_2/fig2_c_within_across_both.svg,identical,"18 text items, 123 paths"
+Fig2,projection_hist_pooled_fef.svg,figures/updated_figure_2/fig2_b_hist_pooled_fef.svg,identical,"24 text items, 227 paths"
+Fig2,projection_hist_pooled_mouse.svg,figures/updated_figure_2/fig2_b_hist_pooled_mouse.svg,identical,"24 text items, 226 paths"
+Fig3,class_decoding_across_all_fef.svg,figures/updated_figure_3/fig3_h_across_by_class_all_fef.svg,identical,"13 text items, 51 paths"
+Fig3,class_decoding_across_all_mouse.svg,figures/updated_figure_3/fig3_h_across_by_class_all_mouse.svg,identical,"13 text items, 50 paths"
+Fig3,class_decoding_both.svg,figures/updated_figure_3/fig3_h_class_decoding_both.svg,identical,"28 text items, 133 paths"
+Fig3,class_decoding_fef.csv,figures/updated_figure_3/fig3_h_class_decoding_fef.csv,identical,
+Fig3,class_decoding_fef.svg,figures/updated_figure_3/fig3_h_class_decoding_fef.svg,identical,"14 text items, 82 paths"
+Fig3,class_decoding_mouse.csv,figures/updated_figure_3/fig3_h_class_decoding_mouse.csv,identical,
+Fig3,class_decoding_mouse.svg,figures/updated_figure_3/fig3_h_class_decoding_mouse.svg,identical,"16 text items, 94 paths"
+Fig3,lesion_heatmap_fef.svg,figures/updated_figure_3/fig3_e_fef.svg,identical,"26 text items, 71 paths"
+Fig3,lesion_heatmap_mouse.svg,figures/updated_figure_3/fig3_e_mouse.svg,identical,"25 text items, 70 paths"
+Fig3,noncirc_across_heldout_fef_TD.svg,figures/ti_td_snccgp_dial/noncirc_across_heldout_fef_TD.svg,identical,"11 text items, 43 paths"
+Fig3,noncirc_across_heldout_fef_TI.svg,figures/ti_td_snccgp_dial/noncirc_across_heldout_fef_TI.svg,identical,"11 text items, 42 paths"
+Fig3,noncirc_across_heldout_mouse_TD.svg,figures/ti_td_snccgp_dial/noncirc_across_heldout_mouse_TD.svg,identical,"11 text items, 43 paths"
+Fig3,noncirc_across_heldout_mouse_TI.svg,figures/ti_td_snccgp_dial/noncirc_across_heldout_mouse_TI.svg,identical,"11 text items, 43 paths"
+Fig3,noncirc_dial_sessions_zctx.csv,figures/ti_td_snccgp_dial/noncirc_dial_sessions_zctx.csv,identical,
+Fig3,noncirc_dial_stats_zctx.csv,figures/ti_td_snccgp_dial/noncirc_dial_stats_zctx.csv,identical,
+Fig3,noncirc_dial_within_animal_zctx.csv,figures/ti_td_snccgp_dial/noncirc_dial_within_animal_zctx.csv,identical,
+Fig3,noncirc_within_heldout_fef_TD.svg,figures/ti_td_snccgp_dial/noncirc_within_heldout_fef_TD.svg,identical,"11 text items, 44 paths"
+Fig3,noncirc_within_heldout_fef_TI.svg,figures/ti_td_snccgp_dial/noncirc_within_heldout_fef_TI.svg,identical,"11 text items, 44 paths"
+Fig3,noncirc_within_heldout_mouse_TD.svg,figures/ti_td_snccgp_dial/noncirc_within_heldout_mouse_TD.svg,identical,"11 text items, 42 paths"
+Fig3,noncirc_within_heldout_mouse_TI.svg,figures/ti_td_snccgp_dial/noncirc_within_heldout_mouse_TI.svg,identical,"11 text items, 44 paths"
+Fig3,per_neuron_fef.csv,figures/updated_figure_3/fig3_per_neuron_fef.csv,identical,
+Fig3,per_neuron_mouse.csv,figures/updated_figure_3/fig3_per_neuron_mouse.csv,identical,
+Fig3,sn_examples_TI_TD_fef.svg,figures/ti_td_snccgp_dial/sn_examples_TI_TD_fef.svg,identical,"24 text items, 52 paths"
+Fig3,sn_examples_TI_TD_mouse.svg,figures/ti_td_snccgp_dial/sn_examples_TI_TD_mouse.svg,identical,"22 text items, 53 paths"
+Fig3,sn_examples_TI_TD_traces_fef.svg,figures/ti_td_snccgp_dial/sn_examples_TI_TD_traces_fef.svg,identical,"28 text items, 66 paths"
+Fig3,sn_examples_TI_TD_traces_mouse.svg,figures/ti_td_snccgp_dial/sn_examples_TI_TD_traces_mouse.svg,identical,"38 text items, 73 paths"
+Fig3,snccgp_hist_neurons_cls_fef.svg,figures/ti_td_snccgp_dial/snccgp_hist_neurons_cls_fef.svg,identical,"10 text items, 104 paths"
+Fig3,snccgp_hist_neurons_cls_mouse.svg,figures/ti_td_snccgp_dial/snccgp_hist_neurons_cls_mouse.svg,identical,"10 text items, 104 paths"
+Fig4,ablation_fef.svg,figures/ti_td_snccgp_dial/ablation_fef.svg,identical,"15 text items, 44 paths"
+Fig4,ablation_fef_blocked.svg,figures/ti_td_snccgp_dial/ablation_fef_blocked.svg,identical,"15 text items, 44 paths"
+Fig4,ablation_mouse.svg,figures/ti_td_snccgp_dial/ablation_mouse.svg,identical,"15 text items, 44 paths"
+Fig4,ablation_mouse_blocked.svg,figures/ti_td_snccgp_dial/ablation_mouse_blocked.svg,identical,"15 text items, 44 paths"
+Fig4,comp3_across_cd_fef.svg,figures/ti_td_snccgp_dial/comp3_across_cd_fef.svg,identical,"12 text items, 64 paths"
+Fig4,comp3_across_cd_fef_blocked.svg,figures/ti_td_snccgp_dial/comp3_across_cd_fef_blocked.svg,identical,"12 text items, 63 paths"
+Fig4,comp3_across_cd_mouse.svg,figures/ti_td_snccgp_dial/comp3_across_cd_mouse.svg,identical,"12 text items, 83 paths"
+Fig4,comp3_across_cd_mouse_blocked.svg,figures/ti_td_snccgp_dial/comp3_across_cd_mouse_blocked.svg,identical,"12 text items, 83 paths"
+Fig4,comp3_within_cd_fef.svg,figures/ti_td_snccgp_dial/comp3_within_cd_fef.svg,identical,"12 text items, 67 paths"
+Fig4,comp3_within_cd_fef_blocked.svg,figures/ti_td_snccgp_dial/comp3_within_cd_fef_blocked.svg,identical,"12 text items, 64 paths"
+Fig4,comp3_within_cd_mouse.svg,figures/ti_td_snccgp_dial/comp3_within_cd_mouse.svg,identical,"12 text items, 83 paths"
+Fig4,comp3_within_cd_mouse_blocked.svg,figures/ti_td_snccgp_dial/comp3_within_cd_mouse_blocked.svg,identical,"12 text items, 83 paths"
+Fig4,comp_ablation_sessions.csv,figures/ti_td_snccgp_dial/comp_ablation_sessions.csv,identical,
+Fig4,comp_ablation_stats.csv,figures/ti_td_snccgp_dial/comp_ablation_stats.csv,identical,
+Fig4,comp_ablation_stats_blocked.csv,figures/ti_td_snccgp_dial/comp_ablation_stats_blocked.csv,identical,
+Fig4,comp_blocked_vs_interleaved.csv,figures/ti_td_snccgp_dial/comp_blocked_vs_interleaved.csv,identical,
+Fig4,comp_sweep_sessions.csv,figures/ti_td_snccgp_dial/comp_sweep_sessions.csv,identical,
+Fig4,comp_sweep_slopes_sessions.csv,figures/ti_td_snccgp_dial/comp_sweep_slopes_sessions.csv,identical,
+Fig4,comp_sweep_stats.csv,figures/ti_td_snccgp_dial/comp_sweep_stats.csv,identical,
+Fig4,comp_sweep_stats_blocked.csv,figures/ti_td_snccgp_dial/comp_sweep_stats_blocked.csv,identical,
+Fig4,comp_three_point_sessions.csv,figures/ti_td_snccgp_dial/comp_three_point_sessions.csv,identical,
+Fig4,comp_three_point_stats.csv,figures/ti_td_snccgp_dial/comp_three_point_stats.csv,identical,
+Fig4,comp_three_point_stats_blocked.csv,figures/ti_td_snccgp_dial/comp_three_point_stats_blocked.csv,identical,
+Fig4,sweep_TD_across_cd_fef.svg,figures/ti_td_snccgp_dial/sweep_TD_across_cd_fef.svg,identical,"11 text items, 67 paths"
+Fig4,sweep_TD_across_cd_mouse.svg,figures/ti_td_snccgp_dial/sweep_TD_across_cd_mouse.svg,identical,"11 text items, 83 paths"
+Fig4,sweep_TD_within_cd_fef.svg,figures/ti_td_snccgp_dial/sweep_TD_within_cd_fef.svg,identical,"11 text items, 68 paths"
+Fig4,sweep_TD_within_cd_mouse.svg,figures/ti_td_snccgp_dial/sweep_TD_within_cd_mouse.svg,identical,"11 text items, 82 paths"
+Fig4,sweep_TI_across_cd_fef.svg,figures/ti_td_snccgp_dial/sweep_TI_across_cd_fef.svg,identical,"11 text items, 67 paths"
+Fig4,sweep_TI_across_cd_mouse.svg,figures/ti_td_snccgp_dial/sweep_TI_across_cd_mouse.svg,identical,"11 text items, 84 paths"
+Fig4,sweep_TI_within_cd_fef.svg,figures/ti_td_snccgp_dial/sweep_TI_within_cd_fef.svg,identical,"11 text items, 67 paths"
+Fig4,sweep_TI_within_cd_mouse.svg,figures/ti_td_snccgp_dial/sweep_TI_within_cd_mouse.svg,identical,"11 text items, 84 paths"
+Fig5,b_behavior_covert_switch_curve.svg,figures/updated_figure_5/b_behavior_covert_switch_curve.svg,identical,"15 text items, 59 paths"
+Fig5,p3_before_vs_after_TI_TD.svg,figures/updated_figure_5/p3_before_vs_after_TI_TD.svg,differs,"new text: ['(n = 7)', '(n = 7)', '*', 'p=0.58']; reference had: ['(n = 8)', '(n = 8)', '**', 'p=0.40']"
+Fig5,p3_before_vs_after_primingcls.svg,,no reference,
+Fig5,p3_code_vs_behavior_timecourse.svg,figures/updated_figure_5/p3_code_vs_behavior_timecourse.svg,identical,"15 text items, 101 paths"
+Fig5,p3_code_vs_behavior_timecourse_RI_RD.svg,figures/updated_figure_5/p3_code_vs_behavior_timecourse_RI_RD.svg,identical,"18 text items, 116 paths"
+Fig5,pairs_table.csv,figures/updated_figure_5/pairs_table.csv,identical,
+Fig5,snccgp_hist_conflict_colored_by_conflict_cls.svg,figures/updated_figure_5/snccgp_hist_conflict_colored_by_conflict_cls.svg,identical,"16 text items, 103 paths"
+Fig5,uni_vs_icg_fde_scatter.csv,figures/updated_figure_5/uni_vs_icg_fde_scatter.csv,identical,
+Fig5,uni_vs_icg_fde_scatter.svg,figures/updated_figure_5/uni_vs_icg_fde_scatter.svg,identical,"12 text items, 27 paths"
+FigS1,decoding_both.svg,figures/updated_figure_2/fig2_c_both.svg,identical,"44 text items, 82 paths"
+FigS1,decoding_fef.svg,figures/updated_figure_2/fig2_c_fef.svg,identical,"24 text items, 57 paths"
+FigS1,decoding_mouse.svg,figures/updated_figure_2/fig2_c_mouse.svg,identical,"29 text items, 69 paths"
+FigS1,fef_vertical_and_8dir.svg,figures/updated_figure_2/fig2_fef_vertical_and_8dir.svg,identical,"25 text items, 88 paths"
+FigS1,supp_8dir_svm_fef.svg,figures/updated_figure_2/figS2_8dir_svm_fef.svg,identical,"13 text items, 52 paths"
+FigS1,supp_outcome_c_mouse.svg,figures/updated_figure_2/figS2_outcome_c_mouse.svg,identical,"29 text items, 71 paths"
+FigS1,supp_vertical_c_fef.svg,figures/updated_figure_2/figS2_vertical_c_fef.svg,identical,"24 text items, 61 paths"
+FigS1,time_resolved_both.svg,figures/updated_figure_2/fig2_f_both.svg,identical,"30 text items, 60 paths"
+FigS2,example_fits_fef.svg,figures/updated_figure_3/fig3_c_fef.svg,identical,"56 text items, 120 paths"
+FigS2,example_fits_mouse.svg,figures/updated_figure_3/fig3_c_mouse.svg,identical,"66 text items, 130 paths"
+FigS2,glm_schematic_fef.svg,figures/updated_figure_3/fig3_a_fef.svg,identical,"38 text items, 162 paths"
+FigS2,glm_schematic_mouse.svg,figures/updated_figure_3/fig3_a_mouse.svg,identical,"35 text items, 139 paths"
+FigS2,per_neuron_fef.csv,figures/updated_figure_3/fig3_per_neuron_fef.csv,identical,
+FigS2,per_neuron_mouse.csv,figures/updated_figure_3/fig3_per_neuron_mouse.csv,identical,
+FigS2,responsiveness_fef.svg,figures/updated_figure_3/fig3_b_fef.svg,identical,"23 text items, 116 paths"
+FigS2,responsiveness_mouse.svg,figures/updated_figure_3/fig3_b_mouse.svg,identical,"29 text items, 133 paths"
+FigS3,behavior_vs_dial_fef_across.svg,figures/ti_td_snccgp_dial/behavior_vs_dial_fef_across.svg,identical,"10 text items, 40 paths"
+FigS3,behavior_vs_dial_fef_pctTI.svg,figures/ti_td_snccgp_dial/behavior_vs_dial_fef_pctTI.svg,identical,"10 text items, 35 paths"
+FigS3,behavior_vs_dial_mouse_across.svg,figures/ti_td_snccgp_dial/behavior_vs_dial_mouse_across.svg,identical,"10 text items, 39 paths"
+FigS3,behavior_vs_dial_mouse_pctTI.svg,figures/ti_td_snccgp_dial/behavior_vs_dial_mouse_pctTI.svg,identical,"10 text items, 35 paths"
+FigS3,cd_dial_sessions_raw.csv,figures/ti_td_snccgp_dial/cd_dial_sessions_raw.csv,identical,
+FigS3,cd_dial_sessions_zctx.csv,figures/ti_td_snccgp_dial/cd_dial_sessions_zctx.csv,identical,
+FigS3,comp3_across_cd_fef.svg,figures/ti_td_snccgp_dial/comp3_across_cd_fef.svg,identical,"12 text items, 64 paths"
+FigS3,comp3_across_cd_mouse.svg,figures/ti_td_snccgp_dial/comp3_across_cd_mouse.svg,identical,"12 text items, 83 paths"
+FigS3,comp3_within_cd_fef.svg,figures/ti_td_snccgp_dial/comp3_within_cd_fef.svg,identical,"12 text items, 67 paths"
+FigS3,comp3_within_cd_mouse.svg,figures/ti_td_snccgp_dial/comp3_within_cd_mouse.svg,identical,"12 text items, 83 paths"
+FigS3,noncirc_across_heldout_fef_TD.svg,figures/ti_td_snccgp_dial/noncirc_across_heldout_fef_TD.svg,identical,"11 text items, 43 paths"
+FigS3,noncirc_across_heldout_fef_TI.svg,figures/ti_td_snccgp_dial/noncirc_across_heldout_fef_TI.svg,identical,"11 text items, 42 paths"
+FigS3,noncirc_across_heldout_mouse_TD.svg,figures/ti_td_snccgp_dial/noncirc_across_heldout_mouse_TD.svg,identical,"11 text items, 43 paths"
+FigS3,noncirc_across_heldout_mouse_TI.svg,figures/ti_td_snccgp_dial/noncirc_across_heldout_mouse_TI.svg,identical,"11 text items, 43 paths"
+FigS3,noncirc_dial_sessions_zctx.csv,figures/ti_td_snccgp_dial/noncirc_dial_sessions_zctx.csv,identical,
+FigS3,noncirc_dial_stats_zctx.csv,figures/ti_td_snccgp_dial/noncirc_dial_stats_zctx.csv,identical,
+FigS3,noncirc_dial_within_animal_zctx.csv,figures/ti_td_snccgp_dial/noncirc_dial_within_animal_zctx.csv,identical,
+FigS3,noncirc_within_heldout_fef_TD.svg,figures/ti_td_snccgp_dial/noncirc_within_heldout_fef_TD.svg,identical,"11 text items, 44 paths"
+FigS3,noncirc_within_heldout_fef_TI.svg,figures/ti_td_snccgp_dial/noncirc_within_heldout_fef_TI.svg,identical,"11 text items, 44 paths"
+FigS3,noncirc_within_heldout_mouse_TD.svg,figures/ti_td_snccgp_dial/noncirc_within_heldout_mouse_TD.svg,identical,"11 text items, 42 paths"
+FigS3,noncirc_within_heldout_mouse_TI.svg,figures/ti_td_snccgp_dial/noncirc_within_heldout_mouse_TI.svg,identical,"11 text items, 44 paths"
+FigS3,sweep_TD_across_cd_fef.svg,figures/ti_td_snccgp_dial/sweep_TD_across_cd_fef.svg,identical,"11 text items, 67 paths"
+FigS3,sweep_TD_across_cd_mouse.svg,figures/ti_td_snccgp_dial/sweep_TD_across_cd_mouse.svg,identical,"11 text items, 83 paths"
+FigS3,sweep_TD_within_cd_fef.svg,figures/ti_td_snccgp_dial/sweep_TD_within_cd_fef.svg,identical,"11 text items, 68 paths"
+FigS3,sweep_TD_within_cd_mouse.svg,figures/ti_td_snccgp_dial/sweep_TD_within_cd_mouse.svg,identical,"11 text items, 82 paths"
+FigS3,sweep_TI_across_cd_fef.svg,figures/ti_td_snccgp_dial/sweep_TI_across_cd_fef.svg,identical,"11 text items, 67 paths"
+FigS3,sweep_TI_across_cd_mouse.svg,figures/ti_td_snccgp_dial/sweep_TI_across_cd_mouse.svg,identical,"11 text items, 84 paths"
+FigS3,sweep_TI_within_cd_fef.svg,figures/ti_td_snccgp_dial/sweep_TI_within_cd_fef.svg,identical,"11 text items, 67 paths"
+FigS3,sweep_TI_within_cd_mouse.svg,figures/ti_td_snccgp_dial/sweep_TI_within_cd_mouse.svg,identical,"11 text items, 84 paths"
+FigS4,p3_before_vs_after_TI_TD_conflict_only.svg,figures/updated_figure_5/p3_before_vs_after_TI_TD_conflict_only.svg,identical,"14 text items, 55 paths"
+FigS4,p3_code_vs_behavior_timecourse_conflict_only.svg,figures/updated_figure_5/p3_code_vs_behavior_timecourse_conflict_only.svg,identical,"15 text items, 101 paths"
+FigS4,pairs_table.csv,figures/updated_figure_5/pairs_table.csv,identical,
+FigS4,snccgp_hist_conflict_only_choice_by_conflict_cls.svg,figures/updated_figure_5/snccgp_hist_conflict_only_choice_by_conflict_cls.svg,identical,"16 text items, 103 paths"
+FigS4,snccgp_scatter_dual_choice_prim_vs_conf.svg,figures/updated_figure_5/snccgp_scatter_dual_choice_prim_vs_conf.svg,identical,"15 text items, 44 paths"
