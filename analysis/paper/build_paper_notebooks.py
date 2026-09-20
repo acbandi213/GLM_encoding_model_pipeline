@@ -99,7 +99,7 @@ def panel(fig, letters, pid, title, tag, cells, outputs, note=''):
     for c in cells:
         out.append(code(edit(src(tag, c), tag) if isinstance(c, int) else c))
     MANIFEST.append(dict(figure=fig, panel=letters, panel_id=pid, description=title, notebook=f'{NBNAME[fig]}.ipynb', outputs='; '.join(outputs),
-                         source=f"{SRC[tag]} cell(s) {', '.join(str(c) for c in cells if isinstance(c, int))}" if tag else 'Illustrator only', note=note))
+                         source=f"{SRC[tag]} cell(s) {', '.join(str(c) for c in cells if isinstance(c, int))}" if tag else 'new', note=note))
     return out
 
 
@@ -144,6 +144,10 @@ wp3_1 = wp3_1.replace("fig_dir = os.path.join(ROOT, 'figures', 'paper_style')\no
 wp3_4 = src('WP3', 4).replace('CONTEXT_COLORS', 'MONKEY_CONTEXT_COLORS').replace("os.path.join(ROOT, 'results'", "os.path.join(FEF_ROOT, 'results'").replace("os.path.join(fig_dir, 'behavior_saccade_pursuit_by_monkey.svg')", "fig_dir + 'behavior_saccade_pursuit_by_monkey.svg'")
 cells = [code(f"import os\nFIG = 'Fig1'\nfig_dir = '{FIG_ROOT}/Fig1/'\nos.makedirs(fig_dir, exist_ok=True)"), code(f1_setup), code(src('F1', 1))]
 cells += panel('Fig1', 'e', 'behavior_mouse', 'mouse accuracy, visual vs audio task', 'F1', [2], ['uni_behavior.svg'])
+cells += panel('Fig1', 'e (recorded sessions)', 'behavior_mouse_sessions', 'mouse accuracy per imaging session (n = 39, 7 mice), visual vs audio task', '',
+               [open(os.path.join(HERE, 'fig1e_real_sessions_cell.py')).read()], ['uni_behavior_sessions.svg', 'uni_behavior_sessions.csv'],
+               note='Written 2026-09-20 (not transplanted): the panel above draws its points from hard-coded summary statistics (`simulate_points`, 15 behaviour mice); this one uses the recorded sessions in gate0_epoch_cache.pkl.')
+MANIFEST[-1]['source'] = 'new: analysis/paper/fig1e_real_sessions_cell.py'
 cells += [md('### Macaque behaviour — setup (from the FEF_v2 WP3 notebook)'), code(wp3_1)]
 cells += panel('Fig1', 'f', 'behavior_macaque', 'macaque accuracy, saccade vs pursuit, per monkey', 'WP3', [wp3_4], ['behavior_saccade_pursuit_by_monkey.svg'])
 MANIFEST[-1]['source'] = 'NHP_FEF/FEF_v2/notebooks/WP3_cross_task_decoding_plots.ipynb cell(s) 1, 4'
