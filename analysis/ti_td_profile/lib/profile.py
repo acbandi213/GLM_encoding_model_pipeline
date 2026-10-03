@@ -20,6 +20,7 @@ from analysis.ti_td_profile.lib import paths as P, stats as ST, store
 # simplified label -> GLM predictor groups. 'choice' is the paper's Choice / Direction lesion class.
 LABELS = {
     'mouse': {'choice': ['choice_spatial', 'turn_onset'],
+              'sensory': ['visual_stim', 'visual_context', 'audio_stim', 'audio_context'],      # the paper's Visual + Audio classes
               'stimulus': ['visual_stim', 'audio_stim'], 'stim_visual': ['visual_stim'], 'stim_audio': ['audio_stim'],
               'context': ['visual_context', 'audio_context'], 'context_visual': ['visual_context'], 'context_audio': ['audio_context'],
               'outcome': ['outcome'],
@@ -37,7 +38,7 @@ MIN_STIM = 0.02                                                            # sti
 PRIMARY = ['stimulus', 'context', 'outcome', 'kinematics']                 # one panel each
 SECOND = {'mouse': ['stimulus', 'context', 'outcome', 'kinematics'],      # candidates for the second-largest share
           'fef': ['stimulus', 'context', 'outcome', 'kinematics', 'events', 'other']}
-PRETTY = {'stimulus': 'stimulus', 'context': 'task / context', 'outcome': 'outcome', 'kinematics': 'kinematics',
+PRETTY = {'sensory': 'visual + audio', 'stimulus': 'stimulus', 'context': 'task / context', 'outcome': 'outcome', 'kinematics': 'kinematics',
           'events': 'events', 'other': 'other', 'none': 'none > 0', 'stim_visual': 'visual stimulus', 'stim_audio': 'auditory stimulus',
           'context_visual': 'visual context', 'context_audio': 'audio context', 'running': 'running', 'position': 'position',
           'direction_diff': 'direction × task', 'target_class': 'target class', 'choice': 'choice / direction'}

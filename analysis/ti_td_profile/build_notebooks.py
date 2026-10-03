@@ -65,6 +65,10 @@ display(CNT)'''),
 Light points are neurons; filled points are means in 20 snCCGP-quantile bins with 95% CIs; the line is a LOWESS fit. The grey vertical line is chance (0.5); dashed lines are the TD cut (black) and the TI cut (blue). In the mouse the TD cut is at chance. ρ in each title is the mean within-session Spearman correlation with its hierarchical-bootstrap CI. Kinematics is the supplementary panel.'''),
 ('code', '''fig, _ = PL.fig_share_grid(DD, RHO); plt.show()'''),
 ('code', '''fig, _ = PL.fig_share_grid(DD, RHO, labels=['stimulus'], name='item1_stimulus_share_vs_snccgp'); plt.show()'''),
+('md', '''### Un-normalised ΔFDE against snCCGP
+
+Mouse: ΔFDE of the visual and audio groups summed (`visual_stim` + `visual_context` + `audio_stim` + `audio_context`, the paper's Visual + Audio lesion classes). FEF: ΔFDE of the `context` group. Not divided by the full-model FDE.'''),
+('code', '''fig, _ = PL.fig_dfde(DD, RHO); plt.show()'''),
 ('md', '''### Within-session Spearman correlation, snCCGP vs share
 
 `rho_mean`, CI and `p` refer to the share. `abs_*` is the same correlation computed on the un-normalised ΔFDE, and the row `fde` is the correlation of snCCGP with the full-model FDE itself: full-model FDE rises with snCCGP, so a share can rise at low snCCGP because its denominator is smaller. `per_animal` gives the mean within-session ρ of each animal.'''),

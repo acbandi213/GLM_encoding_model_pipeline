@@ -56,6 +56,7 @@ def main():
     PL.style()
     PL.fig_share_grid(DD, R['rho'])
     PL.fig_share_grid(DD, R['rho'], labels=['stimulus'], name='item1_stimulus_share_vs_snccgp')
+    PL.fig_dfde(DD, R['rho'])
     PL.fig_ti_td_bars(R['tt_s'], R['tt'])
     PL.fig_second_largest(R['sec'])
     PL.fig_modality(DD['mouse'])

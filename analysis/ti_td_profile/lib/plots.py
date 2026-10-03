@@ -120,6 +120,22 @@ def fig_ti_td_bars(PER, TESTS, name='item1_ti_td_bars'):
     return fig, save(fig, name)
 
 
+def fig_dfde(DD, RHO, name='item1_dfde_vs_snccgp'):
+    """snCCGP against the un-normalised ΔFDE: mouse, the visual and audio groups summed (visual_stim + visual_context +
+    audio_stim + audio_context, the paper's Visual + Audio classes); FEF, the context group. ρ = within-session Spearman."""
+    spec = {'mouse': ('sensory', 'ΔFDE, visual + audio groups'), 'fef': ('context', 'ΔFDE, context group')}
+    fig, axes = plt.subplots(1, 2, figsize=(4.8, 2.2))
+    for ax, tag in zip(axes, ('mouse', 'fef')):
+        lab, yl = spec[tag]; D = DD[tag]; _cuts(ax, tag)
+        B = _trace(ax, D, 'snCCGP', f'dfde_{lab}', P.COL['sum'])
+        _ylim(ax, [B], D, [f'dfde_{lab}'])
+        r = RHO[(RHO.tag == tag) & (RHO.label == lab)].iloc[0]
+        ax.set_xlabel('snCCGP'); ax.set_ylabel(yl)
+        ax.set_title(f'{P.SPECIES_LABEL[tag]}\nρ = {r.abs_rho_mean:+.2f} [{r.abs_ci_lo:+.2f}, {r.abs_ci_hi:+.2f}], p = {ST.fmt_p(r.abs_p)}')
+    fig.tight_layout(w_pad=1.2)
+    return fig, save(fig, name)
+
+
 SEC_COL = {'stimulus': '#C0504D', 'context': '#9467BD', 'outcome': '#2CA02C', 'kinematics': '#7F7F7F', 'events': '#BCBD22',
            'other': '#D9D9D9', 'none': '#F2F2F2'}
 
