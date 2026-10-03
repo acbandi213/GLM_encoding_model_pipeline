@@ -182,7 +182,8 @@ def fig_modality(D, name='item1_mouse_modality'):
 # ═══ Item 2 ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 GROUPS = ['TI', 'matchTI', 'random', 'matchTD', 'TD']
 GLAB = {'TI': 'TI', 'matchTI': 'match\nTI', 'random': 'rand', 'matchTD': 'match\nTD', 'TD': 'TD'}
-WIN_LABEL = {'decode': 'decode window', 'prestim': 'pre-stimulus', 'prestim_1s': 'pre-stimulus −1..0 s'}
+WIN_LABEL = {'decode': 'decode window', 'prestim': 'pre-stimulus', 'prestim_1s': 'pre-stimulus −1..0 s',
+             'stim': 'stimulus epoch', 'choice': 'choice epoch'}
 
 
 def group_panel(ax, S, tag, window, n, col='acc_task', ylabel=True, ylim=None):
@@ -204,10 +205,10 @@ def group_panel(ax, S, tag, window, n, col='acc_task', ylabel=True, ylim=None):
     return W
 
 
-def fig_groups(S, name='item2_task_by_group', windows=('decode', 'prestim'), sizes=(5, 10)):
+def fig_groups(S, name='item2_task_by_group', windows=('decode', 'prestim'), sizes=(5, 10), tags=('mouse', 'fef')):
     combos = [(w, n) for w in windows for n in sizes]
-    fig, axes = plt.subplots(2, len(combos), figsize=(1.95 * len(combos), 3.9), squeeze=False)
-    for i, tag in enumerate(('mouse', 'fef')):
+    fig, axes = plt.subplots(len(tags), len(combos), figsize=(1.95 * len(combos), 1.95 * len(tags)), squeeze=False)
+    for i, tag in enumerate(tags):
         for j, (w, n) in enumerate(combos):
             group_panel(axes[i, j], S, tag, w, n, ylabel=(j == 0), ylim=(.4, 1.0))
     fig.tight_layout(w_pad=.6, h_pad=1.2)
@@ -222,10 +223,10 @@ def fig_groups_show(S, window='prestim', n=10, name='item2_task_n10_prestim'):
     return fig, save(fig, name)
 
 
-def fig_single_neuron(NN, RHO, name='item2_single_neuron_task_vs_snccgp', windows=('decode', 'prestim')):
+def fig_single_neuron(NN, RHO, name='item2_single_neuron_task_vs_snccgp', windows=('decode', 'prestim'), tags=('mouse', 'fef')):
     """Single-neuron task accuracy (decode half, mean over splits) against the all-trial snCCGP."""
-    fig, axes = plt.subplots(2, len(windows), figsize=(2.3 * len(windows), 4.0), squeeze=False)
-    for i, tag in enumerate(('mouse', 'fef')):
+    fig, axes = plt.subplots(len(tags), len(windows), figsize=(2.3 * len(windows), 2.0 * len(tags)), squeeze=False)
+    for i, tag in enumerate(tags):
         for j, w in enumerate(windows):
             ax = axes[i, j]; d = NN[(NN.tag == tag) & (NN.window == w)]
             _cuts(ax, tag)

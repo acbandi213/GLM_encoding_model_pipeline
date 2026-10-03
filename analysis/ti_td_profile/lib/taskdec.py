@@ -38,7 +38,9 @@ from analysis.nulls_labelfree.a0_tuning import nn_match, nn_pairs
 from analysis.reuse_separation.lib import data as RSD, decoders as D, labels as RSL
 
 SIZES = (5, 10)
-WINDOWS = {'decode': 'X', 'prestim': 'Xpre', 'prestim_1s': 'Xpre_1s'}
+WINDOWS = {'decode': 'X', 'prestim': 'Xpre', 'prestim_1s': 'Xpre_1s', 'stim': 'Xstim', 'choice': 'Xchoice'}
+DEFAULT_WINDOWS = ('decode', 'prestim', 'prestim_1s')
+EPOCH_WINDOWS = ('stim', 'choice')     # mouse: stimulus / choice epoch of the trial; FEF: 50..150 ms after target onset / the movement window
 SETS = ('TI', 'matchTI', 'random', 'matchTD', 'TD')
 CALIPER = 0.1
 N_PAIRINGS = 20           # distinct nearest-neighbour pairings of the whole class per split (caliper sets)
@@ -52,7 +54,13 @@ _ONE = {}                 # the single session a worker holds
 def _session(tag, sid):
     if _ONE.get('key') != (tag, sid):
         _ONE.clear()
-        _ONE.update(key=(tag, sid), e=RSD.load(tag, sid, cache=False))
+        e = RSD.load(tag, sid, cache=False)
+        f = os.path.join(P.STORE, 'epochs', tag, f'{sid}.npz')
+        if os.path.exists(f):
+            z = np.load(f); e.update({k: z[k] for k in z.files})
+        if tag == 'fef':
+            e['Xchoice'] = e['X']                                         # FEF choice epoch = the movement window
+        _ONE.update(key=(tag, sid), e=e)
     return _ONE['e']
 
 
@@ -103,7 +111,7 @@ def single_neuron(Xb, s, n_folds=D.N_FOLDS):
         return np.nanmean(accs, axis=0)
 
 
-def unit(tag, sid, sid_index, seed, di, n_draws):
+def unit(tag, sid, sid_index, seed, di, n_draws, windows=DEFAULT_WINDOWS):
     """One split x direction of one session. Returns (set rows, per-neuron frame)."""
     e = _session(tag, sid)
     g = np.asarray(e['group'], int)
@@ -115,10 +123,11 @@ def unit(tag, sid, sid_index, seed, di, n_draws):
     sets = {n: draw_sets(rng, lab, len(g), n, n_draws) for n in SIZES}
     st = lab['strength']
     rows, neur = [], []
-    for win, key in WINDOWS.items():
+    for win in windows:
+        key = WINDOWS[win]
         if key not in e:
             continue
-        m = (A if dh == 'A' else B) & (np.ones(len(A), bool) if win == 'decode' else e['pre_ok'].astype(bool))
+        m = (A if dh == 'A' else B) & (e['pre_ok'].astype(bool) if win.startswith('prestim') else np.ones(len(A), bool))
         cond = D.conditions(e['y'][m], e['ctx'][m])
         mmin = int(np.bincount(cond, minlength=4).min())
         if mmin < P.MIN_PER:
@@ -140,9 +149,9 @@ def unit(tag, sid, sid_index, seed, di, n_draws):
     return rows, (pd.concat(neur, ignore_index=True) if neur else pd.DataFrame())
 
 
-def session_job(tag, sid, n_draws=100, n_jobs=P.N_JOBS, overwrite=False, splits=None):
+def session_job(tag, sid, n_draws=100, n_jobs=P.N_JOBS, overwrite=False, splits=None, windows=DEFAULT_WINDOWS, store='item2'):
     """All splits x directions of one session (parallel over them, never over sessions). Returns (sets, neurons, seconds)."""
-    fs, fn = P.scratch('item2', tag, f'{sid}_sets.parquet'), P.scratch('item2', tag, f'{sid}_neurons.parquet')
+    fs, fn = P.scratch(store, tag, f'{sid}_sets.parquet'), P.scratch(store, tag, f'{sid}_neurons.parquet')
     if os.path.exists(fs) and os.path.exists(fn) and not overwrite:
         return pd.read_parquet(fs), pd.read_parquet(fn), 0.0
     from joblib import Parallel, delayed
@@ -150,9 +159,9 @@ def session_job(tag, sid, n_draws=100, n_jobs=P.N_JOBS, overwrite=False, splits=
     ix = RSD.sessions(tag).index(sid)
     jobs = [(seed, di) for _, seed in (P.SPLITS if splits is None else splits) for di in (0, 1)]
     if n_jobs == 1:
-        out = [unit(tag, sid, ix, s, d, n_draws) for s, d in jobs]
+        out = [unit(tag, sid, ix, s, d, n_draws, windows) for s, d in jobs]
     else:
-        out = Parallel(n_jobs=n_jobs, backend='loky')(delayed(unit)(tag, sid, ix, s, d, n_draws) for s, d in jobs)
+        out = Parallel(n_jobs=n_jobs, backend='loky')(delayed(unit)(tag, sid, ix, s, d, n_draws, windows) for s, d in jobs)
     S = pd.DataFrame([r for o in out for r in o[0]])
     N = pd.concat([o[1] for o in out], ignore_index=True)
     e = _session(tag, sid)

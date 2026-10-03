@@ -35,19 +35,19 @@ def children_gb():
     return sum(c.memory_info().rss for c in psutil.Process().children(recursive=True)) / 2 ** 30
 
 
-def run_sessions(n_draws, n_jobs):
-    jobs = [(t, s) for t in P.SPECIES for s in RSD.sessions(t)]
+def run_sessions(n_draws, n_jobs, windows=TD.DEFAULT_WINDOWS, store='item2', tags=tuple(P.SPECIES)):
+    jobs = [(t, s) for t in tags for s in RSD.sessions(t)]
     S, N, secs, peak = [], [], {}, 0.0
     t0 = time.time(); timed = False
     for t, s in jobs:
         r0 = P.rss_gb()
-        a, b, dt = TD.session_job(t, s, n_draws=n_draws, n_jobs=n_jobs)
+        a, b, dt = TD.session_job(t, s, n_draws=n_draws, n_jobs=n_jobs, windows=windows, store=store)
         peak = max(peak, P.rss_gb() + children_gb())
         if dt > 0:
             secs[f'{t}/{s}'] = round(dt, 1)
             print(f'  {t} {s}: {dt:.1f} s; RSS {r0:.2f} -> {P.rss_gb():.2f} GB (+ workers {children_gb():.2f} GB)', flush=True)
             if not timed:
-                todo = sum(not os.path.exists(P.scratch('item2', t_, f'{s_}_sets.parquet')) for t_, s_ in jobs) + 1
+                todo = sum(not os.path.exists(P.scratch(store, t_, f'{s_}_sets.parquet')) for t_, s_ in jobs) + 1
                 print(f'  [first session {dt:.1f} s -> projected total about {dt * todo / 60:.1f} min for {todo} sessions]', flush=True)
                 timed = True
         S.append(a); N.append(b)
@@ -93,7 +93,7 @@ def single_neuron(N):
     NN = N.groupby(['tag', 'sid', 'animal', 'col', 'window'], as_index=False).agg(
         acc_task=('acc_task', 'mean'), acc_choice=('acc_choice', 'mean'), snCCGP_label=('snCCGP_label', 'mean'),
         strength=('strength', 'mean'), n_units=('seed', 'size'))
-    A = pd.concat([store.neurons(t)[['tag', 'sid', 'col', 'snCCGP', 'ti_td']] for t in P.SPECIES], ignore_index=True)
+    A = pd.concat([store.neurons(t)[['tag', 'sid', 'col', 'snCCGP', 'ti_td']] for t in N.tag.unique()], ignore_index=True)
     NN = NN.merge(A, on=['tag', 'sid', 'col'], how='left')
     rows, per = [], []
     for (tag, win), d in N.groupby(['tag', 'window'], sort=False):
@@ -118,6 +118,8 @@ def single_neuron(N):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--draws', type=int, default=100); ap.add_argument('--n-jobs', type=int, default=P.N_JOBS)
+    ap.add_argument('--epochs', action='store_true', help='stimulus- and choice-epoch windows instead of decode / pre-stimulus')
+    ap.add_argument('--tags', nargs='+', default=list(P.SPECIES))
     ap.add_argument('--time-only', action='store_true', help='time one session per species (not checkpointed) and stop')
     a = ap.parse_args()
     os.makedirs(P.RESULTS, exist_ok=True)
@@ -130,22 +132,29 @@ def main():
             print(f'  largest session, one of 20 units: {dt:.1f} s -> about {dt * 20 / a.n_jobs:.0f} s per session at {a.n_jobs} workers, '
                   f'upper bound {dt * 20 / a.n_jobs * len(RSD.sessions(t)) / 60:.1f} min for {len(RSD.sessions(t))} sessions; RSS {P.rss_gb():.2f} GB')
         return
-    S, N, secs, wall, peak = run_sessions(a.draws, a.n_jobs)
+    sfx, key = ('_epochs', 'item2_epochs') if a.epochs else ('', 'item2')
+    wins = TD.EPOCH_WINDOWS if a.epochs else TD.DEFAULT_WINDOWS
+    S, N, secs, wall, peak = run_sessions(a.draws, a.n_jobs, wins, key, tuple(a.tags))
     M = session_means(S); T = tests(M); MQ = match_quality(M)
     NN, RHO, RHO_S, CLS = single_neuron(N)
-    BL = pd.concat([store.block_table(t) for t in P.SPECIES], ignore_index=True)
+    BL = pd.concat([store.block_table(t) for t in a.tags], ignore_index=True)
     M = M.merge(BL[['tag', 'sid', 'n_task_blocks', 'repeated_blocks']], on=['tag', 'sid'], how='left')
     for name, df in (('item2_sessions', M), ('item2_tests', T), ('item2_match_quality', MQ), ('item2_spearman', RHO),
                      ('item2_spearman_sessions', RHO_S), ('item2_single_neuron_classes', CLS), ('block_structure', BL)):
-        df.to_csv(os.path.join(P.RESULTS, name + '.csv'), index=False)
-    for t in P.SPECIES:
-        NN[NN.tag == t].to_csv(os.path.join(P.RESULTS, f'item2_neurons_{t}.csv'), index=False)
+        if not (a.epochs and name == 'block_structure'):
+            df.to_csv(os.path.join(P.RESULTS, name.replace('item2', key) + '.csv'), index=False)
+    for t in a.tags:
+        NN[NN.tag == t].to_csv(os.path.join(P.RESULTS, f'{key}_neurons_{t}.csv'), index=False)
 
     import matplotlib
     matplotlib.use('Agg')
     from analysis.ti_td_profile.lib import plots as PL
     PL.style()
-    PL.fig_groups(M); PL.fig_groups_show(M); PL.fig_single_neuron(NN, RHO)
+    if a.epochs:
+        PL.fig_groups(M, name='item2_epochs_task_by_group', windows=wins, tags=a.tags)
+        PL.fig_single_neuron(NN, RHO, name='item2_epochs_single_neuron_task_vs_snccgp', windows=wins, tags=a.tags)
+    else:
+        PL.fig_groups(M); PL.fig_groups_show(M); PL.fig_single_neuron(NN, RHO)
 
     pd.set_option('display.width', 250); pd.set_option('display.max_colwidth', 70)
     main_sets = M[M.set.isin(TD.SETS)]
@@ -164,8 +173,8 @@ def main():
 
     f = os.path.join(P.HERE, 'summary.json')
     J = json.load(open(f)) if os.path.exists(f) else {}
-    prev = J.get('item2', {})
-    J['item2'] = dict(wall_s=round(wall, 1) if secs else prev.get('wall_s'), n_draws=a.draws, n_jobs=a.n_jobs,
+    prev = J.get(key, {})
+    J[key] = dict(wall_s=round(wall, 1) if secs else prev.get('wall_s'), n_draws=a.draws, n_jobs=a.n_jobs,
                       peak_rss_gb=round(peak, 2) if secs else prev.get('peak_rss_gb'),
                       session_seconds=secs or prev.get('session_seconds'),
                       tests=T[~T.test.str.contains('chance')].drop(columns='per_animal').to_dict('records'),
