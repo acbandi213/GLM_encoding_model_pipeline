@@ -35,13 +35,13 @@ def children_gb():
     return sum(c.memory_info().rss for c in psutil.Process().children(recursive=True)) / 2 ** 30
 
 
-def run_sessions(n_draws, n_jobs, windows=TD.DEFAULT_WINDOWS, store='item2', tags=tuple(P.SPECIES)):
+def run_sessions(n_draws, n_jobs, windows=TD.DEFAULT_WINDOWS, store='item2', tags=tuple(P.SPECIES), sizes=TD.SIZES):
     jobs = [(t, s) for t in tags for s in RSD.sessions(t)]
     S, N, secs, peak = [], [], {}, 0.0
     t0 = time.time(); timed = False
     for t, s in jobs:
         r0 = P.rss_gb()
-        a, b, dt = TD.session_job(t, s, n_draws=n_draws, n_jobs=n_jobs, windows=windows, store=store)
+        a, b, dt = TD.session_job(t, s, n_draws=n_draws, n_jobs=n_jobs, windows=windows, store=store, sizes=sizes)
         peak = max(peak, P.rss_gb() + children_gb())
         if dt > 0:
             secs[f'{t}/{s}'] = round(dt, 1)
@@ -59,7 +59,7 @@ def session_means(S):
     """One row per (tag, sid, window, n, set): mean over the split x direction units (the paper's aggregation)."""
     return S.groupby(['tag', 'sid', 'animal', 'window', 'n', 'set'], as_index=False).agg(
         acc_task=('acc_task', 'mean'), acc_choice=('acc_choice', 'mean'), strength=('strength', 'mean'),
-        m_trials=('m_trials', 'mean'), n_units=('seed', 'size'))
+        m_trials=('m_trials', 'mean'), n_units=('seed', 'size'), **({'n_actual': ('n_actual', 'mean')} if 'n_actual' in S else {}))
 
 
 def tests(M):
@@ -119,6 +119,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--draws', type=int, default=100); ap.add_argument('--n-jobs', type=int, default=P.N_JOBS)
     ap.add_argument('--epochs', action='store_true', help='stimulus- and choice-epoch windows instead of decode / pre-stimulus')
+    ap.add_argument('--matched', action='store_true', help='session-matched size n = min(n_TI, n_TD), all four windows')
     ap.add_argument('--tags', nargs='+', default=list(P.SPECIES))
     ap.add_argument('--time-only', action='store_true', help='time one session per species (not checkpointed) and stop')
     a = ap.parse_args()
@@ -134,7 +135,10 @@ def main():
         return
     sfx, key = ('_epochs', 'item2_epochs') if a.epochs else ('', 'item2')
     wins = TD.EPOCH_WINDOWS if a.epochs else TD.DEFAULT_WINDOWS
-    S, N, secs, wall, peak = run_sessions(a.draws, a.n_jobs, wins, key, tuple(a.tags))
+    sizes = TD.SIZES
+    if a.matched:
+        sfx, key, wins, sizes = '_matched', 'item2_matched', ('prestim', 'stim', 'choice', 'decode'), (0,)
+    S, N, secs, wall, peak = run_sessions(a.draws, a.n_jobs, wins, key, tuple(a.tags), sizes)
     M = session_means(S); T = tests(M); MQ = match_quality(M)
     NN, RHO, RHO_S, CLS = single_neuron(N)
     BL = pd.concat([store.block_table(t) for t in a.tags], ignore_index=True)
@@ -150,7 +154,9 @@ def main():
     matplotlib.use('Agg')
     from analysis.ti_td_profile.lib import plots as PL
     PL.style()
-    if a.epochs:
+    if a.matched:
+        PL.fig_ti_td_task_bars(M, 'item2_matched_ti_td_task_bars', [(t, w) for t in a.tags for w in wins if len(M[(M.tag == t) & (M.window == w)])], n=0)
+    elif a.epochs:
         PL.fig_groups(M, name='item2_epochs_task_by_group', windows=wins, tags=a.tags)
         PL.fig_single_neuron(NN, RHO, name='item2_epochs_single_neuron_task_vs_snccgp', windows=wins, tags=a.tags)
     else:

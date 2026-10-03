@@ -38,6 +38,7 @@ from analysis.nulls_labelfree.a0_tuning import nn_match, nn_pairs
 from analysis.reuse_separation.lib import data as RSD, decoders as D, labels as RSL
 
 SIZES = (5, 10)
+MIN_MATCHED = 3           # size 0 = session-matched: n = min(n_TI, n_TD) of the label half, at least this many
 WINDOWS = {'decode': 'X', 'prestim': 'Xpre', 'prestim_1s': 'Xpre_1s', 'stim': 'Xstim', 'choice': 'Xchoice'}
 DEFAULT_WINDOWS = ('decode', 'prestim', 'prestim_1s')
 EPOCH_WINDOWS = ('stim', 'choice')     # mouse: stimulus / choice epoch of the trial; FEF: 50..150 ms after target onset / the movement window
@@ -111,7 +112,7 @@ def single_neuron(Xb, s, n_folds=D.N_FOLDS):
         return np.nanmean(accs, axis=0)
 
 
-def unit(tag, sid, sid_index, seed, di, n_draws, windows=DEFAULT_WINDOWS):
+def unit(tag, sid, sid_index, seed, di, n_draws, windows=DEFAULT_WINDOWS, sizes=SIZES):
     """One split x direction of one session. Returns (set rows, per-neuron frame)."""
     e = _session(tag, sid)
     g = np.asarray(e['group'], int)
@@ -120,7 +121,9 @@ def unit(tag, sid, sid_index, seed, di, n_draws, windows=DEFAULT_WINDOWS):
     lh, dh = COMP_DIRS[di]
     lab = RSL.session_labels(tag, sid, 'interleaved', seed, len(g))[lh]
     rng = np.random.default_rng([P.SEED, TAG_CODE[tag], sid_index, seed, di])
-    sets = {n: draw_sets(rng, lab, len(g), n, n_draws) for n in SIZES}
+    nmin = min(len(lab['ti']), len(lab['td']))
+    sets = {n: (draw_sets(rng, lab, len(g), n, n_draws) if n > 0 else (draw_sets(rng, lab, len(g), nmin, n_draws) if nmin >= MIN_MATCHED else {}))
+            for n in sizes}
     st = lab['strength']
     rows, neur = [], []
     for win in windows:
@@ -139,7 +142,7 @@ def unit(tag, sid, sid_index, seed, di, n_draws, windows=DEFAULT_WINDOWS):
                 a = D.within_dichotomies(D.gather(Z, idx, cols), ('task', 'choice'))
                 rows.append(dict(tag=tag, sid=sid, animal=e['animal'], seed=seed, dir=f'{lh}>{dh}', window=win, n=n, set=name,
                                  acc_task=float(np.nanmean(a['task'])), acc_choice=float(np.nanmean(a['choice'])),
-                                 m_trials=mmin, strength=float(np.nanmean(st[cols]))))
+                                 m_trials=mmin, strength=float(np.nanmean(st[cols])), n_actual=cols.shape[1]))
         Xb = Z[D.balanced_index(cond, mmin, rng, N_SN_DRAWS)]            # (draws, 4, m, G)
         with np.errstate(invalid='ignore'):
             neur.append(pd.DataFrame(dict(sid=sid, pos=np.arange(len(g)), seed=seed, dir=f'{lh}>{dh}', window=win,
@@ -149,7 +152,7 @@ def unit(tag, sid, sid_index, seed, di, n_draws, windows=DEFAULT_WINDOWS):
     return rows, (pd.concat(neur, ignore_index=True) if neur else pd.DataFrame())
 
 
-def session_job(tag, sid, n_draws=100, n_jobs=P.N_JOBS, overwrite=False, splits=None, windows=DEFAULT_WINDOWS, store='item2'):
+def session_job(tag, sid, n_draws=100, n_jobs=P.N_JOBS, overwrite=False, splits=None, windows=DEFAULT_WINDOWS, store='item2', sizes=SIZES):
     """All splits x directions of one session (parallel over them, never over sessions). Returns (sets, neurons, seconds)."""
     fs, fn = P.scratch(store, tag, f'{sid}_sets.parquet'), P.scratch(store, tag, f'{sid}_neurons.parquet')
     if os.path.exists(fs) and os.path.exists(fn) and not overwrite:
@@ -159,9 +162,9 @@ def session_job(tag, sid, n_draws=100, n_jobs=P.N_JOBS, overwrite=False, splits=
     ix = RSD.sessions(tag).index(sid)
     jobs = [(seed, di) for _, seed in (P.SPLITS if splits is None else splits) for di in (0, 1)]
     if n_jobs == 1:
-        out = [unit(tag, sid, ix, s, d, n_draws, windows) for s, d in jobs]
+        out = [unit(tag, sid, ix, s, d, n_draws, windows, sizes) for s, d in jobs]
     else:
-        out = Parallel(n_jobs=n_jobs, backend='loky')(delayed(unit)(tag, sid, ix, s, d, n_draws, windows) for s, d in jobs)
+        out = Parallel(n_jobs=n_jobs, backend='loky')(delayed(unit)(tag, sid, ix, s, d, n_draws, windows, sizes) for s, d in jobs)
     S = pd.DataFrame([r for o in out for r in o[0]])
     N = pd.concat([o[1] for o in out], ignore_index=True)
     e = _session(tag, sid)

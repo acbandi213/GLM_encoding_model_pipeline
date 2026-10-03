@@ -280,6 +280,8 @@ def fig_ti_td_task_bars(M, name, panels, n=10):
         ax.axhline(.5, color='#999999', lw=.6, ls=':', zorder=0)
         ax.set_xticks([0, 1]); ax.set_xticklabels(['TI', 'TD']); ax.set_xlim(-.6, 1.6); ax.set_ylim(.4, 1.0)
         ax.set_title(f'{P.SPECIES_LABEL[tag]}\n{WIN_LABEL[w]}\np = {ST.fmt_p(ST.wsr(W.TD, W.TI))}, n = {len(W)}')
-    axes[0, 0].set_ylabel(f'task decoding accuracy\n({n} neurons)')
+        if not len(W):
+            continue
+    axes[0, 0].set_ylabel('task decoding accuracy\n' + (f'({n} neurons)' if n else '(n = min(TI, TD) per session)'))
     fig.tight_layout(w_pad=.8)
     return fig, save(fig, name)
