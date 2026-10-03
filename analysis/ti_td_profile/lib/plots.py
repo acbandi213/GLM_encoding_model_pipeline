@@ -262,3 +262,24 @@ def fig_binned_task(NN, RHO, name, windows=('stim', 'choice'), tags=('mouse',), 
                 ax.set_ylabel('task decoding accuracy\n(single neuron)')
     fig.tight_layout(w_pad=1.0, h_pad=1.2)
     return fig, save(fig, name)
+
+
+def fig_ti_td_task_bars(M, name, panels, n=10):
+    """Task decoding accuracy of groups of n TI and n TD neurons, side by side. panels = [(tag, window), ...]. Bars = mean
+    over sessions, error = hierarchical-bootstrap 95% CI, grey lines = sessions, p = paired Wilcoxon across sessions."""
+    fig, axes = plt.subplots(1, len(panels), figsize=(1.45 * len(panels), 2.2), squeeze=False)
+    for ax, (tag, w) in zip(axes[0], panels):
+        d = M[(M.tag == tag) & (M.window == w) & (M.n == n)]
+        W = d.pivot(index='sid', columns='set', values='acc_task')[['TI', 'TD']].join(d.drop_duplicates('sid').set_index('sid').animal).dropna()
+        for _, r in W.iterrows():
+            ax.plot([0, 1], [r.TI, r.TD], color='#BBBBBB', lw=.4, zorder=1)
+        for k, c in enumerate(('TI', 'TD')):
+            lo, hi = ST.hier_boot_ci(W[c], W.animal)
+            ax.bar(k, W[c].mean(), width=.62, color=P.COL[c], alpha=.85, zorder=2)
+            ax.errorbar(k, W[c].mean(), yerr=[[W[c].mean() - lo], [hi - W[c].mean()]], color='#E0452F', lw=1.0, capsize=2, zorder=3)
+        ax.axhline(.5, color='#999999', lw=.6, ls=':', zorder=0)
+        ax.set_xticks([0, 1]); ax.set_xticklabels(['TI', 'TD']); ax.set_xlim(-.6, 1.6); ax.set_ylim(.4, 1.0)
+        ax.set_title(f'{P.SPECIES_LABEL[tag]}\n{WIN_LABEL[w]}\np = {ST.fmt_p(ST.wsr(W.TD, W.TI))}, n = {len(W)}')
+    axes[0, 0].set_ylabel(f'task decoding accuracy\n({n} neurons)')
+    fig.tight_layout(w_pad=.8)
+    return fig, save(fig, name)
