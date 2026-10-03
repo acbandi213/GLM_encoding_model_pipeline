@@ -240,3 +240,25 @@ def fig_single_neuron(NN, RHO, name='item2_single_neuron_task_vs_snccgp', window
                 ax.set_ylabel('single-neuron task accuracy')
     fig.tight_layout(w_pad=.8, h_pad=1.2)
     return fig, save(fig, name)
+
+
+def fig_binned_task(NN, RHO, name, windows=('stim', 'choice'), tags=('mouse',), n_bins=10):
+    """Single-neuron task accuracy against snCCGP, binned only: means in n_bins snCCGP-quantile bins with hierarchical-
+    bootstrap 95% CIs and the least-squares line through all neurons (no single-neuron cloud)."""
+    fig, axes = plt.subplots(len(tags), len(windows), figsize=(2.2 * len(windows), 2.0 * len(tags)), squeeze=False)
+    for i, tag in enumerate(tags):
+        for j, w in enumerate(windows):
+            ax = axes[i, j]; d = NN[(NN.tag == tag) & (NN.window == w)][['snCCGP', 'acc_task', 'sid', 'animal']].dropna()
+            B = ST.binned(d, 'snCCGP', 'acc_task', n_bins=n_bins)
+            b, a = np.polyfit(d.snCCGP, d.acc_task, 1)
+            xx = np.array([B.x.min(), B.x.max()])
+            ax.plot(xx, a + b * xx, color='#E0452F', lw=1.0, zorder=2)
+            ax.errorbar(B.x, B['mean'], yerr=[B['mean'] - B.lo, B.hi - B['mean']], fmt='o', ms=3.5, color='#1E1E1E', mec='white', mew=.4,
+                        elinewidth=.8, capsize=0, zorder=3)
+            r = RHO[(RHO.tag == tag) & (RHO.window == w)].iloc[0]
+            ax.set_title(f'{P.SPECIES_LABEL[tag]} · {WIN_LABEL[w]}\nρ = {r.rho_mean:+.2f} [{r.ci_lo:+.2f}, {r.ci_hi:+.2f}], p = {ST.fmt_p(r.p)}')
+            ax.set_xlabel('snCCGP')
+            if j == 0:
+                ax.set_ylabel('task decoding accuracy\n(single neuron)')
+    fig.tight_layout(w_pad=1.0, h_pad=1.2)
+    return fig, save(fig, name)
