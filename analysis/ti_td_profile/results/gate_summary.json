@@ -1,0 +1,22 @@
+{
+ "passed": true,
+ "timings": {
+  "labels_s": 6.119970083236694,
+  "reference_s": 11.36557412147522,
+  "paper_draws_s": 25.619915008544922,
+  "own_draws_s": 193.8216519355774,
+  "validate_s": 1.264124870300293,
+  "rowcheck": {
+   "n_rows": 2901,
+   "n_unmatched": 0,
+   "max_abs_diff": 0.0
+  }
+ },
+ "tolerance": 0.01,
+ "wall_s": 238.4,
+ "source_hash": {
+  "setup_population": "22e11422e9af6c9a",
+  "fig4": "35a46a441e324ce1",
+  "setup_population_file": "5bf69f43f897068b"
+ }
+}
