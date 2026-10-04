@@ -86,8 +86,8 @@ def correct_only_labels(e, g, ml, seed, lh, ns):
 
 
 def _switch_sampler(rng, pools, since, err, n_rep):
-    """Control 2: correct trials resampled so that their trials-since-switch distribution (10 quantile bins) matches the
-    error trials'. Returns (R, 2, k) trial positions or None."""
+    """Controls 2 and 3: correct trials resampled so that their distribution of a covariate (`since`: trials since the last
+    task switch, or running speed in the decode window; 10 quantile bins) matches the error trials'. Returns (R, 2, k) trial positions or None."""
     if len(err) == 0:
         return None
     allx = np.concatenate(pools + [err])
@@ -112,7 +112,7 @@ def unit(sid, sid_index, seed, di, n_draws=P.N_DRAWS, n_rep=P.N_REP, variant='ma
     lh, dh = COMP_DIRS[di]
     m = A if dh == 'A' else B
     lab = correct_only_labels(e, g, ~m, seed, lh, ns) if variant == 'correct_labels' else RSL.session_labels('mouse', sid, 'interleaved', seed, len(g))[lh]
-    since = T.since_switch.to_numpy()[np.flatnonzero(m)]
+    since = (np.load(P.scratch('speed', f'{sid}.npy')) if variant == 'speed' else T.since_switch.to_numpy())[np.flatnonzero(m)]
     rng = np.random.default_rng([P.SEED, sid_index, seed, di])
     readers = draw_readers(rng, lab, len(g), n_draws)
     idx = np.flatnonzero(m)                                               # decode-half trials (positions in the session)
@@ -129,7 +129,7 @@ def unit(sid, sid_index, seed, di, n_draws=P.N_DRAWS, n_rep=P.N_REP, variant='ma
                 k = min(len(cx[0]), len(cx[1]))
                 if k < P.MIN_CORRECT:
                     continue
-                if variant == 'switch':
+                if variant in ('switch', 'speed'):
                     sub = _switch_sampler(rng, cx, since, np.flatnonzero((task == x) & ~correct), n_rep)
                     if sub is None:
                         continue

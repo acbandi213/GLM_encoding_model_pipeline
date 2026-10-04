@@ -37,7 +37,9 @@ splits. A session × task needs ≥ 5 error trials per turn side. Action index =
 - **Controls:** correct trials matched to the error trials in trials-since-switch (15 sessions): TI 0.805, TD 0.571,
   matched-to-TD 0.618. Labels from correct trials only: TI 0.835, TD 0.593, matched-to-TD 0.700. Disagreement between
   TI and TD readers: P(error) 0.55 vs 0.24 on agreement (shuffle p = 0.001), but 0.59 vs 0.26 with the matched-to-TD
-  reader in place of TD. Running speed: pending (server not mounted).
+  reader in place of TD. Running speed is higher on error trials (69.8 vs 66.4, p < 1e-4); with speed-matched correct
+  trials (15 sessions, mostly audio): TI 0.825, TD 0.590, matched-to-TD 0.636, the same as unmatched on those sessions
+  (0.831, 0.595, 0.657); there the TD and matched-to-TD action indices do not differ (0.56 vs 0.67, p = 0.68).
 - **FEF** (17 sessions; saccade → pursuit): retained fraction TI 0.37, matched-to-TD 0.28, random 0.12, matched-to-TI
   −0.20, TD −0.33 (pursuit accuracy 0.368).
 
@@ -54,4 +56,5 @@ splits. A session × task needs ≥ 5 error trials per turn side. Action index =
   visual at 0.5) matches in sign but the audio effect is small and not robust across mice. "Weak / absent" is ruled out
   because tuning-matched neurons retain more in every session. The data are most consistent with a mixture of turn and
   cue-side signals in the TD tail, with the cue-side component larger in the visual task.
-- **Limits:** few error trials (10 sessions enter both tasks); running-speed control pending.
+- **Limits:** few error trials (10 sessions enter both tasks); the matched controls keep 15 sessions, mostly audio, where
+  the TD-specific loss is not established in index terms.

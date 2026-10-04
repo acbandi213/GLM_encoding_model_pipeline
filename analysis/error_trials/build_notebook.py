@@ -29,7 +29,7 @@ CELLS = [
 2. **TD neurons follow neither the turn nor the cue.** The TD reader falls from 0.718 on correct trials to 0.558 on error trials (action index 0.27 [−0.08, 0.50]): 0.490 in the visual task (p = 0.82 against 0.5) and 0.587 in the audio task (p = 0.04; CI includes 0.5). It is never reliably below 0.5, so a purely cue-driven account is not supported. Per neuron the TD tail sits at 0 (−0.01; visual −0.14, audio +0.04).
 3. **The TD loss is larger than weak tuning explains.** Tuning-matched neurons keep 0.641 on error trials (index 0.56); TD is lower in 28 of 28 sessions (−0.082 [−0.105, −0.055]). TD activity therefore carries a cue-side component that matched neurons lack, mixed with a turn component of about equal weight.
 4. **Lapse cannot be fully excluded.** TI accuracy is 0.065 lower on error than on correct trials (p = 2e-4), and every reader drops. The test is somewhat weaker than planned, but TI keeps 85% of its margin while TD keeps 27%.
-5. **FEF analog:** trained on saccades and tested on pursuit, TI readers keep 0.37 of their margin, TD readers go below chance (pursuit accuracy 0.368, retained −0.33), and tuning-matched-to-TD neurons keep 0.28. Disagreement between TI and TD readers predicts errors, but no more than with the tuning-matched reader. The running-speed control is pending (server not mounted).'''),
+5. **FEF analog:** trained on saccades and tested on pursuit, TI readers keep 0.37 of their margin, TD readers go below chance (pursuit accuracy 0.368, retained −0.33), and tuning-matched-to-TD neurons keep 0.28. Disagreement between TI and TD readers predicts errors, but no more than with the tuning-matched reader. Mice run faster on error trials; with speed-matched correct trials the accuracies are unchanged on the 15 sessions that can be matched.'''),
 ('md', '''## Question
 
 On error trials the cue side and the turn differ. Does activity in TI neurons follow the turn, and does activity in TD neurons follow the cue side, the turn, or neither?
@@ -74,10 +74,12 @@ display(R('neuron_spearman')); display(R('neuron_class_tests')[['task', 'test', 
 
 **2. Trials since the last task switch.** Error and correct trials do not differ in trials-since-switch (34.2 vs 32.6, p = 0.18). Correct trials resampled to the error trials' distribution (10 bins): fewer sessions pass (15), same pattern.
 
-**3. Running speed. Pending** — decode-window running speed is on the server, which was not mounted.
+**3. Running speed.** Mean speed in the decode window is higher on error than on correct trials (69.8 vs 66.4, +3.4 [+1.8, +5.5], p < 1e-4, 31 of 39 sessions), so Phase 2 was repeated with correct trials resampled to the error trials' speed distribution (10 bins). Only 15 sessions can be matched (5 visual, 13 audio). On those sessions the speed-matched accuracies on error trials (TI 0.825, TD 0.590, matched-to-TD 0.636) equal the unmatched ones (0.831, 0.595, 0.657). TD stays below matched-to-TD in accuracy (−0.046, p = 1e-4), but in this mostly-audio subset the action indices of TD and matched-to-TD no longer differ (0.56 vs 0.67, p = 0.68; unmatched 0.44 vs 0.62, p = 0.11).
 
 **4. Labels from correct trials only** (same numeric cuts).'''),
 ('code', '''print('control 2: correct trials matched to the error trials in trials since switch'); display(R('index_within_switch').query("task == 'mean'")); display(tt(R('tests_within_switch')).query("task == 'mean'"))
+print('control 3: speed-matched correct trials (15 sessions)'); display(R('speed_test').drop(columns='per_animal')); display(R('index_within_speed').query("task == 'mean'")); display(tt(R('tests_within_speed')).query("task == 'mean'"))
+print('         the same sessions without speed matching'); display(R('index_within_speed_subset_unmatched').query("task == 'mean'"))
 print('control 4: TI / TD defined on correct trials of the label half'); display(R('index_within_correct_labels').query("task == 'mean'")); display(tt(R('tests_within_correct_labels')).query("task == 'mean'"))'''),
 ('md', '''**5. Does disagreement between the TI and TD readers predict an error?** (e) Left: P(error) on trials where the two readers agree or disagree, with the TD reader (black) and with the tuning-matched-to-TD reader in its place (grey). Right: mean difference with TD predictions shuffled within session and task. The logistic regression uses session fixed effects (not a random effect).'''),
 ('code', '''PL.fig_disagree(R('disagreement_sessions'), R('disagreement'), np.load(os.path.join(P.RESULTS, 'disagreement_null.npy'))); plt.show()
@@ -104,7 +106,7 @@ The data are therefore most consistent with a **mixture**: TD activity on error 
 
 **FEF.** Trained on saccades, the TI reader keeps 0.37 of its margin on pursuit, the TD reader goes below chance (0.368; retained −0.33) while tuning-matched-to-TD neurons keep 0.28. Neurons matched to TI in tuning strength but outside the TI tail also go below chance (−0.20), i.e. strongly tuned non-TI neurons include many whose preference reverses between tasks.
 
-**Limits.** Error trials are few: 17 and 21 of 39 sessions enter per task, and 10 enter both. The running-speed control is pending.'''),
+**Limits.** Error trials are few: 17 and 21 of 39 sessions enter per task, and 10 enter both. The speed- and switch-matched controls keep only 15 sessions, mostly in the audio task, where the TD-specific loss is smaller.'''),
 ('code', '''print('figures written by this notebook:'); [print('  ' + os.path.relpath(f, ROOT)) for f in PL.SAVED];'''),
 ]
 

@@ -29,3 +29,10 @@ No reduction of draws (50 draws, 20 balanced subsamples). **Control 3 (running s
 Sessions entering: visual 17, audio 21, at least one task 28 (within), 27 (across). Two visual sessions that pass the
 ≥ 5-errors-per-side rule over all trials drop out because the label half has fewer than 6 TI or TD neurons or fewer than
 8 correct trials per turn side in the decode half.
+
+## 2026-10-04 — control 3, running speed (`run_speed`, server mounted)
+
+Speed per trial = mean of sqrt(y_velocity² + x_velocity²) over the decode-window frames, from `movement_windows.npz`
+(read one session at a time; per-trial values cached in `~/scratch/error_trials/speed/`). Error trials are faster
+(p < 1e-4), so Phase 2 was repeated with speed-matched correct trials: 42 s, 15 sessions pass. Also written: the
+unmatched result restricted to the same sessions (`index_within_speed_subset_unmatched.csv`).
