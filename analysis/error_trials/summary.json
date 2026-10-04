@@ -1,0 +1,29 @@
+{
+ "main": {
+  "wall_s": 149.5,
+  "peak_rss_gb": 2.22,
+  "n_computed": 39
+ },
+ "since_switch": {
+  "test": "trials since switch: error vs correct",
+  "n": 37,
+  "mean_a": 34.225732518002296,
+  "mean_b": 32.57503542654763,
+  "effect": 1.650697091454682,
+  "ci_lo": -2.0134456340709277,
+  "ci_hi": 3.8807687740311203,
+  "p": 0.1766113883786602,
+  "frac_sessions": 0.5405405405405406,
+  "n_animals": 7
+ },
+ "switch": {
+  "wall_s": 42.4,
+  "peak_rss_gb": 0.77,
+  "n_computed": 39
+ },
+ "correct_labels": {
+  "wall_s": 65.2,
+  "peak_rss_gb": 0.82,
+  "n_computed": 39
+ }
+}

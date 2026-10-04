@@ -13,3 +13,19 @@ Seeds: halves 0–9 (`make_halves`); draws `default_rng([20261004, session index
   so 50 draws and 20 balanced repeats are kept.
 - Fixed during the smoke test: a session × task with errors on one turn side only was scored as if balanced; it is now
   excluded (accuracy undefined).
+
+## 2026-10-04 — full run (`run_main`)
+
+| step | wall | notes |
+|---|---|---|
+| main (Phases 2–4, 39 sessions) | about 1.5 min | first session 7.1 s → projected 4.6 min; parent RSS ≤ 0.5 GB, workers about 2 GB |
+| control 2, switch-matched correct trials | < 1 min | 15 sessions pass (4 visual, 13 audio) |
+| control 4, correct-only labels | about 1 min | |
+| Phase 5, FEF (26 sessions; 17 enter) | < 10 s | |
+| control 5, disagreement (1,000 shuffles) | about 1 min | logistic regression with session fixed effects, not a random effect |
+| notebook | about 1 min | |
+
+No reduction of draws (50 draws, 20 balanced subsamples). **Control 3 (running speed) not run: the server was not mounted.**
+Sessions entering: visual 17, audio 21, at least one task 28 (within), 27 (across). Two visual sessions that pass the
+≥ 5-errors-per-side rule over all trials drop out because the label half has fewer than 6 TI or TD neurons or fewer than
+8 correct trials per turn side in the decode half.

@@ -70,14 +70,49 @@ def _score(acc_s, acc_c, Z, trials, turn, w, thr, ok):
     acc_s[trials] += hit.sum(1); acc_c[trials] += ok.sum()
 
 
-def unit(sid, sid_index, seed, di, n_draws=P.N_DRAWS, n_rep=P.N_REP):
+def correct_only_labels(e, g, ml, seed, lh, ns):
+    """Control 4: snCCGP, classes and tuning strength of the label half from its CORRECT trials only; classes by the same
+    numeric cuts as the standard labels of that split and half."""
+    from analysis.nulls_labelfree.surrogate import task_stats
+    L = RSL.label_table('mouse', 'interleaved', seed); L = L[L.half == lh]
+    hi, lo = L[L.cls == 'TI'].snCCGP.min(), L[L.cls == 'TD'].snCCGP.max()
+    k = ml & (np.asarray(e['oc']) > 0)
+    X, y, c = e['X'][k][:, g], np.asarray(e['y'])[k], np.asarray(e['ctx'])[k]
+    cc, ww = ns['snccgp'](X, y, c)
+    d1, d2 = task_stats(X, y, c == 1)['d'], task_stats(X, y, c == 2)['d']
+    cls = np.where(~np.isfinite(cc), 'none', np.where(cc >= hi, 'TI', np.where(cc <= lo, 'TD', 'Int')))
+    return dict(snCCGP=cc, cls=cls, strength=np.where(np.isfinite(cc), .5 * (np.abs(d1) + np.abs(d2)), np.nan),
+                ti=np.flatnonzero(cls == 'TI'), td=np.flatnonzero(cls == 'TD'))
+
+
+def _switch_sampler(rng, pools, since, err, n_rep):
+    """Control 2: correct trials resampled so that their trials-since-switch distribution (10 quantile bins) matches the
+    error trials'. Returns (R, 2, k) trial positions or None."""
+    if len(err) == 0:
+        return None
+    allx = np.concatenate(pools + [err])
+    edges = np.unique(np.quantile(since[allx], np.linspace(0, 1, 11)))
+    b = lambda i: np.clip(np.searchsorted(edges, since[i], side='right') - 1, 0, max(len(edges) - 2, 0))
+    p_err = np.bincount(b(err), minlength=len(edges)) / len(err)
+    W = []
+    for c in pools:
+        cnt = np.bincount(b(c), minlength=len(edges))
+        W.append(p_err[b(c)] / np.maximum(cnt[b(c)], 1))
+    k = min(int((w > 0).sum()) for w in W) // 2
+    if k < P.MIN_CORRECT:
+        return None
+    return np.stack([np.stack([rng.choice(c, k, replace=False, p=w / w.sum()) for c, w in zip(pools, W)]) for _ in range(n_rep)])
+
+
+def unit(sid, sid_index, seed, di, n_draws=P.N_DRAWS, n_rep=P.N_REP, variant='main'):
     e = _session(sid); T = TR.table(e)
     g = np.asarray(e['group'], int)
     ns = reuse.function_namespace()
     A, B = ns['make_halves'](e['y'], e['ctx'], seed=seed, mode='interleaved')
     lh, dh = COMP_DIRS[di]
-    lab = RSL.session_labels('mouse', sid, 'interleaved', seed, len(g))[lh]
     m = A if dh == 'A' else B
+    lab = correct_only_labels(e, g, ~m, seed, lh, ns) if variant == 'correct_labels' else RSL.session_labels('mouse', sid, 'interleaved', seed, len(g))[lh]
+    since = T.since_switch.to_numpy()[np.flatnonzero(m)]
     rng = np.random.default_rng([P.SEED, sid_index, seed, di])
     readers = draw_readers(rng, lab, len(g), n_draws)
     idx = np.flatnonzero(m)                                               # decode-half trials (positions in the session)
@@ -94,7 +129,13 @@ def unit(sid, sid_index, seed, di, n_draws=P.N_DRAWS, n_rep=P.N_REP):
                 k = min(len(cx[0]), len(cx[1]))
                 if k < P.MIN_CORRECT:
                     continue
-                sub = np.stack([np.stack([rng.permutation(c)[:k] for c in cx]) for _ in range(n_rep)])   # (R, 2, k) trial positions
+                if variant == 'switch':
+                    sub = _switch_sampler(rng, cx, since, np.flatnonzero((task == x) & ~correct), n_rep)
+                    if sub is None:
+                        continue
+                    k = sub.shape[2]
+                else:
+                    sub = np.stack([np.stack([rng.permutation(c)[:k] for c in cx]) for _ in range(n_rep)])   # (R, 2, k) trial positions
                 Xb = Zr[sub]                                              # (R, 2, k, n)
                 fold = np.arange(k) % D.N_FOLDS
                 for f in range(D.N_FOLDS):                                # held-out correct trials of task x
@@ -125,7 +166,7 @@ def unit(sid, sid_index, seed, di, n_draws=P.N_DRAWS, n_rep=P.N_REP):
     return R, pd.concat(neur, ignore_index=True), (readers['TI'].shape[1] if readers else 0)
 
 
-def session_job(sid, n_draws=P.N_DRAWS, n_jobs=P.N_JOBS, overwrite=False, store='main'):
+def session_job(sid, n_draws=P.N_DRAWS, n_jobs=P.N_JOBS, overwrite=False, store='main', variant='main'):
     """All 20 units of one session (parallel inside the session). Returns (per-trial table pooled over units, per-neuron
     table, seconds). Per trial and reader: frac = fraction of predictions that equal the turn."""
     ft, fn = P.scratch(store, f'{sid}_trials.parquet'), P.scratch(store, f'{sid}_neurons.parquet')
@@ -135,7 +176,7 @@ def session_job(sid, n_draws=P.N_DRAWS, n_jobs=P.N_JOBS, overwrite=False, store=
     t0 = time.time()
     ix = RSD.sessions('mouse').index(sid)
     jobs = [(seed, di) for _, seed in P.SPLITS for di in (0, 1)]
-    out = Parallel(n_jobs=n_jobs, backend='loky')(delayed(unit)(sid, ix, s, d, n_draws) for s, d in jobs)
+    out = Parallel(n_jobs=n_jobs, backend='loky')(delayed(unit)(sid, ix, s, d, n_draws, P.N_REP, variant) for s, d in jobs)
     R = pd.concat([o[0] for o in out], ignore_index=True)
     e = _session(sid); T = TR.table(e)
     G = R.groupby(['trial', 'reader', 'mode'], as_index=False).agg(s=('s', 'sum'), c=('c', 'sum'), n_units=('seed', 'size'))
@@ -164,3 +205,43 @@ def accuracies(G):
         r['action_index'] = (r['acc_error'] - .5) / den if den > .02 else np.nan
         rows.append(r)
     return pd.DataFrame(rows)
+
+
+# ═══ Phase 5: FEF analog ═════════════════════════════════════════════════════════════════════════════════════════════
+def _bal_acc(pred, y):
+    return .5 * ((pred[y == 1] == 1).mean() + (pred[y == 0] == 0).mean())
+
+
+def fef_unit(sid, sid_index, seed, di, n_draws=P.N_DRAWS):
+    """Direction (hemifield) reader trained on saccade-task trials of the decode half; accuracy on held-out saccade trials
+    (5-fold) and on pursuit trials. One row per reader (mean over draws)."""
+    e = RSD.load('fef', sid, cache=False); g = np.asarray(e['group'], int)
+    ns = reuse.function_namespace()
+    A, B = ns['make_halves'](e['y'], e['ctx'], seed=seed, mode='interleaved')
+    lh, dh = COMP_DIRS[di]
+    lab = RSL.session_labels('fef', sid, 'interleaved', seed, len(g))[lh]
+    idx = np.flatnonzero(A if dh == 'A' else B)
+    y, c = np.asarray(e['y'])[idx], np.asarray(e['ctx'])[idx]
+    if min(np.bincount(y[c == 1], minlength=2).min(), np.bincount(y[c == 2], minlength=2).min()) < P.MIN_CORRECT:
+        return []
+    rng = np.random.default_rng([P.SEED, 1, sid_index, seed, di])
+    readers = draw_readers(rng, lab, len(g), n_draws)
+    Z = ns['zctx'](e['X'][idx][:, g], c)
+    s_, p_ = np.flatnonzero(c == 1), np.flatnonzero(c == 2)
+    fold = np.empty(len(s_), int)
+    for k in (0, 1):
+        i = np.flatnonzero(y[s_] == k); fold[rng.permutation(i)] = np.arange(len(i)) % D.N_FOLDS
+    rows = []
+    for name, sets in readers.items():
+        a_s, a_p = [], []
+        for cols in sets:
+            Zs, Zp = Z[s_][:, cols], Z[p_][:, cols]
+            fit = lambda X, yy: D.cd_rule(X[yy == 1].mean(0), X[yy == 0].mean(0))
+            pred = np.zeros(len(s_), int)
+            for f in range(D.N_FOLDS):
+                w, thr, _ = fit(Zs[fold != f], y[s_][fold != f]); pred[fold == f] = Zs[fold == f] @ w > thr
+            w, thr, _ = fit(Zs, y[s_])
+            a_s.append(_bal_acc(pred, y[s_])); a_p.append(_bal_acc((Zp @ w > thr).astype(int), y[p_]))
+        rows.append(dict(sid=sid, animal=e['animal'], seed=seed, dir=f'{lh}>{dh}', reader=name, n_reader=sets.shape[1],
+                         acc_saccade=float(np.mean(a_s)), acc_pursuit=float(np.mean(a_p))))
+    return rows
