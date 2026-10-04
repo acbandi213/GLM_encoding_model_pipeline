@@ -1,0 +1,10 @@
+{
+ "passed": true,
+ "pass_50_draws": false,
+ "wall_s": 201.4,
+ "rowcheck": {
+  "n_rows": 2901,
+  "n_unmatched": 0,
+  "max_abs_diff": 0.0
+ }
+}
