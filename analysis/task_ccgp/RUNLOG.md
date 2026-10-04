@@ -34,3 +34,57 @@ Seeds: halves 0–9 (`make_halves`); FEF 90° / 270° trials `default_rng([20261
 **PASSED** with the notebook's own draws (largest difference 0.0004; 2,901 rows identical to the notebook-code rows of
 2026-10-03). With 50 independent draws FEF random is 0.5906, +0.011 from the target: the target comes from 5 draws per
 set, and this difference was already logged on 2026-10-02 and 2026-10-03 as Monte-Carlo noise of that protocol.
+
+## 2026-10-04 — Phase 2 (pre-registration)
+
+`PREREGISTRATION.md` committed as 20ae711, after the inventory and the gate and before the engine existed.
+
+## 2026-10-04 — smoke test (2 sessions per species)
+
+`python -m analysis.task_ccgp.run_smoke` (50 neuron draws × 20 trial subsamples, 4 workers), 2 min 39 s wall.
+
+| session | group / n | units | held-out block pairs | one unit | session | RSS parent (+ workers) |
+|---|---|---|---|---|---|---|
+| mouse IS-2-1L_2025-03-10 | 331 / 68 | 20 | 4 | 8.0 s | 27 s | 0.23 GB (+ 2.50 GB) |
+| mouse KO-5-1L_2026-03-05 | 154 / 18 | 20 | 0 | 0.5 s | 4 s | 0.30 GB (+ 2.21 GB) |
+| FEF 0136a | 42 / 11 | 20 | 0 | 2.4 s | 20 s | 0.30 GB (+ 1.88 GB) |
+| FEF 0145a | 82 / 11 | 19 | 4 | 11.9 s | 82 s | 0.37 GB (+ 2.27 GB) |
+
+Code checks:
+- The generic rule (`lib/decode.py`) against `decoders.ccgp` and `decoders.within_dichotomies` on the same tensor:
+  max |difference| 0 (CCGP(task), CCGP(choice), 5-fold task, 5-fold XOR).
+- Single-neuron CCGP(task) against `sn_ccgp._centroid_acc` (the snCCGP estimator): 1e-16.
+- Choice transfer on all trials of the `fig3f` window with a pooled z-score, TI / TD / random, against the gate engine
+  on the same two mouse sessions: within 0.0023 (independent draws).
+- Mouse window cache: the `fig3f` window recomputed from the server files equals the stored pipeline matrix exactly
+  (max |difference| 0.00) in both sessions.
+- FEF 8-direction tables: hemifield rows identical to the pipeline matrix (asserted for all 26 sessions in Phase 0).
+
+Match quality (standardised mean difference to the class, tuning strength / activity): matchTD mouse +0.04 / −0.01,
+FEF −0.12 / −0.05; matchTI mouse −1.00 / −0.15, FEF −0.51 / −0.06. **Nearest-neighbour matching does not balance
+tuning strength for TI** (TI neurons are the most strongly tuned in the group). The one-dimensional match failed in the
+same way (`analysis/reuse_separation/RUNLOG.md`: 2.7 / 1.5). The primary contrast uses matchTD, which is balanced.
+
+The error-trial rows (task × cue × turn) are empty in both mouse smoke sessions (fewer than 5 trials in an error cell).
+Smoke values are in `results/smoke/`; they are two sessions per species and are not results.
+
+### Runtime estimate for the full run (laptop, 4 workers, 50 draws × 20 subsamples)
+
+| step | compute | server reads (3.2–5.6 MB/s today) | basis |
+|---|---|---|---|
+| Phase 3.1, 4.1–4.2, block-held-out (built) | mouse 7.4 min, FEF 8.5 min | — | projected from the smoke sessions by units × n × trials |
+| mouse window cache, 37 sessions left (26 GB) | — | 78–136 min | measured: 235 s and 174 s for the two smoke sessions |
+| P5: TI′ / TD′ labels and rerun | about 10 min | — | 0.6 × the primary run |
+| Phase 5: pseudo-task (100 shifts), within-block, alternation regression, speed covariate | about 30 min | — | estimate |
+| Phase 3.2 time-resolved | mouse 4 min, FEF 18 min | 1 min (FEF movement bins, 168 MB) | measured on one unit: 1.3 s and 12.5 s |
+| Phase 3.3 cross-temporal | about 20 min | — | estimate, not timed |
+| Phase 4 statistics, FEF von Mises check, intercept check | about 10 min | — | estimate |
+| FEF raw extraction (fixation onset, trial end / ITI, eye position, saccades) | — | 70–100 min for the 17 sessions that enter, about 2 h for all 26 | measured on 0136a: spike arrays 22 s, trial tables 197 s for 1,899 attempted trials |
+| notebook and figures | about 5 min | — | earlier runs |
+
+**Total about 4.5–6 h on the laptop, of which 2.5–4 h is server reads.** Compute alone is about 1 h 55 min. The primary
+tests without the whole-trial time course and without the FEF raw extraction are about 1 h 15 min of compute plus the
+mouse decision-window reads (30–45 min if that window is read on its own, a third of the bytes).
+
+The prompt's rule (over 2 h: draws 50 → 25, then 70 → 35 splits) would save about 30 min of compute and nothing on the
+reads. Not applied; left for Akhil to decide.

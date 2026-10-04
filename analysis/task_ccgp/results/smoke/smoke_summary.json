@@ -1,0 +1,34 @@
+{
+ "checks": {
+  "ccgp_task": 0.0,
+  "ccgp_choice": 0.0,
+  "within_task": 0.0,
+  "within_xor": 0.0,
+  "sn_ccgp_task": 1.1102230246251565e-16
+ },
+ "mouse_IS-2-1L_2025-03-10": {
+  "session_s": 27.2,
+  "unit_s": 8.0,
+  "n": 68.0
+ },
+ "mouse_KO-5-1L_2026-03-05": {
+  "session_s": 4.0,
+  "unit_s": 0.5,
+  "n": 18.0
+ },
+ "fef_0136a": {
+  "session_s": 20.2,
+  "unit_s": 2.4,
+  "n": 11.0
+ },
+ "fef_0145a": {
+  "session_s": 82.3,
+  "unit_s": 11.9,
+  "n": 11.0
+ },
+ "gate_check_max_abs_diff": 0.00229995915032688,
+ "projected_main_min": {
+  "mouse": 7.4,
+  "fef": 8.5
+ }
+}
