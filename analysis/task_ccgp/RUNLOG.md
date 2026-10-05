@@ -104,3 +104,12 @@ balanced trial subsamples; n = min(n_TI, n_TD) ≥ 3 (the rule of the 2026-10-03
   with pursuit onset at 100 ms or later; the +50..+150 ms bins rebuilt here equal the stored epoch exactly (asserted).
 - Results and checks: `SENSORY_TASK_DECODING.md`, `results/sensory_{sessions,tests,per_animal}.csv`,
   `figures/sensory_task_decoding.{pdf,png}`.
+
+## 2026-10-04 — FEF before target onset
+
+Second pass of `run_sensory` (store `~/scratch/task_ccgp/pretarget/`, the first-pass checkpoints untouched; same seeds,
+so the same neuron sets): windows `pre_target` (−100..0 ms before target onset, the stored `Xpre`) and
+`pre_target_matched` (trials whose trial-start-to-target interval is in the range shared by the tasks). Under a minute.
+The matched window has enough trials only in Monkey Y (6 sessions with n ≥ 3); in Monkey S the saccade and pursuit
+intervals do not overlap (saccade up to about 740 ms, pursuit from about 750 ms). A −400..0 ms window was not used:
+target onset is less than 400 ms after trial start on 9–23% of Monkey S saccade trials.

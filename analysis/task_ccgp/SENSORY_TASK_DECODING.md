@@ -59,13 +59,40 @@ neurons outside the direction population than by either tail of it.
   TD − TI −0.003. These reproduce the 2026-10-03 numbers (mouse 0.727 vs 0.796; FEF 0.753 vs 0.751).
 - **Larger sets only (n ≥ 6).** Mouse TD − TI +0.062 (34 sessions); FEF +0.009 (14 sessions, all Monkey S).
 
+## Monkey, before target onset (added 2026-10-04)
+
+Akhil's suggestion: in the monkey, decode task type before the target appears. The window is −100 to 0 ms before target
+onset (the pipeline's baseline window), every trial, same sets and decoder. Nothing is on the screen and nothing moves
+in either task, so the tasks cannot be told apart by the stimulus or by pursuit onset.
+
+![mouse sensory period, FEF before target onset](figures/task_decoding_mouse_sensory_fef_pretarget.png)
+
+| FEF, −100..0 ms before target | TI | TD | random (all) | random (direction) | TD − TI | TD − random (all) |
+|---|---|---|---|---|---|---|
+| all sessions (21) | 0.693 | 0.712 | 0.787 | 0.697 | +0.019 [−0.009, +0.047], p = 0.19 | −0.075 [−0.097, −0.053], p = 1e-5 |
+| Monkey S (15) | 0.736 | 0.764 | 0.834 | 0.747 | +0.027 | −0.070 |
+| Monkey Y (6) | 0.585 | 0.584 | 0.671 | 0.572 | −0.001 | −0.087 |
+
+**Same answer as the post-target window.** TD is not reliably above TI (62% of sessions; +0.025, p = 0.15 in the 14
+sessions with at least 6 neurons per set), and both are well below random FEF neurons. These reproduce the 2026-10-03
+pre-target numbers (TI 0.693, TD 0.712).
+
+Two things to know about this window:
+- **The wait for the target differs between tasks.** Target onset comes a median 550 ms after trial start in the
+  saccade task and 1,024 ms in the pursuit task in Monkey S, and the two ranges do not overlap (Monkey Y: 586 vs 892 ms,
+  overlapping). A decoder can therefore read how long the monkey has been fixating, not only which task it is in.
+  Matching that interval is possible only in Monkey Y: on its 6 sessions the accuracies go from 0.585 / 0.584 / 0.671
+  (TI / TD / random) to 0.566 / 0.558 / 0.661, and TD − TI stays at zero (−0.008). Those sets are 3–4 neurons.
+- **One block per task in 19 of 21 sessions**, so time and task are confounded for every set alike. In the two
+  alternating sessions, held-out-block accuracy is TD 0.515 and 0.624, TI 0.567 and 0.716.
+
 ## What this does and does not show
 
 - In mouse PPC, TD neurons carry more task-type information than TI neurons during the sensory period, and this is
   consistent with TD neurons contributing something to the choice population besides choice. The margin over random
   responsive neurons is small (+0.016), so the stronger statement is "TD more than TI", not "TD more than the rest of
   the population".
-- In FEF the same test gives no difference between TD and TI.
+- In FEF the same test gives no difference between TD and TI, after target onset or before it.
 - "Task type" in the sensory period is not separable from the stimulus: the tasks differ in what is shown (grating vs
   sound; flashed target vs moving target). The decoder can use stimulus-specific responses as well as any abstract
   task signal.

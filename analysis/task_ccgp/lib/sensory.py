@@ -22,6 +22,11 @@ Sensory windows (all from arrays that are already local):
                            100 ms or later, so no trial has moved inside the window (saccades come > 0.7 s later)
            'target50_150'  +50..+150 ms after target onset, every trial (the 2026-10-03 configuration; pursuit has
                            started inside this window on most Monkey S trials)
+           'pre_target'    -100..0 ms before target onset (the pipeline's baseline window), every trial: no stimulus and
+                           no movement in either task. The interval from trial start to target onset differs between
+                           tasks (Monkey S: saccade median 550 ms, pursuit 1,024 ms, ranges do not overlap)
+           'pre_target_matched'  the same window, only trials whose trial-start-to-target interval lies in the range
+                           shared by the two tasks (2nd percentile of pursuit to 98th of saccade); feasible in Monkey Y
 
 Checkpoint: ~/scratch/task_ccgp/sensory/<tag>/<sid>.parquet
 """
@@ -41,6 +46,7 @@ MIN_N = 3                 # the size rule of the 2026-10-03 size-matched run (ta
 SETS = ('TI', 'TD', 'random_pop', 'random_choice')
 ITI_MIN_FRAME = 75        # mouse: the window (frames 15:60) ends >= 1 s before ITI start
 PURSUIT_MIN_MS = 100.0    # FEF: pursuit onset not before the end of the +50..+100 ms window
+DEFAULT_WINDOWS = ('sensory', 'sensory_all', 'target50_150')   # the first run; later windows go to their own store
 _ONE = {}
 
 
@@ -75,12 +81,15 @@ def _session(tag, sid):
         else:
             z = np.load(build_fef_windows(sid))
             clean = (e['ctx'] == 1) | (z['latency_ms'] >= PURSUIT_MIN_MS)
-            W = [('sensory', z['X100'], clean), ('target50_150', z['X150'], every)]
+            t = e['target_on_ms']; c = e['ctx']
+            common = (t >= np.nanpercentile(t[c == 2], 2)) & (t <= np.nanpercentile(t[c == 1], 98))
+            W = [('sensory', z['X100'], clean), ('target50_150', z['X150'], every), ('pre_target', e['Xpre'], every),
+                 ('pre_target_matched', e['Xpre'], common)]
         _ONE.update(key=(tag, sid), e=e, W=W)
     return _ONE
 
 
-def unit(tag, sid, sid_index, seed, di, n_draws=P.N_DRAWS, n_rep=P.N_REP):
+def unit(tag, sid, sid_index, seed, di, n_draws=P.N_DRAWS, n_rep=P.N_REP, windows=None):
     S = _session(tag, sid); e = S['e']; g = np.asarray(e['group'], int); n_cand = e['X'].shape[1]
     A, B = reuse.function_namespace()['make_halves'](e['y'], e['ctx'], seed=seed, mode='interleaved')
     lh, dh = P.COMP_DIRS[di]
@@ -98,6 +107,8 @@ def unit(tag, sid, sid_index, seed, di, n_draws=P.N_DRAWS, n_rep=P.N_REP):
     y, ctx, blk, t = e['y'], e['ctx'], e['block'], e['tsec']
     rows = []
     for win, X, ok in S['W']:
+        if win not in (DEFAULT_WINDOWS if windows is None else windows):
+            continue
         ki = np.flatnonzero(dec & ok); cond = D.conditions(y[ki], ctx[ki]); m = int(np.bincount(cond, minlength=4).min())
         if m < P.MIN_PER:
             continue
@@ -113,7 +124,7 @@ def unit(tag, sid, sid_index, seed, di, n_draws=P.N_DRAWS, n_rep=P.N_REP):
     return rows
 
 
-def session_job(tag, sid, n_draws=P.N_DRAWS, n_rep=P.N_REP, n_jobs=P.N_JOBS, overwrite=False, store='sensory'):
+def session_job(tag, sid, n_draws=P.N_DRAWS, n_rep=P.N_REP, n_jobs=P.N_JOBS, overwrite=False, store='sensory', windows=None):
     f = P.scratch(store, tag, f'{sid}.parquet')
     if os.path.exists(f) and not overwrite:
         return pd.read_parquet(f), 0.0
@@ -123,7 +134,7 @@ def session_job(tag, sid, n_draws=P.N_DRAWS, n_rep=P.N_REP, n_jobs=P.N_JOBS, ove
         build_fef_windows(sid)
     ix = RSD.sessions(tag).index(sid)
     jobs = [(seed, di) for _, seed in P.SPLITS for di in (0, 1)]
-    out = Parallel(n_jobs=n_jobs, backend='loky')(delayed(unit)(tag, sid, ix, s, d, n_draws, n_rep) for s, d in jobs)
+    out = Parallel(n_jobs=n_jobs, backend='loky')(delayed(unit)(tag, sid, ix, s, d, n_draws, n_rep, windows) for s, d in jobs)
     S = pd.DataFrame([r for o in out for r in o])
     S.to_parquet(f)
     return S, time.time() - t0

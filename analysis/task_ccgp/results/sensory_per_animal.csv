@@ -1,4 +1,16 @@
 tag,window,animal,set,n_sessions,acc_task,acc_task_blk
+fef,pre_target,S,TD,15,0.7636564773786318,0.5694787347804168
+fef,pre_target,S,TI,15,0.7363797801645316,0.6415425362798874
+fef,pre_target,S,random_choice,15,0.7468344868374641,0.6153281132065394
+fef,pre_target,S,random_pop,15,0.8341281462440825,0.6014890500164093
+fef,pre_target,Y,TD,6,0.5837773516000856,
+fef,pre_target,Y,TI,6,0.584592034753693,
+fef,pre_target,Y,random_choice,6,0.5722760997645469,
+fef,pre_target,Y,random_pop,6,0.670742778046047,
+fef,pre_target_matched,Y,TD,6,0.5577746543943133,
+fef,pre_target_matched,Y,TI,6,0.565788665581284,
+fef,pre_target_matched,Y,random_choice,6,0.5571541691532432,
+fef,pre_target_matched,Y,random_pop,6,0.6614339701847102,
 fef,sensory,S,TD,15,0.7584096545171661,0.6107657332330476
 fef,sensory,S,TI,15,0.7470676140883238,0.6886974725359538
 fef,sensory,S,random_choice,15,0.7508388404756623,0.6375775058114774
