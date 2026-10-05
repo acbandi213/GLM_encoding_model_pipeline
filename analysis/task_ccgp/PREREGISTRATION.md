@@ -224,4 +224,9 @@ analysis. Nothing in sections 1–7 is changed on the basis of the smoke-test nu
 
 ## 10. Amendments
 
-None.
+**2026-10-04, after the smoke test.** Akhil set this design aside: the goal is narrower (do TD neurons hold more than
+choice information?) and is addressed by task-type decoding in the sensory period, TD against size-matched TI and against
+random neurons of the whole population. P1–P5 were not run. The only numbers computed under this pre-registration are the
+smoke-test values for four sessions (`results/smoke/`), which are not results. The replacement analysis is in
+`SENSORY_TASK_DECODING.md`; it was not pre-registered, and the direction of its mouse TD-vs-TI comparison was already
+known from 2026-10-03 (section 8).

@@ -88,3 +88,19 @@ mouse decision-window reads (30–45 min if that window is read on its own, a th
 
 The prompt's rule (over 2 h: draws 50 → 25, then 70 → 35 splits) would save about 30 min of compute and nothing on the
 reads. Not applied; left for Akhil to decide.
+
+## 2026-10-04 — change of plan: task-type decoding in the sensory period
+
+Akhil set the pre-registered design aside after the smoke test (PREREGISTRATION.md, section 10). Replacement:
+`python -m analysis.task_ccgp.run_sensory`, 262 s wall for all sessions of both species (4 workers; parent 0.8 GB,
+workers 1.3 GB), local data only (stored stimulus epochs, the FEF target-locked 25-ms bins, the trial tables cached in
+Phase 0). Seeds `default_rng([2026100402, 7, species, session index, split seed, direction])`; 50 neuron draws × 20
+balanced trial subsamples; n = min(n_TI, n_TD) ≥ 3 (the rule of the 2026-10-03 size-matched run).
+
+- Mouse 35 sessions (36 without the pre-turn trial restriction), FEF 21 (15 S, 6 Y).
+- Window checks before running: mouse ITI start falls inside the stored stimulus epoch on 0.9% of trials and within 1 s
+  after it on 7.6%; FEF pursuit starts a median 95 ms (S) / 134 ms (Y) after target onset, so the stored +50..+150 ms
+  epoch contains pursuit onset on 86–95% of Monkey S pursuit trials. The primary FEF window is therefore +50..+100 ms
+  with pursuit onset at 100 ms or later; the +50..+150 ms bins rebuilt here equal the stored epoch exactly (asserted).
+- Results and checks: `SENSORY_TASK_DECODING.md`, `results/sensory_{sessions,tests,per_animal}.csv`,
+  `figures/sensory_task_decoding.{pdf,png}`.
