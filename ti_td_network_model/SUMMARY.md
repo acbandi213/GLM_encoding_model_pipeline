@@ -191,3 +191,45 @@ Task accuracy 0.87-0.89 for every type and pair. Manipulation check 60 / 60.
 ## Next
 The mix as defined (50 / 50, equal strength) is the wrong object for the "both high" hypothesis; the next run should use unequal pools
 (e.g. f_TI = 0.75) and / or a graded continuum of per-unit targets, pre-registered as amendment v3. Then Stage 2.
+
+---
+
+# Stage 1 v3 (2026-10-07): mix 75/25 and graded
+
+Both new mixes have across and XOR above chance in both species (mix 75/25: 0.84 / 0.85 mouse-like, 0.86 / 0.72 monkey-like; graded:
+0.75 / 0.71 and 0.77 / 0.70), removal reproduces the data pattern (−TI lowers across, −TD lowers XOR), task accuracy unchanged, and the
+graded mix is the only type whose two species' distributions nearly pass the equality test (medians 0.72 / 0.73, KS 0.13). The 50 / 50
+mix stays at chance on across. Amendment v3 predictions (a)-(d): all met.
+
+# Stage 2 (2026-10-07): pro / anti remapping, 360 networks (`results_stage2/`, `figures/stage2_*`)
+
+Six Stage 1 types x two task pairs x three protocols (frozen / constrained / released) x 10 seeds; 2000 iterations; anti trials of task 1
+never trained (held-out). Pre-registration: PREDICTIONS.md "Stage 2".
+
+| | trained-cell accuracy | trials to criterion (median) | anti, all cells | held-out anti (task 1) |
+|---|---|---|---|---|
+| every type, every protocol | 0.87-0.88 | 12,600-31,500 | 0.49-0.76 | 0.11-0.64 |
+
+- **P1 (unconstrained learns the remap best): not supported.** Under the constrained protocol the unconstrained network reaches criterion
+  first (12,600 trials vs 15,750-22,050), but under release every type reaches it in 12,600 trials and all asymptotes are equal (0.87-0.88).
+  The constraint, not the representation, was the handicap (P4's falsifying case).
+- **P2 (TI-only worst under frozen): reversed.** Under the frozen protocol TI-only is the best type on anti trials (mouse-like 0.76,
+  monkey-like 0.65) and on held-out transfer (0.64 / 0.45); the unconstrained network is 0.68 / 0.53 (anti) and 0.49 / 0.20 (held-out);
+  TD-only 0.57 / 0.53 and 0.25 / 0.20. With a single choice direction shared by both tasks, the rule input can invert it through the input
+  weights alone and the inversion transfers to the untrained task; task-specific codes do not transfer.
+- **P3 (held-out transfer above chance only for shared-code types; TD-only fails): partly.** TD-only fails everywhere (0.11-0.25, i.e. it
+  applies the pro mapping). Transfer is above chance only for TI-only under the frozen protocol in the mouse-like pair (0.64); the
+  graded mix (0.40 / 0.43 frozen) and unconstrained (0.49 mouse-like frozen) approach chance; everything else stays below 0.5, meaning
+  the anti rule learned on task 0 is not applied to task 1. The ordering TI-only > graded > mix 75/25 ≥ unconstrained > mix 50/50 ≈
+  TD-only holds in both pairs and all protocols.
+- **P4: the falsifying case occurred.** Released TI-only and TD-only match the unconstrained network on trained cells and speed.
+- **P5 (pro accuracy unchanged): met**, 0.87-0.89 everywhere.
+- The conflict task built first (both cues present, rule selects one) was solved zero-shot by every type (incongruent 0.88-0.93 mouse-like,
+  0.81-0.82 monkey-like): Stage 1 with noise on every channel already installs rule-based gating; it is a reported result, not a test.
+
+**Reading.** On the base tasks and on the remap, flexibility is not where the compositions differ: every network learns the anti mapping on
+trained cells equally well once free to learn. Where they differ is compositional generalization of a learned operation to the untrained
+task, and there the task-general (TI) format wins and the task-specific (TD) format fails, with the mixes and the free network in between
+in proportion to their TI weight. The "unconstrained learns best" hypothesis is not supported by this task; the data-aligned statement is
+that the shared choice code is what carries a new operation across tasks. Open: a rule-inferred-from-feedback task (Fig. 5 / 6 analogue)
+is the remaining Stage 2 test where a reversed TD code could be the asset.
