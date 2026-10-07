@@ -1,5 +1,5 @@
 task_pair: monkey_like
-task_kw: {input_noise: [5.0, 3.5], context_gain: 1.0}     # set from results/calibration/noise_pilot.csv (unconstrained ~0.90)
+task_kw: {input_noise: [5.0, 4.0], context_gain: 1.0, p_forward: 0.5, shared_readout: true}   # v2.2 task; noise_pilot_monkey_v2_2.csv: saccade 0.90 at 5.0, pursuit ~0.90 at 4.0
 n_units: 200
 tau_ms: 100.0
 dt_ms: 20.0

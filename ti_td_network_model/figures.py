@@ -156,7 +156,7 @@ def fig_snccgp(T, pair, lam):
         ax.set_title(f"{COMP_LABEL[comp]}\n{(a.snCCGP < 0.5).mean():.0%} below 0.5, n = {len(a):,} ({a.seed.nunique()} nets)")
         ax.legend(frameon=False)
     for ax in axs:
-        ax.set_xlabel('snCCGP'); ax.set_xlim(0.2, 1.0)
+        ax.set_xlabel('snCCGP'); ax.set_xlim(0.1, 1.0)
     axs[0].set_ylabel('fraction of group units')
     fig.suptitle(f'{PAIR_LABEL[pair]}, lambda = {lam:g}', y=1.08)
     _save(fig, f'b_snccgp_{pair}_lam{lam:g}')
@@ -551,7 +551,7 @@ def fig_snccgp_side_by_side(T, lam=1.0, tag='_lam1'):
     with plt.rc_context(PAPER_RC):
         fig, axs = plt.subplots(2, 5, figsize=(10.0, 3.9))
         for r, pair in enumerate(PAIRS):
-            d = DATA[pair]['snccgp_gated']; h = np.array(d['hist'], float)
+            d = DATA[pair]['snccgp_gated']; h = np.concatenate([[0, 0], np.array(d['hist'], float)])
             ax = axs[r, 0]; ax.bar(HIST_EDGES[:-1] + 0.025, h / h.sum(), 0.05, color='#111111', alpha=0.7)
             ax.set_title(f"{DATA[pair]['label']} (data)\n{d['frac_below_05']:.0%} < 0.5 · {d['n']:,} neurons", fontsize=7)
             for ax, c in zip(axs[r, 1:], conds):
@@ -566,7 +566,7 @@ def fig_snccgp_side_by_side(T, lam=1.0, tag='_lam1'):
                 if r == 0 and c.startswith('mix'):
                     ax.legend(frameon=False, loc='upper left')
             for ax in axs[r]:
-                ax.axvline(0.5, color='k', lw=0.6, ls=':'); ax.set_xlim(0.2, 1.0); ax.set_xticks([0.25, 0.5, 0.75, 1.0])
+                ax.axvline(0.5, color='k', lw=0.6, ls=':'); ax.set_xlim(0.1, 1.0); ax.set_xticks([0.25, 0.5, 0.75, 1.0])
                 if r == 1:
                     ax.set_xlabel('snCCGP')
             axs[r, 0].set_ylabel(f'{PAIR_LABEL[pair]}\nfraction of group units')
@@ -598,7 +598,7 @@ def fig_species_overlay(T, lam=1.0, tag=''):
                 ax.set_title(f"{STYLE_LABEL[comp]}\nKS {ks:.2f}, Δmedian {dm:+.3f}", fontsize=7)
             else:
                 ax.set_title(STYLE_LABEL[comp], fontsize=7)
-            ax.axvline(0.5, color='k', lw=0.6, ls=':'); ax.set_xlim(0.2, 1.0); ax.set_xticks([0.25, 0.5, 0.75, 1.0]); ax.set_xlabel('snCCGP')
+            ax.axvline(0.5, color='k', lw=0.6, ls=':'); ax.set_xlim(0.1, 1.0); ax.set_xticks([0.25, 0.5, 0.75, 1.0]); ax.set_xlabel('snCCGP')
             ax.legend(frameon=False, fontsize=5.5, loc='upper left')
         axs[0].set_ylabel('fraction of group units')
         fig.subplots_adjust(wspace=0.35)

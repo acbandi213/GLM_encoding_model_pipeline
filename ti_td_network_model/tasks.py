@@ -116,57 +116,75 @@ class MonkeyLike(TaskPair):
     """Same direction, different movement. Task 0 = saccade, task 1 = step-ramp pursuit. Left / right only.
 
     fixation 300 ms | (saccade: target at +1 / -1 for a 500 ms delay) | fixation off | movement onset 100 ms later |
-    response 300 ms after onset. Pursuit: nothing but fixation until fixation off; then the target steps to -0.5 x
-    direction and ramps at +0.05 / step x direction (crosses zero 200 ms after fixation off), velocity input = direction.
-    Two heads: saccade command (position step to +-1) and pursuit command (velocity +-1), each 0 before onset.
-    Default loss: the head not used in the current task is scored against 0 over the whole trial; masked_loss=True
-    removes the unused head from the loss. Decision window = 300 ms centred on movement onset (15 steps, v2; v1 used 100 ms).
-    Context input: +1 saccade, -1 pursuit, tonic.
+    response 300 ms after onset. Pursuit: nothing but fixation until fixation off; then the target steps 0.5 to one side and
+    ramps at 0.05 / step in the motion direction; velocity input = direction. Step direction (v2.2): backward (opposite to
+    the motion, as in Monkey Y) with probability 1 - p_forward, forward (same side as the motion, as in part of Monkey S's
+    trials) with probability p_forward; p_forward = 0 reproduces the v1 / v2 task.
+    Outputs (v2.2, shared_readout=True): eye_direction (shared: +-1 after onset in BOTH tasks, the common movement-direction
+    command), saccade (position step, saccade task only), pursuit (velocity, pursuit task only). The unused task head is
+    scored against 0 (default) or dropped from the loss (masked_loss). shared_readout=False gives the v1 / v2 two-head task.
+    Choice = sign of the shared eye_direction command in the response window (task head when shared_readout=False).
+    Decision window = 300 ms centred on movement onset (15 steps). Context input: +1 saccade, -1 pursuit, tonic.
     """
     name = 'monkey_like'
     task_names = ('saccade', 'pursuit')
     input_names = ('fixation', 'target_position', 'target_velocity', 'context')
-    output_names = ('saccade', 'pursuit')
-    n_inputs, n_outputs = 4, 2
     FIX, DELAY, LAT, RESP = _steps(300), _steps(500), _steps(100), _steps(300)
     T = FIX + DELAY + LAT + RESP                                                 # 60 steps = 1.2 s
     target_on = FIX                                                              # 15 (saccade target appears)
     fix_off = FIX + DELAY                                                        # 40
     onset = FIX + DELAY + LAT                                                    # 45 movement onset
-    decision_window = slice(onset - 7, onset + 8)                                # 38:53 (-140 .. +140 ms; 15 steps like the mouse-like window; v1 was onset-2:onset+3)
+    decision_window = slice(onset - 7, onset + 8)                                # 38:53 (-140 .. +140 ms; v1 used onset-2:onset+3)
     postcue_window = slice(FIX, T)                                               # 15:60
     response_window = slice(onset, T)                                            # 45:60
     step_size, ramp_per_step = 0.5, 0.05
+    n_inputs = 4
 
-    def sample(self, n, rng, task=None, side=None, noise_scale=1.0, context_on=True, masked_loss=False):
+    def __init__(self, input_noise=(1.0, 1.0), context_gain=1.0, p_forward=0.5, shared_readout=True):
+        super().__init__(input_noise, context_gain)
+        self.p_forward = float(p_forward); self.shared_readout = bool(shared_readout)
+        self.output_names = ('eye_direction', 'saccade', 'pursuit') if self.shared_readout else ('saccade', 'pursuit')
+        self.n_outputs = len(self.output_names)
+
+    def describe(self):
+        d = super().describe(); d.update(p_forward=self.p_forward, shared_readout=self.shared_readout); return d
+
+    def sample(self, n, rng, task=None, side=None, noise_scale=1.0, context_on=True, masked_loss=False, step_forward=None):
         task, side = self._draw(n, rng, task, side)
         T = self.T; d = np.where(side == 1, 1.0, -1.0).astype(np.float32)
+        fwd = (rng.random(n) < self.p_forward) if step_forward is None else np.broadcast_to(np.asarray(step_forward, bool), (n,)).copy()
         u = np.zeros((n, T, self.n_inputs), np.float32)
         u[:, :self.fix_off, 0] = 1.0
         sac, pur = task == 0, task == 1
         u[sac, self.target_on:, 1] = d[sac, None]
         t_after = np.arange(T - self.fix_off, dtype=np.float32)
-        ramp = (-self.step_size + self.ramp_per_step * t_after)[None, :]        # (1, T - fix_off)
-        u[pur, self.fix_off:, 1] = d[pur, None] * ramp
+        step = np.where(fwd, self.step_size, -self.step_size).astype(np.float32)                 # signed step relative to the motion
+        ramp = step[:, None] + self.ramp_per_step * t_after[None, :]                             # (n, T - fix_off)
+        u[pur, self.fix_off:, 1] = d[pur, None] * ramp[pur]
         u[pur, self.fix_off:, 2] = d[pur, None]
         sd = np.asarray(self.input_noise)[task] * noise_scale
         u[:, :, 1:3] += rng.standard_normal((n, T, 2)).astype(np.float32) * sd[:, None, None].astype(np.float32)
         if context_on:
             u[:, :, 3] = self.context_gain * np.where(task == 0, 1.0, -1.0)[:, None]
-        tgt = np.zeros((n, T, 2), np.float32)
-        tgt[sac, self.onset:, 0] = d[sac, None]
-        tgt[pur, self.onset:, 1] = d[pur, None]
-        mask = np.ones((n, T, 2), np.float32)
+        tgt = np.zeros((n, T, self.n_outputs), np.float32); mask = np.ones((n, T, self.n_outputs), np.float32)
+        o = 1 if self.shared_readout else 0                                                    # index of the saccade head
+        if self.shared_readout:
+            tgt[:, self.onset:, 0] = d[:, None]
+        tgt[sac, self.onset:, o] = d[sac, None]
+        tgt[pur, self.onset:, o + 1] = d[pur, None]
         if masked_loss:
-            mask[sac, :, 1] = 0.0; mask[pur, :, 0] = 0.0
-        return dict(inputs=u, targets=tgt, mask=mask, task=task, side=side)
+            mask[sac, :, o + 1] = 0.0; mask[pur, :, o] = 0.0
+        return dict(inputs=u, targets=tgt, mask=mask, task=task, side=side, step_forward=fwd.astype(np.int64))
 
     def choice(self, outputs, task):
-        head = outputs[np.arange(len(task)), :, task]                             # (n, T) the head of the current task
+        if self.shared_readout:
+            return (outputs[:, self.response_window, 0].mean(1) > 0).astype(int)
+        head = outputs[np.arange(len(task)), :, task]
         return (head[:, self.response_window].mean(1) > 0).astype(int)
 
     def offhead(self, outputs, task):
-        other = outputs[np.arange(len(task)), :, 1 - task]
+        o = 1 if self.shared_readout else 0
+        other = outputs[np.arange(len(task)), :, o + 1 - task]
         return np.abs(other[:, self.response_window]).mean(1)
 
 

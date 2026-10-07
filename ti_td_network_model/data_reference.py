@@ -32,4 +32,4 @@ DATA = {
                           hist=[12, 21, 55, 119, 204, 70, 93, 310, 180, 118, 61, 26, 10, 1, 0, 0]),
     ),
 }
-HIST_EDGES = np.arange(0.2, 1.0001, 0.05)      # bins of the snCCGP histograms above
+HIST_EDGES = np.arange(0.1, 1.0001, 0.05)      # histogram bins; the data arrays above start at 0.2 (two empty bins are prepended by the figure code)

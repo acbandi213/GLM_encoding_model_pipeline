@@ -22,9 +22,9 @@ def ms(x):
 
 def main():
     T = _tables()
-    F, C, I, Dd, B, H = T['final'], T['check'], T['index'], T['decode'], T['behavior'], T['history']
+    Fn, C, I, Dd, B, H = T['final'], T['check'], T['index'], T['decode'], T['behavior'], T['history']
     rows = []
-    for k, f in F.groupby(KEY):
+    for k, f in Fn.groupby(KEY):
         meta = dict(zip(KEY, k)); sel = lambda X: X[np.all([X[c] == v for c, v in meta.items()], axis=0)]
         r = dict(meta, n_nets=len(f))
         for q in ('acc', 'acc_t1', 'acc_t2', 'offhead', 'task_loss', 'constraint', 'constraint_ti', 'constraint_td'):

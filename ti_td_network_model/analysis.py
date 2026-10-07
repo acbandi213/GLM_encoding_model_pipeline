@@ -59,7 +59,7 @@ def generate_session(model, task, n_per_cell=200, seed=0, context_on=True, maske
                   inputs=np.stack([d['inputs'][cond == c].mean(0) for c in range(4)]))
     return dict(X=R[:, task.decision_window].mean(1), y=y.astype(int), ctx=(d['task'] + 1).astype(int),
                 side=d['side'].astype(int), correct=(y == d['side']), offhead=task.offhead(Y, d['task']), traces=traces,
-                mean_rate=R.mean((0, 1)))
+                mean_rate=R.mean((0, 1)), step_forward=d.get('step_forward', np.zeros(len(y), int)))
 
 
 # ═══ per-unit index ═════════════════════════════════════════════════════════════════════════════════════════════════
@@ -268,6 +268,7 @@ def decode_network(net_dir, cuts):
     mc = manipulation_check(I, cfg['composition'])
     mc.update(seed=cfg['seed'], acc=float(sess['correct'].mean()), acc_t1=float(sess['correct'][sess['ctx'] == 1].mean()),
               acc_t2=float(sess['correct'][sess['ctx'] == 2].mean()), offhead=float(sess['offhead'].mean()))
+    mc.update(step_transfer(sess, np.flatnonzero(I[I.half == 'all'].set_index('unit').group.to_numpy())))
     pd.DataFrame([mc]).to_parquet(os.path.join(net_dir, 'check.parquet'))
     return Dd, Bh, mc
 
@@ -292,3 +293,24 @@ def species_equality(I, pairs=('mouse_like', 'monkey_like'), max_dmedian=0.03, m
                              d_median=dm, ks=float(ks.statistic), ks_p=float(ks.pvalue), frac_below_05_a=float((a.snCCGP < 0.5).mean()),
                              frac_below_05_b=float((b.snCCGP < 0.5).mean()), passed=bool(abs(dm) <= max_dmedian and ks.statistic <= max_ks)))
     return pd.DataFrame(rows)
+
+
+# ═══ forward / backward step transfer (monkey-like, v2.2) ═══════════════════════════════════════════════════════════
+def step_transfer(sess, group):
+    """The paper's forward-step check: fit the coding-direction decoder (difference of class means, unit norm, midpoint threshold;
+    per-task z-score) on all saccade trials of the whole session and score it on the pursuit trials split by step direction.
+    Returns dict(transfer_forward, transfer_backward, n_forward, n_backward); NaN where a split has < 10 trials per side."""
+    X, y, ctx, fwd = sess['X'][:, group], sess['y'], sess['ctx'], sess.get('step_forward')
+    if fwd is None or (ctx == 2).sum() == 0 or len(np.unique(fwd[ctx == 2])) < 2:
+        return dict(transfer_forward=np.nan, transfer_backward=np.nan, n_forward=0, n_backward=0)
+    Z = zctx(X, ctx)
+    tr = ctx == 1
+    cd = Z[tr & (y == 1)].mean(0) - Z[tr & (y == 0)].mean(0); nrm = np.linalg.norm(cd)
+    if nrm == 0:
+        return dict(transfer_forward=np.nan, transfer_backward=np.nan, n_forward=0, n_backward=0)
+    cd /= nrm; pr = Z[tr] @ cd; thr = 0.5 * (pr[y[tr] == 1].mean() + pr[y[tr] == 0].mean())
+    out = {}
+    for name, m in (('forward', (ctx == 2) & (fwd == 1)), ('backward', (ctx == 2) & (fwd == 0))):
+        out[f'n_{name}'] = int(m.sum())
+        out[f'transfer_{name}'] = float(((Z[m] @ cd > thr).astype(int) == y[m]).mean()) if min(np.bincount(y[m], minlength=2)) >= 10 else np.nan
+    return out

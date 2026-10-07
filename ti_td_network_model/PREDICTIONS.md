@@ -128,3 +128,17 @@ two tasks in the window) lowers cross-task accuracy without changing tuning; the
 cues do not. Fix: the pinned constraint also drives the task main effect b = (mean task 1 − mean task 2) / pooled within-side SD to 0
 for every constrained unit (penalty term b² / (2 d*²)); lambda unchanged at 1.0. TI and TD definitions unchanged. The acceptance criteria
 of amendment v2 stand. The pilot networks were discarded with the run they belonged to.
+
+### Amendment v2.2 (2026-10-07, monkey-like task made closer to the real task; before the monkey-like rerun)
+
+v2.1 result that prompted it: the unconstrained monkey-like network is reversed (across 0.43; 55 % of units below 0.5) where FEF is at
+0.65, because the two-head task gives no reason for a shared movement-direction code and every pursuit trial has a backward step.
+Changes (config flags; p_forward = 0, shared_readout = False reproduce the earlier task):
+1. Shared eye-direction output: a third head that must carry the movement direction (+-1 after onset) in BOTH tasks, next to the
+   saccade and pursuit heads (unused task head still held at zero). Choice = sign of the shared head.
+2. Pursuit steps forward or backward with equal probability (Monkey S has both; Monkey Y backward only); recorded per trial.
+Input noise re-calibrated so the unconstrained network is near 0.90 (value in configs/base_monkey_like.yaml).
+Predictions: the unconstrained monkey-like network's across-task decoding rises above chance toward the data (0.65) and its snCCGP
+distribution becomes a mixture with a smaller fraction below 0.5 (data 38 %); its saccade code transfers to pursuit better on
+forward-step than on backward-step trials (data 0.75 vs 0.52). The constrained types are predicted unchanged (criteria of amendment v2).
+Mouse-like networks are untouched. The v2.1 monkey-like networks are kept in results_v2/_monkey_like_v2.1_twohead for the record.
