@@ -1,0 +1,96 @@
+# Predictions — networks with built-in TI / TD / mixed units (Stage 1)
+
+Written and committed before any network was trained (2026-10-07). Nothing below is changed after training;
+`SUMMARY.md` reports each item as met or not met.
+
+## Definitions taken from the paper notebooks (the notebooks win)
+
+All decoding and labelling uses the paper's own functions, imported (not copied) through
+`analysis.nulls_labelfree.reuse.function_namespace()` (setup_population.py + Fig4_composition.ipynb, source hashes
+recorded in every result file), `analysis.sn_ccgp` and `analysis.reuse_separation.lib.decoders`.
+
+- **snCCGP per unit** (`sn_ccgp._decode_matrix`, method `fast`): for each unit, a nearest-centroid threshold decoder
+  (threshold = midpoint of the two class means on the training trials, sign = sign of the class-mean difference).
+  `sn_within` = mean over the two tasks of the 5-fold stratified within-task accuracy; `snCCGP` = mean of
+  (train task 1 -> test task 2) and (train task 2 -> test task 1) with the training task's threshold applied unchanged to
+  the test task. Signed, never folded around 0.5. All trials of the half, labelled by the network's own choice (errors included).
+- **TI / TD labels** (`comp_labels`): snCCGP computed on the label half of a split; cuts = pooled quartiles of snCCGP
+  (`PROP_TI = PROP_TD = 0.25`) over all finite-snCCGP group units, per split half; TI = top quartile, TD = bottom
+  quartile. Pooling is over the "sessions" of one species; here the analogue of a species is one condition
+  (task pair x composition x lambda x loss variant), so cuts are pooled over its 10 seeds.
+- **Splits** (`make_halves`, `SPLITS`): 10 interleaved label / decode halves (seeds 0-9), balanced within every
+  (task x choice) cell; labels from one half, every decoder trained and tested on the other half; both directions.
+- **Within / across choice decoding** (`cd_decode`, `COMP_NORM = 'zctx'`): per-task z-score; weights = difference of
+  class means, unit norm; threshold = midpoint of the class-mean projections on the training trials; within = 5-fold
+  `StratifiedKFold(shuffle, random_state=42)` inside each task, averaged over tasks; across = train on all trials of one
+  task, test on the other, both directions averaged (= CCGP(choice), the Fig. 4 across number).
+- **XOR / task / choice decoding** (`decoders.within_dichotomies`): pooled z-score; balanced four-condition tensor
+  (m = smallest condition count per decode half); conditions 0 = T1-L, 1 = T1-R, 2 = T2-L, 3 = T2-R;
+  choice = {T1-L, T2-L} vs {T1-R, T2-R}; task = {T1-L, T1-R} vs {T2-L, T2-R}; **XOR = {T1-L, T2-R} vs {T1-R, T2-L}**;
+  5-fold with all four conditions in train and test; 50 balanced draws.
+- **Removal** (`ablation_job` and the XOR-removal engine): from the whole group, remove every TI (or TD) unit; compare with
+  removing the same number of random group units (10 draws); report class removal minus random removal for within,
+  across (cd_decode) and XOR (within_dichotomies). Subsets (three-point) use n = min(n_TI, n_TD) >= 6.
+- **Group.** In the data the group is the GLM lesion "choice" / "direction" class. The network has no GLM; the group is
+  every unit with `sn_within >= 0.55` on the full test session (choice-tuned in the decision window) and non-zero
+  activity. This is the one definition that has no notebook counterpart.
+
+### Where the prompt differs from the notebooks
+
+1. The prompt lists an `sn_within >= 0.55` filter among the TI / TD labelling rules. In `Fig4_composition.ipynb` the
+   TI / TD labels are pooled quartiles over all finite-snCCGP group neurons with **no** `sn_within` gate. The 0.55 value
+   appears only as `DEC_MIN_WITHIN` / `MIN_WITHIN` (Fig. 2, Fig. 3: the generalisation index is undefined below it) and as
+   the histogram gate of the lesion-class notebook. Here 0.55 is used to define the group (above), and the quartile cuts
+   inside the group follow the notebook (no second gate).
+2. Data values for the comparison figure come from the notebooks' own pipeline (`analysis/xor_removal/results/sessions.csv`,
+   full group, all trials, session means), not from the slides: mouse within 0.922 / across 0.873 / XOR 0.636 / task 0.828;
+   macaque within 0.878 / across 0.647 / XOR 0.767 / task 0.955. Removal minus random removal: mouse -TI across -0.096,
+   within -0.058, XOR +0.002; -TD across +0.024, within +0.016, XOR -0.013; macaque -TI across -0.204, within -0.034,
+   XOR +0.006; -TD across +0.113, within -0.012, XOR -0.043. snCCGP fraction below 0.5 (interleaved split 0, both halves):
+   mouse 0.279 (0.182 at sn_within >= 0.55), macaque 0.428 (0.376).
+
+## Model and tasks (fixed before training)
+
+- Rate RNN, N = 200, tau = 100 ms, dt = 20 ms (alpha = 0.2), ReLU rates, private Gaussian noise on every unit's input
+  current, linear readout; Adam, BPTT, L2 on rates and weights; 10 seeds per condition; the network is the unit of replication.
+- Pools: every unit is TI or TD at initialisation, fraction `f_TI` in {1.0, 0.5, 0.0}; plus an unconstrained network.
+  Constraint on the decision-window choice selectivity s_t = mean rate(right) - mean rate(left) in task t (labels = the
+  correct side of the trial): TI penalty (s1 - s2)^2 / (s1^2 + s2^2 + eps); TD penalty relu(s1 s2) / (|s1||s2| + eps);
+  loss = task MSE + lambda * mean constraint over constrained units. Three lambda values, set by a 2-seed pilot so that the
+  smallest is expected to fail the manipulation check and the largest to pass it; all three are reported.
+- Input noise (per task pair, one value per task) is set by a pilot of the unconstrained network so that it reaches about
+  90 % correct; the predictions below do not depend on the exact value.
+- Mouse-like: pre-cue 300 ms, cue 500 ms (visual or auditory channels), delay 500 ms, go, response 300 ms; one L/R
+  output; decision window = last 300 ms of the delay.
+- Monkey-like: fixation 300 ms; saccade task: target at +1 / -1 for a 500 ms delay, fixation off, movement onset 100 ms
+  later, saccade head steps to the target side; pursuit task: at fixation off the target steps to the side opposite the
+  motion and ramps at constant velocity, pursuit head follows the motion direction. Decision window = 100 ms centred on
+  movement onset. Default loss: the head not used in the current task must stay at zero; variant: masked loss.
+
+## Pre-registered criteria
+
+- **Criterion** for "trials to criterion": choice accuracy >= 0.85 (the noise is tuned for ~0.90) on three consecutive
+  evaluations of a fixed 512-trial validation set (evaluated every 50 iterations), both task pairs. For the monkey-like
+  pair accuracy is scored on the head used by the current task.
+- **Manipulation check** (every constrained network; a failure is reported, never dropped): among group units, the median
+  snCCGP of TI-pool units must be >= 0.60 and the median snCCGP of TD-pool units must be <= 0.52, each pool with >= 10
+  group units (only the pools present in that network are tested).
+- **"Learns faster"** is only claimed after comparing learning curves at matched lambda and against the unconstrained
+  network, because the constraint loss itself slows learning.
+- **Capacity control**: TD-only is rerun at N = 400.
+- TI and TD are imposed pools, not cell types or classes; no output uses those words.
+
+## Predictions
+
+1. **TI-only**: high across-task decoding, XOR at chance (<= 0.55). Solves the mouse-like task as well as any network.
+   In the monkey-like task with the unused head held at zero it performs worse than the mix; with the masked loss it does fine.
+2. **TD-only**: XOR high, across-task decoding at or below chance. Solves both task pairs but learns more slowly than
+   TI-only on the mouse-like pair (at matched lambda).
+3. **Mix (f_TI = 0.5)**: across-task and XOR both above chance. Removal reproduces the data pattern: remove TI -> across
+   falls, XOR unchanged; remove TD -> XOR falls, across rises.
+4. **TD units lose tuning in the mouse-like pair** (snCCGP near 0.5, sn_within in the other task near 0.5) **and reverse
+   it in the monkey-like pair** (snCCGP below 0.5), because target position reverses sign between saccade and step-ramp pursuit.
+5. **Unconstrained**: a continuum of snCCGP; lower across-task and higher XOR decoding in the monkey-like pair than in
+   the mouse-like pair.
+6. **Expected null**: on the base mouse-like task the mix has no advantage over TI-only in learning speed or final
+   accuracy. The advantage of the mix is expected only in Stage 2 (conflict).
