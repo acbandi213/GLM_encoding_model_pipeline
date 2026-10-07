@@ -326,3 +326,196 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+# ═══ per-network overview plots (requested 2026-10-07) ═════════════════════════════════════════════════════════════
+def _cond_order(conds):
+    """Order conditions: unconstrained, then TI-only / mix / TD-only by lambda, variants after their base."""
+    rank = {'unconstrained': 0, 'ti_only': 1, 'mix': 2, 'td_only': 3}
+    def key(c):
+        base = c.split('_lam')[0]; comp = base.split('_')[0] if base != 'unconstrained' else base
+        comp = 'ti_only' if c.startswith('ti_only') else 'td_only' if c.startswith('td_only') else 'mix' if c.startswith('mix') else 'unconstrained'
+        lam = float(c.split('_lam')[1].split('_')[0]) if '_lam' in c else 0
+        var = c.split('_')[-1] if c.split('_')[-1] in ('masked', 'N400', 'postcue', 'noctx') else ''
+        return (['', 'masked', 'N400', 'postcue', 'noctx'].index(var), rank[comp], lam)
+    return sorted(conds, key=key)
+
+
+def fig_performance_by_task(P, tag='', title_note=''):
+    """P: one row per network with pair, condition, composition, seed, acc_t1, acc_t2 (session accuracy).
+    One panel per task pair; x = network condition; two dots per network (task 1, task 2) with condition means."""
+    pairs = [p for p in PAIRS if (P.pair == p).any()]
+    fig, axs = plt.subplots(len(pairs), 1, figsize=(max(4, 0.32 * P.condition.nunique() + 1.5), 2.6 * len(pairs)), squeeze=False, constrained_layout=True)
+    for ax, pair in zip(axs[:, 0], pairs):
+        a = P[P.pair == pair]; conds = _cond_order(a.condition.unique())
+        from .tasks import TASKS
+        names = TASKS[pair].task_names
+        for i, c in enumerate(conds):
+            b = a[a.condition == c]
+            for q, dx, col, mk in (('acc_t1', -0.15, '#1E86B5', 'o'), ('acc_t2', 0.15, '#D1495B', 's')):
+                v = b[q].to_numpy(float)
+                ax.scatter(np.full(len(v), i + dx) + np.random.default_rng(i).uniform(-0.06, 0.06, len(v)), v, s=9, color=col, marker=mk, alpha=0.7, linewidth=0,
+                           label=names[0 if q == 'acc_t1' else 1] if i == 0 else None)
+                ax.plot([i + dx - 0.12, i + dx + 0.12], [v.mean()] * 2, color=col, lw=1.2)
+        ax.axhline(0.9, color='k', lw=0.5, ls=':'); ax.axhline(0.5, color='k', lw=0.3)
+        ax.set_xticks(range(len(conds))); ax.set_xticklabels(conds, rotation=60, ha='right', fontsize=5.5)
+        ax.set_ylabel('accuracy (session)'); ax.set_ylim(0.4, 1.02); ax.set_title(f'{PAIR_LABEL[pair]} — task performance per network' + title_note)
+        ax.legend(frameon=False, loc='lower right', ncol=2)
+    _save(fig, f'user_performance_by_task{tag}')
+
+
+def fig_within_across_xor(S, tag='', title_note=''):
+    """S: one row per network with pair, condition, composition, seed, within_cd, across_cd, acc_xor (full group).
+    One row per task pair, three panels (within, across, XOR); x = condition; one dot per network, mean ± SEM; data line."""
+    pairs = [p for p in PAIRS if (S.pair == p).any()]
+    qs = [('within_cd', 'within-task choice', 'within'), ('across_cd', 'across-task choice', 'across'), ('acc_xor', 'XOR (choice x task)', 'xor')]
+    fig, axs = plt.subplots(len(pairs), 3, figsize=(max(7.5, 0.3 * S.condition.nunique() * 3 + 2), 2.6 * len(pairs)), squeeze=False, constrained_layout=True)
+    for r, pair in enumerate(pairs):
+        a = S[S.pair == pair]; conds = _cond_order(a.condition.unique())
+        for ax, (q, title, dk) in zip(axs[r], qs):
+            for i, c in enumerate(conds):
+                b = a[a.condition == c]; col = COMP_COL[b.composition.iloc[0]]
+                _dots_bar(ax, i, b[q].to_numpy(float), col, w=0.7)
+            ax.axhline(DATA[pair][dk], color='k', lw=0.8, ls='--', label=f"{DATA[pair]['label']} {DATA[pair][dk]:.2f}")
+            ax.axhline(0.5, color='k', lw=0.3)
+            ax.set_xticks(range(len(conds))); ax.set_xticklabels(conds, rotation=60, ha='right', fontsize=5.5)
+            ax.set_ylim(0.0, 1.02); ax.set_title(f'{PAIR_LABEL[pair]}: {title}'); ax.legend(frameon=False, loc='lower left')
+        axs[r, 0].set_ylabel('decoding accuracy (full group)')
+    fig.suptitle('one dot per network; bar = mean ± SEM; dashed = data' + title_note)
+    _save(fig, f'user_within_across_xor{tag}')
+
+
+def user_plots_from_tables():
+    T = _tables()
+    P = T['check'][['pair', 'condition', 'composition', 'lam', 'seed', 'acc_t1', 'acc_t2']]
+    S = _full_all(T)
+    fig_performance_by_task(P); fig_within_across_xor(S)
+
+
+def _full_all(T):
+    Dd = T['decode']; Dd = Dd[Dd.set == 'full']
+    return Dd.groupby(['pair', 'condition', 'composition', 'lam', 'seed'], as_index=False)[['within_cd', 'across_cd', 'acc_xor', 'acc_task', 'acc_choice']].mean()
+
+
+# ═══ paper-style panels (requested 2026-10-07): per network type, and network type on the x-axis ═══════════════════
+PAPER_RC = {'font.family': 'sans-serif', 'font.sans-serif': ['Arial', 'Helvetica', 'DejaVu Sans'], 'font.size': 7, 'axes.titlesize': 7.5,
+            'axes.labelsize': 7, 'xtick.labelsize': 6.5, 'ytick.labelsize': 6.5, 'axes.linewidth': 0.8, 'xtick.major.width': 0.8,
+            'ytick.major.width': 0.8, 'xtick.major.size': 2.5, 'ytick.major.size': 2.5, 'svg.fonttype': 'none', 'pdf.fonttype': 42,
+            'axes.spines.top': False, 'axes.spines.right': False}
+STYLE_LABEL = {'unconstrained': 'unconstrained', 'ti_only': 'TI-only', 'mix': 'mix', 'td_only': 'TD-only'}
+MEASURES = [('within_cd', 'within'), ('across_cd', 'across'), ('acc_xor', 'XOR')]
+GREY_OPEN = dict(facecolors='none', edgecolors='#8A8A8A', linewidths=0.8)
+GREY_FILL = dict(facecolors='#8A8A8A', edgecolors='#6E6E6E', linewidths=0.5, alpha=0.85)
+
+
+def _swarm(ax, x, v, rng, style, s=14, width=0.22):
+    v = np.asarray(v, float); v = v[np.isfinite(v)]
+    if len(v) == 0:
+        return
+    jit = rng.uniform(-width, width, len(v))
+    ax.scatter(x + jit, v, s=s, zorder=2, **style)
+    m, se = v.mean(), (v.std(ddof=1) / np.sqrt(len(v)) if len(v) > 1 else 0)
+    ax.plot([x - 0.3, x + 0.3], [m, m], color='k', lw=1.6, zorder=3, solid_capstyle='butt')
+    ax.plot([x, x], [m - se, m + se], color='k', lw=1.0, zorder=3)
+
+
+def _ylim_ticks(ax, vals):
+    lo = np.nanmin(vals) if len(vals) else 0.5
+    ymin = 0.45 if lo >= 0.47 else (0.2 if lo >= 0.22 else 0.0)
+    ax.set_ylim(ymin, 1.03)
+    ax.set_yticks([t for t in (0.0, 0.25, 0.5, 0.75, 1.0) if t >= ymin])
+    ax.set_yticklabels([f'{t:.2f}' for t in ax.get_yticks()])
+    ax.axhline(0.5, color='#555555', lw=0.8, ls=(0, (1.5, 1.5)), zorder=1)
+
+
+def panel_measures_one_network_type(ax, S, pair, cond, title=None, ylim_vals=None):
+    """The data-figure layout for one network type: x = within / across / XOR, one dot per network, mean ± SEM.
+    ylim_vals: values that set the shared y-range (default: this panel's own)."""
+    a = S[(S.pair == pair) & (S.condition == cond)]
+    rng = np.random.default_rng(1)
+    vals = []
+    for i, (q, lab) in enumerate(MEASURES):
+        v = a[q].to_numpy(float); vals += list(v)
+        _swarm(ax, i, v, rng, GREY_OPEN if q == 'within_cd' else GREY_FILL)
+    _ylim_ticks(ax, vals if ylim_vals is None else ylim_vals)
+    ax.set_xlim(-0.6, 2.6); ax.set_xticks(range(3)); ax.set_xticklabels([m[1] for m in MEASURES])
+    ax.set_ylabel('Decoding acc.')
+    ax.set_title(title or f'{STYLE_LABEL.get(a.composition.iloc[0], cond)} network', pad=4)
+    # "choice" bracket under within + across
+    ax.annotate('', xy=(-0.35, -0.13), xytext=(1.35, -0.13), xycoords=('data', 'axes fraction'),
+                arrowprops=dict(arrowstyle='-', lw=0.8, color='k'))
+    ax.text(0.5, -0.15, 'choice', ha='center', va='top', transform=ax.get_xaxis_transform(), fontsize=7)
+    ax.tick_params(axis='x', length=0)
+    return a
+
+
+def fig_paper_per_network_type(S, pair, conds, tag=''):
+    """One panel per network type (file per panel + one combined file)."""
+    with plt.rc_context(PAPER_RC):
+        for cond in conds:
+            fig, ax = plt.subplots(figsize=(1.6, 1.9))
+            a = panel_measures_one_network_type(ax, S, pair, cond)
+            if len(a):
+                _save(fig, f'paper_measures_{pair}_{cond}{tag}')
+            else:
+                plt.close(fig)
+        fig, axs = plt.subplots(1, len(conds), figsize=(1.6 * len(conds), 1.9), sharey=False)
+        allv = S[(S.pair == pair) & S.condition.isin(conds)][[m[0] for m in MEASURES]].to_numpy().ravel()
+        for ax, cond in zip(np.atleast_1d(axs), conds):
+            panel_measures_one_network_type(ax, S, pair, cond, ylim_vals=allv)
+        for ax in np.atleast_1d(axs)[1:]:
+            ax.set_ylabel('')
+        fig.subplots_adjust(wspace=0.55)
+        _save(fig, f'paper_measures_{pair}_all_types{tag}')
+
+
+def pairwise_tests(S, pair, conds, measures=MEASURES):
+    """Two-sided Mann-Whitney U between network types (networks are independent samples), per measure.
+    Also a Holm correction across the pairs within a measure."""
+    from scipy.stats import mannwhitneyu
+    rows = []
+    for q, lab in measures:
+        res = []
+        for i in range(len(conds)):
+            for j in range(i + 1, len(conds)):
+                a = S[(S.pair == pair) & (S.condition == conds[i])][q].dropna().to_numpy()
+                b = S[(S.pair == pair) & (S.condition == conds[j])][q].dropna().to_numpy()
+                if len(a) and len(b):
+                    p = mannwhitneyu(a, b, alternative='two-sided').pvalue
+                    res.append(dict(pair=pair, measure=lab, A=conds[i], B=conds[j], n_A=len(a), n_B=len(b), mean_A=a.mean(), mean_B=b.mean(),
+                                    diff=a.mean() - b.mean(), p=p))
+        if res:
+            ps = np.array([r['p'] for r in res]); order = np.argsort(ps); holm = np.empty_like(ps)
+            m = len(ps)
+            for rank, k in enumerate(order):
+                holm[k] = min(1.0, ps[k] * (m - rank))
+            holm = np.maximum.accumulate(holm[order])[np.argsort(order)]
+            for r, h in zip(res, holm):
+                r['p_holm'] = h
+            rows += res
+    return pd.DataFrame(rows)
+
+
+def fig_paper_by_network_type(S, pair, conds, labels=None, tag='', stats=True):
+    """Three panels (within, across, XOR), network type on the x-axis, one dot per network, mean ± SEM.
+    Writes the pairwise Mann-Whitney table to results/tables/stats_by_network_type_<pair><tag>.csv."""
+    labels = labels or [STYLE_LABEL.get(S[S.condition == c].composition.iloc[0], c) if (S.condition == c).any() else c for c in conds]
+    with plt.rc_context(PAPER_RC):
+        fig, axs = plt.subplots(1, 3, figsize=(1.75 * 3, 1.9))
+        for ax, (q, lab) in zip(axs, MEASURES):
+            rng = np.random.default_rng(2); vals = []
+            for i, c in enumerate(conds):
+                v = S[(S.pair == pair) & (S.condition == c)][q].to_numpy(float); vals += list(v)
+                _swarm(ax, i, v, rng, GREY_OPEN if q == 'within_cd' else GREY_FILL)
+            _ylim_ticks(ax, vals)
+            ax.set_xlim(-0.6, len(conds) - 0.4); ax.set_xticks(range(len(conds))); ax.set_xticklabels(labels, rotation=45, ha='right')
+            ax.set_title({'within': 'within-task choice', 'across': 'across-task choice', 'XOR': 'XOR'}[lab], pad=4)
+            ax.tick_params(axis='x', length=0)
+        axs[0].set_ylabel('Decoding acc.')
+        fig.subplots_adjust(wspace=0.5)
+        _save(fig, f'paper_by_network_type_{pair}{tag}')
+    if stats:
+        T = pairwise_tests(S, pair, conds)
+        os.makedirs(os.path.join(RES, 'tables'), exist_ok=True)
+        T.to_csv(os.path.join(RES, 'tables', f'stats_by_network_type_{pair}{tag}.csv'), index=False)
+        return T

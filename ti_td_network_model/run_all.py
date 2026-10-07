@@ -191,9 +191,12 @@ def main():
     p.add_argument('--seeds', type=int, nargs='*', default=None)
     p.add_argument('--device', default='cpu', choices=['cpu', 'mps'])
     p.add_argument('--threads', type=int, default=None)
+    p.add_argument('--shard', default=None, help='i/n: take every n-th condition starting at i (parallel GPU processes)')
     a = p.parse_args()
     grid, seeds = build_grid(); write_generated(grid)
     seeds = a.seeds or seeds
+    if a.shard:
+        i, n = map(int, a.shard.split('/')); grid = grid[i::n]
     if a.stage in ('train', 'all'):
         stage_train(grid, seeds, a.only, a.n_jobs, a.device, a.threads, a.pairs)
     if a.stage in ('index', 'all'):

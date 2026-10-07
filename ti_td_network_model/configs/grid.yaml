@@ -1,7 +1,7 @@
 # The full Stage-1 grid. run_all.py expands this into one config per (task pair, condition, seed) and writes each to
 # configs/generated/<pair>/<condition>.yaml for the record. Base settings per task pair: configs/base_<pair>.yaml.
 seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-lambdas: [0.3, 1.0, 3.0]          # set from the lambda pilot (results/calibration/lambda_pilot.csv); see SUMMARY.md
+lambdas: [0.3, 1.0, 3.0]          # lambda pilot (results/calibration/lambda_pilot_check.csv): check passes at 0.1-3 in both pairs, fails at 10 (mouse mix); see SUMMARY.md
 primary_lambda: 1.0               # the lambda used for the variants below
 compositions:
   ti_only: {f_ti: 1.0}
