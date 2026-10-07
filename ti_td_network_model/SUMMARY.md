@@ -133,3 +133,61 @@ Every other checkpoint matches its config and its session.
 4. f_TI is 0.5 here; the data suggest ~0.75 (mouse) and ~0.4 (macaque), or a graded per-unit constraint.
 5. Stage 2 (conflict / compositional tasks) not started, as instructed. Checkpoints with pool assignments are in
    `results/<pair>/<condition>/seed<k>/model.pt` (`train.load_checkpoint`).
+
+---
+
+# Stage 1 v2 (2026-10-07): identical network types across species, monkey-like task made realistic
+
+Grid: `configs/grid_v2.yaml` → `results_v2/`, figures in `figures/` (v1 and v2.1 figures in `figures/old/`). 4 types x 2 pairs x 10 seeds = 80
+networks, lambda = 1 for every constrained network (fixed; never tuned on results). Amendments v2, v2.1, v2.2 in `PREDICTIONS.md`, each
+committed before the run it governs. Mouse-like networks are v2.1; monkey-like networks are v2.2 (v2.1 two-head set kept in
+`results_v2/_monkey_like_v2.1_twohead`).
+
+## What changed from v1
+1. Constraint pins sign and magnitude: per-unit d' targets (TI +1.5 / +1.5, TD +1.5 / −1.5, preferred side balanced within pool) instead
+   of the ratio penalties. 2. The task main effect (between-task mean-rate shift, in SD units) is pinned to 0 for every constrained unit
+   (v2.1; the pilot showed equal tuning but unequal threshold transfer). 3. Monkey-like decision window 300 ms centred on movement onset
+   (15 steps, as the mouse-like window). 4. Monkey-like task (v2.2): a shared eye-direction output that both tasks must drive, plus
+   forward / backward pursuit steps 50 / 50 (recorded per trial); noise re-calibrated (5.0 / 4.0).
+
+## Results (10 networks per type; within / across / XOR, full group)
+
+| | mouse-like | monkey-like | data (mouse / macaque) |
+|---|---|---|---|
+| unconstrained | 0.87 / 0.84 / 0.86 | 0.92 / **0.65** / 0.88 | 0.92 / 0.87 / 0.64 — 0.88 / 0.65 / 0.77 |
+| TI-only | 0.85 / 0.85 / 0.52 | 0.90 / 0.90 / 0.52 | |
+| mix (100 / 100) | 0.86 / **0.50** / 0.85 | 0.92 / **0.55** / 0.88 | |
+| TD-only | 0.86 / 0.14 / 0.86 | 0.89 / 0.11 / 0.89 | |
+
+snCCGP: TI-only medians 0.80 / 0.82, no unit below 0.5 (0 % / 0.2 %); TD-only 0.20 / 0.18, all units below 0.5 (100 % / 99 %); mix pools
+0.80 / 0.82 and 0.20 / 0.19. Unconstrained: mouse-like continuum, 19 % below 0.5 (data 18 %); monkey-like mixture, 40 % below 0.5 (data 38 %).
+Task accuracy 0.87-0.89 for every type and pair. Manipulation check 60 / 60.
+
+## Acceptance criteria (amendment v2)
+1. Species equality: |Δ median| ≤ 0.03 **met** for TI-only (0.020), TD-only (0.016) and both mix pools (0.025 / 0.014); KS ≤ 0.10 **not met**
+   (0.31-0.52) — the distributions are so narrow (IQR ≈ 0.025) that a 0.02 shift, which tracks the 0.80 vs 0.83 within-task single-unit
+   accuracy, is a large KS. The residual is the limit of pinning d'.
+2. TI-only XOR ≤ 0.55 and across ≥ within − 0.03: **met** in both pairs (XOR 0.52 / 0.52).
+3. TD-only across ≤ 0.35 and XOR ≥ 0.75: **met** (0.14 / 0.11; 0.86 / 0.89).
+4. Mix across ≥ 0.75: **not met** (0.50 / 0.55); XOR ≥ 0.75 met; pools 100 / 100; removal pattern holds (−TI across −0.29 / −0.33,
+   −TD across +0.28 / +0.27, −TD XOR −0.02 / −0.13). With equal pool sizes and equal reversed tuning the two pools cancel in the cross-task
+   coding direction exactly, so a 50 / 50 mix of equal-strength pools cannot have high across-task decoding. The data's across values
+   require TI to outweigh TD (their quartile structure: 25 % TI, 25 % TD, 50 % mostly positive).
+5. Manipulation check (TI ≥ 0.60, TD ≤ 0.40): **met**, 60 / 60.
+6. Constrained task accuracy within 0.03 of the unconstrained: **met** (0.87-0.89 vs 0.89).
+
+## Amendment v2.2 predictions (monkey-like unconstrained)
+- Across rises toward the data: **met**, 0.650 vs data 0.647 (v2.1 two-head task: 0.43).
+- Distribution becomes a mixture with a smaller fraction below 0.5: **met**, 40 % (data 38 %; v2.1: 55 %).
+- Saccade code transfers to pursuit better on forward than backward steps: **met**, 0.73 vs 0.54 (data 0.75 vs 0.52).
+- Constrained types unchanged: **met**.
+
+## Costs and caveats
+- Pinning the task main effect removes the task signal from the window: task identity decodes at 0.54-0.65 in constrained networks
+  (unconstrained 1.0; data 0.83 / 0.95).
+- TD = reversal by definition here; the mouse data's TD neurons lose tuning instead (open issue from v1).
+- Unconstrained monkey-like XOR (0.88) is above the data (0.77), as in the mouse-like pair.
+
+## Next
+The mix as defined (50 / 50, equal strength) is the wrong object for the "both high" hypothesis; the next run should use unequal pools
+(e.g. f_TI = 0.75) and / or a graded continuum of per-unit targets, pre-registered as amendment v3. Then Stage 2.
