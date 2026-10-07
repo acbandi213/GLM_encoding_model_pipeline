@@ -52,6 +52,13 @@ def _tables():
     return T
 
 
+def _comp_of(cond):
+    for k in ('ti_only', 'td_only', 'mix', 'unconstrained'):
+        if cond.startswith(k):
+            return k
+    return cond
+
+
 def base_conditions(T, pair, lam):
     """Condition names of the main comparison: unconstrained + the three compositions at one lambda (default variant)."""
     return ['unconstrained'] + [f'{c}_lam{lam:g}' for c in ('ti_only', 'mix', 'td_only')]
@@ -182,7 +189,7 @@ def fig_decoding(T, pair, lam, suffix=''):
             a = S[S.condition == c]
             if len(a):
                 _dots_bar(ax, i + 1, a[q].to_numpy(), COMP_COL[a.composition.iloc[0]])
-        ax.set_xticks(range(len(conds) + 1)); ax.set_xticklabels([DATA[pair]['label']] + [COMP_LABEL[c.split('_lam')[0]] for c in conds], rotation=45, ha='right')
+        ax.set_xticks(range(len(conds) + 1)); ax.set_xticklabels([DATA[pair]['label']] + [COMP_LABEL[_comp_of(c)] for c in conds], rotation=45, ha='right')
         ax.axhline(0.5, color='k', lw=0.5, ls=':'); ax.set_ylim(0.3, 1.02); ax.set_title(title)
     axs[0].set_ylabel('decoding accuracy')
     fig.suptitle(f'{PAIR_LABEL[pair]}, lambda = {lam:g}{" " + suffix if suffix else ""} (data = session mean; model = one dot per network)', y=1.05)
@@ -221,7 +228,7 @@ def fig_removal(T, pair, lam, by='label', suffix=''):
                 a = R[(R.condition == c) & (R.cls == cls)]
                 if len(a):
                     _dots_bar(ax, x, a[f'd_{q}'].to_numpy(), COMP_COL[a.composition.iloc[0]])
-                    ticks.append(x); labs.append(f'{COMP_LABEL[c.split("_lam")[0]]} −{cls}')
+                    ticks.append(x); labs.append(f'{COMP_LABEL[_comp_of(c)]} −{cls}')
                 x += 1
             x += 0.5
         ax.set_xticks(ticks); ax.set_xticklabels(labs, rotation=60, ha='right'); ax.axhline(0, color='k', lw=0.5)
@@ -246,8 +253,8 @@ def fig_monkey_loss(T, lambdas):
                         ticks.append(x); labs.append(f'{COMP_LABEL[comp]}\n{tag}')
                     x += 1
                 x += 0.4
-            ax.set_xticks(ticks); ax.set_xticklabels(labs, rotation=60, ha='right', fontsize=5)
-            if i == 0: ax.axhline(0.85, color='k', lw=0.5, ls=':'); ax.set_title(f'lambda = {lam:g}')
+            ax.set_xticks(ticks); ax.set_xticklabels(labs if i == 1 else [''] * len(labs), rotation=60, ha='right', fontsize=5)
+            if i == 0: ax.axhline(0.85, color='k', lw=0.5, ls=':'); ax.set_title(f'lambda = {lam:g}'); ax.set_ylim(0.5, 1.0)
             if j == 0: ax.set_ylabel(lab)
     fig.suptitle('monkey-like: unused head held at zero ("zero") vs masked loss ("masked")', y=1.0)
     _save(fig, 'f_monkey_loss_variants')
@@ -279,8 +286,9 @@ def fig_robustness(T, pair, lam):
             x += 1
         x += 0.4
     ax.set_xticks(ticks); ax.set_xticklabels(labs, rotation=60, ha='right', fontsize=5); ax.axhline(0, color='k', lw=0.5)
-    ax.set_ylabel('Δ accuracy\n(silence class − silence matched random)'); ax.set_title('silencing snCCGP-labelled units')
-    fig.suptitle(f'{PAIR_LABEL[pair]}, lambda = {lam:g}', y=1.05)
+    ax.set_ylabel('Δ accuracy\n(class − matched random)'); ax.set_title('silencing snCCGP-labelled units')
+    fig.subplots_adjust(wspace=0.45)
+    fig.suptitle(f'{PAIR_LABEL[pair]}, lambda = {lam:g}', y=1.08)
     _save(fig, f'g_robustness_{pair}_lam{lam:g}')
 
 
@@ -321,6 +329,8 @@ def main():
         fig_learning(T, pair, lambdas); fig_check(T, pair, lambdas)
     if (T['final'].pair == 'monkey_like').any():
         fig_monkey_loss(T, lambdas)
+    fig_snccgp_side_by_side(T, lam)
+    user_plots_from_tables()
     print('figures written to', FIG)
 
 
@@ -519,3 +529,33 @@ def fig_paper_by_network_type(S, pair, conds, labels=None, tag='', stats=True):
         os.makedirs(os.path.join(RES, 'tables'), exist_ok=True)
         T.to_csv(os.path.join(RES, 'tables', f'stats_by_network_type_{pair}{tag}.csv'), index=False)
         return T
+
+
+def fig_snccgp_side_by_side(T, lam=1.0, tag='_lam1'):
+    """Data vs the four network types: snCCGP histograms of group units pooled over the networks of each type, both pairs."""
+    I = T['index']; I = I[I.group & np.isfinite(I.snCCGP)]
+    conds = ['unconstrained', f'ti_only_lam{lam:g}', f'mix_lam{lam:g}', f'td_only_lam{lam:g}']
+    with plt.rc_context(PAPER_RC):
+        fig, axs = plt.subplots(2, 5, figsize=(10.0, 3.9))
+        for r, pair in enumerate(PAIRS):
+            d = DATA[pair]['snccgp_gated']; h = np.array(d['hist'], float)
+            ax = axs[r, 0]; ax.bar(HIST_EDGES[:-1] + 0.025, h / h.sum(), 0.05, color='#111111', alpha=0.7)
+            ax.set_title(f"{DATA[pair]['label']} (data)\n{d['frac_below_05']:.0%} < 0.5 · {d['n']:,} neurons", fontsize=7)
+            for ax, c in zip(axs[r, 1:], conds):
+                a = I[(I.pair == pair) & (I.condition == c)]
+                if len(a) == 0:
+                    continue
+                for p, col, lab in ((-1, '#777777', 'all units'), (1, '#1E86B5', 'TI pool'), (0, '#D1495B', 'TD pool')):
+                    v = a[a.pool == p].snCCGP.to_numpy()
+                    if len(v):
+                        ax.hist(v, bins=HIST_EDGES, weights=np.ones(len(v)) / len(a), color=col, alpha=0.65, label=lab)
+                ax.set_title(f"{STYLE_LABEL[a.composition.iloc[0]]}\n{(a.snCCGP < 0.5).mean():.0%} < 0.5 · {len(a) / a.seed.nunique():.0f} units/net × {a.seed.nunique()}", fontsize=7)
+                if r == 0 and c.startswith('mix'):
+                    ax.legend(frameon=False, loc='upper left')
+            for ax in axs[r]:
+                ax.axvline(0.5, color='k', lw=0.6, ls=':'); ax.set_xlim(0.2, 1.0); ax.set_xticks([0.25, 0.5, 0.75, 1.0])
+                if r == 1:
+                    ax.set_xlabel('snCCGP')
+            axs[r, 0].set_ylabel(f'{PAIR_LABEL[pair]}\nfraction of group units')
+        fig.subplots_adjust(hspace=0.7, wspace=0.4)
+        _save(fig, f'user_snccgp_distributions{tag}')

@@ -1,5 +1,5 @@
 task_pair: mouse_like
-task_kw: {input_noise: [4.0, 4.0], context_gain: 1.0}     # placeholder until results/calibration/noise_pilot_mouse_v2.csv (unconstrained ~0.90)
+task_kw: {input_noise: [4.0, 4.0], context_gain: 1.0}     # results/calibration/noise_pilot_mouse_v2.csv: unconstrained 0.892 at 4.0 (1000 ms cue)
 n_units: 200
 tau_ms: 100.0
 dt_ms: 20.0

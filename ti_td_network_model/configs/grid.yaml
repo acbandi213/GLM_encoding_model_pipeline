@@ -10,5 +10,5 @@ compositions:
 variants:
   masked:   {pairs: [monkey_like], compositions: [unconstrained, ti_only, mix, td_only], all_lambdas: true,  overrides: {masked_loss: true}}
   N400:     {pairs: [mouse_like, monkey_like], compositions: [td_only], all_lambdas: true, overrides: {n_units: 400}}
-  postcue:  {pairs: [mouse_like, monkey_like], compositions: [mix], all_lambdas: false, overrides: {constraint_window: postcue}}
+  postcue:  {pairs: [mouse_like, monkey_like], compositions: [mix, ti_only], all_lambdas: false, overrides: {constraint_window: postcue}}
   noctx:    {pairs: [mouse_like, monkey_like], compositions: [unconstrained, mix], all_lambdas: false, overrides: {context_on: false}}

@@ -1,0 +1,135 @@
+# SUMMARY — networks with built-in TI / TD / mixed units, Stage 1 (2026-10-07)
+
+Pre-registration: `PREDICTIONS.md` (committed 75e790f before training). Report for review: `results/report_lam1/REPORT_lam1.md`.
+Tables: `results/tables/` (`summary_conditions.csv` one row per condition; `decode.csv`, `check.csv`, `index.csv`, `behavior.csv`,
+`history.csv`, `final.csv` one row per network / set / test; `stats_by_network_type_<pair>_lam1.csv`; `accuracy_8000_trials_lam1.csv`;
+`provenance_check.csv`). Figures: `figures/` (a-h) and `results/report_lam1/` (paper-style panels). Reproduce: `README.md`.
+
+## What was run
+
+- 44 conditions x 10 seeds = 440 networks (rate RNN, N = 200, tau 100 ms, dt 20 ms, ReLU, private noise 0.1, Adam 3000 x 128 trials).
+  Per task pair: unconstrained; TI-only / mix / TD-only at lambda = 0.3, 1, 3; TD-only at N = 400 (3 lambdas); mix and TI-only with the
+  constraint over the whole post-cue window (lambda 1); unconstrained and mix without the context input (lambda 1); monkey-like only:
+  every composition with the masked output loss (3 lambdas). Headline comparison = lambda 1 (fixed before training, `configs/grid.yaml`).
+- Pilots (not part of the grid): input noise (`results/calibration/noise_pilot*.csv`): mouse-like 4.0 -> unconstrained 0.892; monkey-like
+  5.0 / 3.5 -> 0.91 / ~0.90. Lambda (`lambda_pilot_check.csv`, 3 seeds, 2000 iterations, lambda 0.1-10): the manipulation check passes at
+  0.1-3 in both pairs and fails at 10 for the mouse-like mix (TD units lose tuning instead of reversing, auditory accuracy falls to 0.83).
+- Every network was read with the paper's own pipeline (functions imported from `analysis/`): 800-trial session, decision-window mean rates,
+  labels = the network's choice, 10 interleaved label / decode splits x 2 directions, snCCGP per unit, pooled quartile TI / TD labels,
+  cd_decode within / across, balanced four-condition XOR / task / choice, removal vs random, size-matched subsets, robustness, silencing.
+- Task change during the project (Akhil, 2026-10-07): mouse-like trial = 200 ms pre-cue, cue on 1000 ms until turn onset, response 300 ms,
+  decision window -600..-300 ms before turn onset. The first version (500 ms cue + 500 ms delay) was discarded with its pilots; PREDICTIONS.md
+  carries the dated amendment.
+
+## Definitions: where this differs from the notebooks
+
+1. The prompt listed an `sn_within >= 0.55` filter among the labelling rules. `Fig4_composition.ipynb` labels TI / TD by pooled quartiles of
+   snCCGP over all finite-snCCGP group neurons with no `sn_within` gate; 0.55 appears only as the generalisation-index floor (Fig. 2 / 3) and
+   as a histogram gate elsewhere. Here 0.55 defines the **group** (the network has no GLM choice class); the quartile cuts follow the notebook.
+2. Quartile cuts are pooled over the 10 networks of a condition (the notebook pools over the sessions of a species).
+3. Only the interleaved splits are used; the notebook's blocked split tests drift, which a network does not have.
+4. Data values come from the notebooks' pipeline (`analysis/xor_removal/results/sessions.csv`), not from the slides: mouse within 0.922 /
+   across 0.873 / XOR 0.636; macaque 0.878 / 0.647 / 0.767 (slides: 0.92 / 0.87 / 0.64 and 0.88 / 0.65 / 0.77 — the same to two decimals).
+
+## Headline result (lambda = 1, 10 networks per type, mean; SEM <= 0.01 unless given)
+
+| | mouse-like within / across / XOR | monkey-like within / across / XOR | task accuracy (8,000 fresh trials) |
+|---|---|---|---|
+| data | 0.92 / 0.87 / 0.64 | 0.88 / 0.65 / 0.77 | — |
+| unconstrained | 0.87 / 0.84 / 0.86 | 0.90 / **0.41** / 0.88 | 0.912 (mouse), 0.884 (monkey) |
+| TI-only | 0.86 / 0.86 / **0.52** | 0.89 / 0.88 / **0.68** | 0.878, 0.878 |
+| mix | 0.87 / 0.84 / 0.81 | 0.90 / 0.83 / 0.86 | 0.882, 0.880 |
+| TD-only | 0.87 / **0.14** / 0.86 | 0.89 / **0.16** / 0.88 | 0.883, 0.882 |
+
+Removal (snCCGP-labelled class removed minus the same number of random group units), mix network vs data:
+
+| | -TI: across | -TI: XOR | -TD: across | -TD: XOR |
+|---|---|---|---|---|
+| mouse data / mix | -0.096 / -0.093 ± 0.023 | +0.002 / +0.009 | +0.024 / +0.022 | -0.013 / **-0.106** |
+| macaque data / mix | -0.204 / -0.185 ± 0.039 | +0.006 / +0.009 | +0.113 / +0.039 | -0.043 / -0.072 |
+
+Manipulation check: 400 / 400 constrained networks pass (TI-pool median snCCGP 0.79-0.84 mouse, 0.65-0.70 monkey; TD-pool 0.34-0.45).
+
+## Predictions (PREDICTIONS.md) — met or not
+
+1. **TI-only: high across, XOR at chance; solves the mouse-like task as well as any network; worse than the mix in the monkey-like task
+   with the unused head at zero, fine with the masked loss.** Partly met. Across = within in both pairs (0.86 / 0.88). XOR is at chance
+   in the mouse-like pair (0.52) but **0.68 in the monkey-like pair**, and this does not go away with the masked loss (0.69), the post-cue
+   constraint window (0.67) or lambda 3 (0.63). The TI penalty does not converge in the monkey-like pair (0.09 vs 0.01 mouse-like): making
+   every unit same-sign fights the sign reversal of target position, and the residual per-unit task dependence is decodable as XOR.
+   Performance: TI-only is 0.878 vs unconstrained 0.912 in the mouse-like pair (all constrained types are 3 points below the free network
+   there; p = 0.0002), and no different from the mix in either pair. The loss variant changes nothing for accuracy (0.876 vs 0.875).
+2. **TD-only: XOR high, across at or below chance; learns more slowly than TI-only on the mouse-like pair.** Across / XOR met, strongly
+   (across 0.14 / 0.16 — reversal, not chance). Learning speed **not met, reversed**: at matched lambda TI-only is the slowest type
+   (trials to criterion, mouse-like, median: TD-only 28,800 vs TI-only 60,800 at lambda 1; 38,400 vs 176,000 at lambda 3; unconstrained
+   6,400; mix 19,200). Asymptotic task loss is also higher for TI-only. The constraint, not the composition, slows learning
+   (all constrained curves lie below the unconstrained one at every lambda; `figures/c_learning_*.png`).
+3. **Mix: both above chance; removal reproduces the data pattern.** Met. Across 0.84 / 0.83, XOR 0.81 / 0.86. Remove TI: across falls
+   (-0.09 / -0.19), XOR unchanged (+0.01); remove TD: across rises (+0.02 / +0.04), XOR falls (-0.11 / -0.07). The one quantitative miss:
+   the XOR drop on TD removal is 3-8x the data's, because the model's XOR is carried almost entirely by the reversed TD units.
+4. **TD units lose tuning in the mouse-like pair and reverse in the monkey-like pair.** Not met: they **reverse in both** (TD-pool snCCGP
+   0.36 / 0.40; 73 % / 58 % of TD-pool units below 0.45; only 7 % / 35 % have within-task accuracy < 0.55 in one task). Keeping full
+   tuning and flipping its sign costs no information, so gradient descent prefers it. The mouse data's TD profile (tuning absent in the
+   other task) is therefore not what an optimised network with both modalities on every unit does; it points to modality-specific input.
+5. **Unconstrained: a continuum; lower across and higher XOR in the monkey-like pair than in the mouse-like pair.** Met. A single
+   unimodal continuum in the mouse-like pair (18 % below 0.5, as in the data's 18 % gated), bimodal and reversed in the monkey-like pair
+   (56 % below 0.5; across 0.41 vs 0.84; XOR 0.88 vs 0.86). The free network builds a task-general choice code only when the two tasks
+   share the output; with separate saccade / pursuit heads it reads target position and reverses.
+6. **Expected null: no mix advantage over TI-only on the base mouse-like task.** Met for accuracy (0.882 vs 0.878, n.s.); the mix is
+   faster to criterion than TI-only (19,200 vs 60,800 trials) but this is the constraint-convergence effect of item 2, not a composition
+   advantage (the mix is slower than TD-only and the unconstrained).
+
+## Controls and variants
+
+- **Lambda** (0.3 / 1 / 3): no composition result changes. Mix across rises slightly with lambda (0.83 -> 0.85 mouse, 0.79 -> 0.85
+  monkey) and XOR falls (0.84 -> 0.78 mouse). TI-only monkey XOR 0.70 -> 0.63. TD-only unchanged. Lambda 10 (pilot only) breaks the mouse mix.
+- **TD-only at N = 400**: identical to N = 200 (across 0.135-0.141, XOR 0.87-0.89, accuracy 0.88) — the TD-only result is not capacity.
+- **Masked output loss (monkey-like)**: accuracy unchanged for every type; the unused head is used freely (|unused head| 0.25-0.50 vs
+  0.02-0.06); decoding unchanged (TI-only XOR 0.69, mix 0.82 / 0.86, TD-only 0.15 / 0.88). The TI-only XOR is not a routing artefact.
+- **Post-cue constraint window**: mouse mix 0.82 / 0.82 (vs 0.84 / 0.81); monkey mix across falls to 0.70; TI-only XOR 0.54 / 0.67.
+- **No context input**: mouse-like networks drop to 0.83-0.84 accuracy and never reach criterion; task identity is still decodable from
+  the cue channels (0.68-0.76). Monkey-like unaffected (velocity channel identifies the task).
+- **Robustness**: input noise x2 gives 0.69-0.72 for every type (no difference). Random silencing: TD-only is the least robust
+  (30 % silenced: 0.56 mouse vs 0.64-0.66 for the others; monkey 0.71 vs 0.68-0.79), the unconstrained the most. Silencing the whole TI
+  or TD pool of the mix costs the same as silencing the same number of random group units (within 0.03).
+- **Size-matched subsets** (n = min(n_TI, n_TD) >= 6; data mouse TI 0.91 / random 0.81 / TD 0.55, macaque 0.78 / 0.58 / 0.32): mix 0.86 /
+  0.83 / 0.19 and 0.88 / 0.81 / 0.17; unconstrained 0.86 / 0.83 / 0.36 and 0.79 / 0.42 / 0.20. The model's TD subsets are far more
+  reversed than the data's.
+
+## Comparison to the data (figures d, e, b; `user_snccgp_distributions_lam1.png`)
+
+- Ordering of the three measures and both removal dissociations: the mix matches both species; the unconstrained matches the mouse but is
+  reversed in the macaque; the pure types match neither.
+- Absolute XOR is above the data in every non-TI-only network (0.81-0.88 vs 0.64 / 0.77).
+- snCCGP distributions: mouse data = one broad peak (18 % below 0.5), matched in shape by the unconstrained network and not by the
+  bimodal mix (two spikes at 0.83 and 0.35, 5 % of units in between). Macaque data = bimodal (38 % below 0.5), matched by the mix
+  (40 %, humps at 0.40 / 0.72) and shifted down in the unconstrained (56 %). The two species sit at different points of the f_TI dial,
+  and the mouse continuum argues for a graded constraint (per-unit invariance weight) rather than two pools.
+- Removal: mouse data (-TI -0.096) matches the mix (-0.093), not the unconstrained (-0.025), although the data's distribution is the
+  unconstrained-like continuum: the real continuum concentrates the task-general code in its top quartile more than the free network does.
+
+## Caveats (as required)
+
+- The constraint loss slows learning; "learns faster" claims were only made at matched lambda against the unconstrained curves.
+- TD-only at N = 400 reproduces N = 200: no capacity confound.
+- TI and TD are imposed pools here; in the data they are tails of a continuum. The labels used for decoding and removal are the data
+  pipeline's quartile labels, not the pools. No output calls them cell types or classes.
+- Model within-task accuracy depends on the private-noise level (0.1) and is 0.86-0.90, not calibrated to the data's 0.88-0.92.
+- 10 networks per type have small variance, so nearly every pairwise Mann-Whitney test is significant; effect sizes are the comparison.
+
+## Incident (resolved)
+
+A CPU training job stopped at the task change left worker processes alive; they finished and overwrote two mouse-like unconstrained
+conditions with networks trained on the discarded task version. `provenance_check.csv` (config, task structure and stored-vs-regenerated
+session accuracy for all 440 checkpoints) found them; `unconstrained` was retrained and `unconstrained_noctx` re-decoded, all tables and
+figures were rebuilt. The headline numbers were unchanged (the compromised sessions had been generated from the correct networks).
+Every other checkpoint matches its config and its session.
+
+## Open issues / next
+
+1. Monkey-like TI-only XOR (0.68) is a genuine convergence limit of the constraint in that pair, not routing or window.
+2. Mouse-like TD = reversal; the data's loss-of-tuning TD needs modality-specific input (not built).
+3. Unconstrained monkey-like network is reversed (0.41) where FEF is 0.65: a shared eye-command readout is the candidate task change.
+4. f_TI is 0.5 here; the data suggest ~0.75 (mouse) and ~0.4 (macaque), or a graded per-unit constraint.
+5. Stage 2 (conflict / compositional tasks) not started, as instructed. Checkpoints with pool assignments are in
+   `results/<pair>/<condition>/seed<k>/model.pt` (`train.load_checkpoint`).
