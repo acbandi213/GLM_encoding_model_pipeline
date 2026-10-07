@@ -152,3 +152,36 @@ invariance with 25 % of units negative; pool = sign of gmul, manipulation check 
 Predictions: (a) mix 75/25 has across clearly above chance (≥ 0.65) in both pairs with XOR still ≥ 0.75; (b) graded has across above chance
 and an snCCGP distribution that is a continuum rather than two spikes, closer in shape to the data than any two-pool mix; (c) in both,
 removing the snCCGP-labelled TI units lowers across and removing the TD units lowers XOR, as in the data; (d) task accuracy unchanged.
+
+## Stage 2 — pre-registration (2026-10-07, before any Stage 2 training)
+
+Hypothesis (Akhil): networks trained without a constraint learn a new, more demanding task better than TI-only or TD-only networks.
+Networks: every Stage 1 v2 type (unconstrained, TI-only, mix 50/50, mix 75/25, graded, TD-only), both pairs, 10 seeds each, loaded unchanged
+(the one new input column, the pro / anti rule, starts at zero so iteration 0 of Stage 2 equals the end of Stage 1).
+
+Task (`tasks_stage2.py`): pro / anti remapping. Same trials, noise and windows as Stage 1 plus a rule input (+1 pro: respond toward the
+relevant cue, as in Stage 1; −1 anti: respond away from it). 8 cells = task x cue side x rule. Held-out design: anti trials of task 1
+(auditory / pursuit) are never trained (cells 5, 7); the anti operation learned on task 0 must transfer to task 1.
+Zero-shot check (done, mix seed 0-1): pro 0.84 / 0.85, anti 0.09 / 0.17 — the networks apply the pro mapping to anti trials, as expected.
+A conflict task (both cues present, rule selects one) was built first and found to be solved zero-shot by every type (incongruent trials
+0.88-0.93 mouse-like, 0.81-0.82 monkey-like): Stage 1 with noise on every channel already installs rule-based gating, so conflict is
+not a new demand. It is kept as a reported result, not a Stage 2 test.
+
+Protocols: frozen (recurrent weights fixed, input and readout weights trained; tests whether the Stage 1 representation already supports
+the remap), constrained (continued training, each type keeps its Stage 1 constraint; the biological case), released (continued training,
+no constraint for anyone; separates format from freedom). 2000 iterations, batch 128 over the training cells, Adam 1e-3, lambda 1.
+Measures: accuracy on trained cells vs training trials (trials to criterion 0.85), final accuracy on trained, pro, anti and held-out cells,
+and after Stage 2 the Stage 1 decoding panels on pro trials and on anti trials separately.
+
+Predictions:
+P1 (hypothesis as stated): under continued training (constrained and released) the unconstrained network reaches criterion on the anti
+   mapping in fewer trials and with a higher asymptote than TI-only and TD-only; the mixes lie between.
+P2 Under the frozen protocol TI-only is the worst on anti trials: pinned same-sign tuning in the window leaves no reversed choice
+   direction for the readout to use. TD-only and the mixes are better than TI-only; unconstrained is at least as good as the mixes.
+P3 Held-out transfer (anti learned on task 0, tested on task 1) is above chance only for networks whose choice code is shared across tasks
+   (TI-only, mixes, unconstrained in the mouse-like pair); TD-only fails it in both pairs; the monkey-like unconstrained network is weaker
+   than the mouse-like one because its across-task code is weaker (0.65 vs 0.84).
+P4 Released TI-only and TD-only improve over their constrained versions but remain slower than the unconstrained network over 2000
+   iterations; if they catch up fully, the Stage 1 constraint, not the representation, was the handicap, and P1 is not supported as a
+   claim about format.
+P5 Expected null: pro-trial accuracy stays at the Stage 1 level (~0.88) for every type and protocol.
