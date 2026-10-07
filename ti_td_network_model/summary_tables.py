@@ -7,7 +7,8 @@ import os
 import numpy as np
 import pandas as pd
 
-from .figures import _tables, removal_deltas, RES
+from . import figures as F
+from .figures import _tables, removal_deltas
 
 KEY = ['pair', 'condition', 'composition', 'lam', 'masked_loss', 'n_units', 'constraint_window', 'context_on']
 
@@ -78,12 +79,15 @@ def main():
                     r[f'silence_{grp}_acc'], _ = ms(gg)
         rows.append(r)
     S = pd.DataFrame(rows).sort_values(['pair', 'condition'])
-    os.makedirs(os.path.join(RES, 'tables'), exist_ok=True)
-    S.to_csv(os.path.join(RES, 'tables', 'summary_conditions.csv'), index=False)
+    os.makedirs(os.path.join(F.RES, 'tables'), exist_ok=True)
+    S.to_csv(os.path.join(F.RES, 'tables', 'summary_conditions.csv'), index=False)
     print(S[['pair', 'condition', 'n_nets', 'acc', 'frac_reached_criterion', 'check_passed', 'within_cd', 'across_cd', 'acc_xor', 'acc_task',
              'dacross_TI_label', 'dxor_TI_label', 'dacross_TD_label', 'dxor_TD_label', 'snccgp_frac_below_05']].round(3).to_string())
     return S
 
 
 if __name__ == '__main__':
+    import sys
+    if len(sys.argv) > 1:
+        F.set_root(results=sys.argv[1], figures=sys.argv[2] if len(sys.argv) > 2 else None, grid=sys.argv[3] if len(sys.argv) > 3 else None)
     main()

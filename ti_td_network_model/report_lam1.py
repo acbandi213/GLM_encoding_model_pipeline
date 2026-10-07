@@ -13,7 +13,6 @@ import pandas as pd
 from . import figures as F
 from .data_reference import DATA
 
-OUT = os.path.join(F.RES, 'report_lam1')
 CONDS = ['unconstrained', 'ti_only_lam1', 'mix_lam1', 'td_only_lam1']
 LABELS = ['unconstrained', 'TI-only', 'mix', 'TD-only']
 
@@ -23,7 +22,8 @@ def _ms(v):
     return f'{v.mean():.3f} ± {v.std(ddof=1) / np.sqrt(len(v)):.3f} (n={len(v)})' if len(v) > 1 else ('—' if len(v) == 0 else f'{v[0]:.3f}')
 
 
-def main():
+def main(out=None):
+    OUT = out or os.path.join(F.RES, 'report_lam1')
     os.makedirs(OUT, exist_ok=True)
     F.FIG = OUT                                                   # figures of this report go to its own folder
     T = F._tables(); S = F._full_all(T); S = S[S.condition.isin(CONDS)]
@@ -115,4 +115,7 @@ def main():
 
 
 if __name__ == '__main__':
+    import sys
+    if len(sys.argv) > 1:
+        F.set_root(results=sys.argv[1], grid=sys.argv[2] if len(sys.argv) > 2 else None)
     main()

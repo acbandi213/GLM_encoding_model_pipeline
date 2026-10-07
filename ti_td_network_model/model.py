@@ -40,6 +40,12 @@ class RateRNN(nn.Module):
             perm = torch.randperm(N, generator=g).numpy()
             pool[perm[:n_ti]] = 1
         self.register_buffer('pool', torch.as_tensor(pool, dtype=torch.long))
+        # preferred side per unit (+1 right, -1 left), balanced within each pool; used by the pinned constraint (v2)
+        pref = np.ones(N, int)
+        for p in np.unique(pool):
+            idx = np.flatnonzero(pool == p); perm = torch.randperm(len(idx), generator=g).numpy()
+            pref[idx[perm[: len(idx) // 2]]] = -1
+        self.register_buffer('pref', torch.as_tensor(pref, dtype=torch.long))
 
     def f(self, x):
         return F.relu(x) if self.nonlin == 'relu' else F.softplus(x)
@@ -100,6 +106,7 @@ class BatchedRateRNN(nn.Module):
         for name in ('W_in', 'W_rec', 'b', 'W_out', 'b_out'):
             setattr(self, name, nn.Parameter(torch.stack([getattr(n, name).detach() for n in nets])))
         self.register_buffer('pool', torch.stack([n.pool for n in nets]))                    # (K, N)
+        self.register_buffer('pref', torch.stack([n.pref for n in nets]))                    # (K, N)
 
     f = RateRNN.f
 
@@ -147,5 +154,5 @@ class BatchedRateRNN(nn.Module):
         with torch.no_grad():
             for name in ('W_in', 'W_rec', 'b', 'W_out', 'b_out'):
                 getattr(net, name).copy_(getattr(self, name)[k])
-            net.pool.copy_(self.pool[k])
+            net.pool.copy_(self.pool[k]); net.pref.copy_(self.pref[k])
         return net

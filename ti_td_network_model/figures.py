@@ -24,6 +24,18 @@ from .data_reference import DATA, HIST_EDGES
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES, FIG = os.path.join(HERE, 'results'), os.path.join(HERE, 'figures')
+GRID_FILE = os.path.join(HERE, 'configs', 'grid.yaml')
+
+
+def set_root(results=None, figures=None, grid=None):
+    """Point every figure / table function at another results root (v2: results_v2 / figures_v2 / grid_v2.yaml)."""
+    global RES, FIG, GRID_FILE
+    if results:
+        RES = results if os.path.isabs(results) else os.path.join(HERE, results)
+    if figures:
+        FIG = figures if os.path.isabs(figures) else os.path.join(HERE, figures)
+    if grid:
+        GRID_FILE = grid if os.path.isabs(grid) else os.path.join(HERE, 'configs', grid)
 plt.rcParams.update({'font.size': 7, 'axes.titlesize': 8, 'axes.labelsize': 7, 'legend.fontsize': 6, 'xtick.labelsize': 6,
                      'ytick.labelsize': 6, 'svg.fonttype': 'none', 'axes.spines.top': False, 'axes.spines.right': False,
                      'pdf.fonttype': 42, 'figure.dpi': 150})
@@ -43,7 +55,7 @@ def _save(fig, name):
 
 
 def _grid():
-    return yaml.safe_load(open(os.path.join(HERE, 'configs', 'grid.yaml')))
+    return yaml.safe_load(open(GRID_FILE))
 
 
 def _tables():
@@ -330,6 +342,7 @@ def main():
     if (T['final'].pair == 'monkey_like').any():
         fig_monkey_loss(T, lambdas)
     fig_snccgp_side_by_side(T, lam)
+    fig_species_overlay(T, lam)
     user_plots_from_tables()
     print('figures written to', FIG)
 
@@ -559,3 +572,51 @@ def fig_snccgp_side_by_side(T, lam=1.0, tag='_lam1'):
             axs[r, 0].set_ylabel(f'{PAIR_LABEL[pair]}\nfraction of group units')
         fig.subplots_adjust(hspace=0.7, wspace=0.4)
         _save(fig, f'user_snccgp_distributions{tag}')
+
+
+
+def fig_species_overlay(T, lam=1.0, tag=''):
+    """v2 acceptance figure: for each network type, the snCCGP distribution of group units in the mouse-like pair overlaid on the
+    monkey-like pair (step histograms, pooled over networks), with KS statistic and Δ median."""
+    from scipy.stats import ks_2samp
+    I = T['index']; I = I[I.group & np.isfinite(I.snCCGP)]
+    conds = ['unconstrained', f'ti_only_lam{lam:g}', f'mix_lam{lam:g}', f'td_only_lam{lam:g}']
+    with plt.rc_context(PAPER_RC):
+        fig, axs = plt.subplots(1, 4, figsize=(8.0, 1.9))
+        for ax, c in zip(axs, conds):
+            vals = {}
+            for pair, col in (('mouse_like', '#1E86B5'), ('monkey_like', '#D1495B')):
+                a = I[(I.pair == pair) & (I.condition == c)]
+                if len(a) == 0:
+                    continue
+                vals[pair] = a.snCCGP.to_numpy()
+                ax.hist(vals[pair], bins=HIST_EDGES, weights=np.ones(len(a)) / len(a), histtype='step', lw=1.2, color=col,
+                        label=f"{PAIR_LABEL[pair].split(' (')[0]} ({(a.snCCGP < 0.5).mean():.0%} < 0.5)")
+            comp = c.split('_lam')[0]
+            if len(vals) == 2:
+                ks = ks_2samp(vals['mouse_like'], vals['monkey_like']).statistic; dm = np.median(vals['mouse_like']) - np.median(vals['monkey_like'])
+                ax.set_title(f"{STYLE_LABEL[comp]}\nKS {ks:.2f}, Δmedian {dm:+.3f}", fontsize=7)
+            else:
+                ax.set_title(STYLE_LABEL[comp], fontsize=7)
+            ax.axvline(0.5, color='k', lw=0.6, ls=':'); ax.set_xlim(0.2, 1.0); ax.set_xticks([0.25, 0.5, 0.75, 1.0]); ax.set_xlabel('snCCGP')
+            ax.legend(frameon=False, fontsize=5.5, loc='upper left')
+        axs[0].set_ylabel('fraction of group units')
+        fig.subplots_adjust(wspace=0.35)
+        _save(fig, f'species_overlay{tag}')
+
+
+
+def main_v2():
+    """v2 figure set (Akhil, 2026-10-07): only the snCCGP distributions of the four network types per species (next to the data,
+    plus the two-species overlay) and the within / across / XOR panels per network type (per-type layout and network-type-on-x layout)."""
+    G = _grid(); lam = G['primary_lambda']
+    T = _tables()
+    conds = ['unconstrained', f'ti_only_lam{lam:g}', f'mix_lam{lam:g}', f'td_only_lam{lam:g}']
+    S = _full_all(T)
+    fig_snccgp_side_by_side(T, lam, tag='')
+    fig_species_overlay(T, lam)
+    for pair in PAIRS:
+        have = [c for c in conds if ((S.pair == pair) & (S.condition == c)).any()]
+        if have:
+            fig_paper_per_network_type(S, pair, have); fig_paper_by_network_type(S, pair, have)
+    print('v2 figures written to', FIG)

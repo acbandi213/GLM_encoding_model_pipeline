@@ -40,6 +40,7 @@ DIRS = (('A', 'B'), ('B', 'A'))                        # (label half, decode hal
 GROUP_MIN_WITHIN = 0.55
 N_DRAWS_XOR = 50
 POOL_NAME = {1: 'TI', 0: 'TD', -1: 'none'}
+TD_MAX = 0.40                 # manipulation check: TD-pool median snCCGP must be <= this (v2; v1 used 0.52)
 
 
 # ═══ session ════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -69,7 +70,7 @@ def _dprime(X, y, m):
     return (a.mean(0) - b.mean(0)) / sd
 
 
-def unit_index(sess, pool, splits=SPLITS):
+def unit_index(sess, pool, splits=SPLITS, pref=None):
     """One row per (split, half, unit): snCCGP, sn_within (both tasks), cross accuracies, signed d' per task, pool,
     group membership (from the whole session: half = 'all')."""
     X, y, ctx = sess['X'], sess['y'], sess['ctx']
@@ -81,7 +82,7 @@ def unit_index(sess, pool, splits=SPLITS):
         d1, d2 = _dprime(X, y, mask & (ctx == 1)), _dprime(X, y, mask & (ctx == 2))
         return pd.DataFrame(dict(mode=mode, split=seed, half=half, unit=np.arange(N), snCCGP=r['snCCGP'], sn_within=r['sn_within'],
                                  sn_within_1=r['sn_within_1'], sn_within_2=r['sn_within_2'], acc_1_2=M['1_2'], acc_2_1=M['2_1'],
-                                 d1=d1, d2=d2, pool=pool, mean_rate=sess['mean_rate']))
+                                 d1=d1, d2=d2, pool=pool, pref=(np.zeros(N, int) if pref is None else pref), mean_rate=sess['mean_rate']))
 
     allrows = block(np.ones(len(y), bool), 'all', -1, 'all')
     active = sess['mean_rate'] > 1e-4
@@ -115,12 +116,13 @@ def apply_cuts(I, cuts):
 
 
 def manipulation_check(I, composition):
-    """Group units of the whole session (half = 'all'): median snCCGP of TI-pool units >= 0.60, TD-pool units <= 0.52,
-    each pool with >= 10 group units; only the pools the network has are tested. Returns a dict with pass / fail."""
+    """Group units of the whole session (half = 'all'): median snCCGP of TI-pool units >= 0.60, TD-pool units <= TD_MAX
+    (0.52 in v1, 0.40 in v2 where TD is defined as reversal), each pool with >= 10 group units; only the pools the network has are
+    tested. Returns a dict with pass / fail."""
     a = I[(I.half == 'all') & I.group & np.isfinite(I.snCCGP)]
     out = dict(n_group=int(len(a)), n_units=int(I.unit.nunique()))
     tests = []
-    for p, name, thr, side in ((1, 'TI', 0.60, 'ge'), (0, 'TD', 0.52, 'le')):
+    for p, name, thr, side in ((1, 'TI', 0.60, 'ge'), (0, 'TD', TD_MAX, 'le')):
         v = a[a.pool == p].snCCGP.to_numpy()
         out[f'n_{name}_pool_group'] = int(len(v)); out[f'median_{name}_pool'] = float(np.median(v)) if len(v) else np.nan
         out[f'mean_{name}_pool'] = float(np.mean(v)) if len(v) else np.nan
@@ -237,7 +239,7 @@ def index_network(net_dir, n_per_cell=200):
     sess = generate_session(model, task, n_per_cell=n_per_cell, seed=cfg['seed'], context_on=cfg['context_on'], masked_loss=cfg['masked_loss'])
     np.savez(os.path.join(net_dir, 'session.npz'), **{k: v for k, v in sess.items() if k != 'traces'},
              **{f'trace_{k}': v for k, v in sess['traces'].items()})
-    I = unit_index(sess, ck['pool'])
+    I = unit_index(sess, ck['pool'], pref=ck.get('pref'))
     I['seed'] = cfg['seed']
     I.to_parquet(os.path.join(net_dir, 'index.parquet'))
     return I
@@ -268,3 +270,25 @@ def decode_network(net_dir, cuts):
               acc_t2=float(sess['correct'][sess['ctx'] == 2].mean()), offhead=float(sess['offhead'].mean()))
     pd.DataFrame([mc]).to_parquet(os.path.join(net_dir, 'check.parquet'))
     return Dd, Bh, mc
+
+
+# ═══ species equality (v2 acceptance criterion 1) ═══════════════════════════════════════════════════════════════════
+def species_equality(I, pairs=('mouse_like', 'monkey_like'), max_dmedian=0.03, max_ks=0.10):
+    """For every condition present in both pairs: pooled snCCGP of group units (half = 'all'), all units and per pool, two-sample KS
+    statistic and |Δ median| between the two pairs, with the pre-registered pass flags. I = aggregated index table (half == 'all')."""
+    from scipy.stats import ks_2samp
+    I = I[(I.half == 'all') & I.group & np.isfinite(I.snCCGP)]
+    rows = []
+    for cond in sorted(set(I[I.pair == pairs[0]].condition) & set(I[I.pair == pairs[1]].condition)):
+        for p, nm in ((None, 'all'), (1, 'TI pool'), (0, 'TD pool')):
+            a = I[(I.pair == pairs[0]) & (I.condition == cond)]; b = I[(I.pair == pairs[1]) & (I.condition == cond)]
+            if p is not None:
+                a, b = a[a.pool == p], b[b.pool == p]
+            if len(a) < 20 or len(b) < 20:
+                continue
+            ks = ks_2samp(a.snCCGP, b.snCCGP)
+            dm = float(np.median(a.snCCGP) - np.median(b.snCCGP))
+            rows.append(dict(condition=cond, units=nm, n_a=len(a), n_b=len(b), median_a=float(np.median(a.snCCGP)), median_b=float(np.median(b.snCCGP)),
+                             d_median=dm, ks=float(ks.statistic), ks_p=float(ks.pvalue), frac_below_05_a=float((a.snCCGP < 0.5).mean()),
+                             frac_below_05_b=float((b.snCCGP < 0.5).mean()), passed=bool(abs(dm) <= max_dmedian and ks.statistic <= max_ks)))
+    return pd.DataFrame(rows)

@@ -39,12 +39,16 @@ def _lam_tag(lam):
     return f'lam{lam:g}'
 
 
-def build_grid():
-    """[(pair, condition name, cfg dict without seed)] from configs/grid.yaml + base_<pair>.yaml."""
-    G = yaml.safe_load(open(os.path.join(CFG, 'grid.yaml')))
+GRID_FILE = 'grid.yaml'
+
+
+def build_grid(grid_file=None):
+    """[(pair, condition name, cfg dict without seed)] from configs/<grid_file> + base_<pair>.yaml. `overrides_all` in the grid
+    file applies to every condition (v1: constraint_mode ratio; v2: pinned)."""
+    G = yaml.safe_load(open(os.path.join(CFG, grid_file or GRID_FILE)))
     out = []
     for pair in ('mouse_like', 'monkey_like'):
-        base = yaml.safe_load(open(os.path.join(CFG, f'base_{pair}.yaml')))
+        base = yaml.safe_load(open(os.path.join(CFG, f'base_{pair}.yaml'))); base.update(G.get('overrides_all', {}))
         def add(name, comp, f_ti, lam, overrides=None):
             c = copy.deepcopy(base); c.update(composition=comp, f_ti=f_ti, lam=lam, condition=name, **(overrides or {}))
             out.append((pair, name, c))
@@ -52,7 +56,7 @@ def build_grid():
         for comp, p in G['compositions'].items():
             for lam in G['lambdas']:
                 add(f'{comp}_{_lam_tag(lam)}', comp, p['f_ti'], lam)
-        for vname, v in G['variants'].items():
+        for vname, v in (G.get('variants') or {}).items():
             if pair not in v['pairs']:
                 continue
             lams = G['lambdas'] if v['all_lambdas'] else [G['primary_lambda']]
@@ -65,9 +69,9 @@ def build_grid():
     return out, G['seeds']
 
 
-def write_generated(grid):
+def write_generated(grid, sub='generated'):
     for pair, name, c in grid:
-        d = os.path.join(CFG, 'generated', pair); os.makedirs(d, exist_ok=True)
+        d = os.path.join(CFG, sub, pair); os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, f'{name}.yaml'), 'w') as f:
             yaml.safe_dump(c, f, sort_keys=False)
 
@@ -184,7 +188,7 @@ def stage_aggregate(grid, seeds):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('stage', choices=['train', 'index', 'decode', 'aggregate', 'figures', 'all'])
+    p.add_argument('stage', choices=['train', 'index', 'decode', 'aggregate', 'equality', 'figures', 'all'])
     p.add_argument('--only', nargs='*', default=None, help='restrict to condition names')
     p.add_argument('--pairs', nargs='*', default=None, help='restrict to task pairs')
     p.add_argument('--n-jobs', type=int, default=20)
@@ -193,8 +197,15 @@ def main():
     p.add_argument('--threads', type=int, default=None)
     p.add_argument('--shard', default=None, help='i/n: take every n-th condition starting at i (parallel GPU processes)')
     p.add_argument('--exclude', nargs='*', default=None, help='condition names to leave to another process')
+    p.add_argument('--grid', default='grid.yaml', help='grid file in configs/ (grid.yaml = v1, grid_v2.yaml = v2)')
+    p.add_argument('--results', default='results', help='results root (relative to the package)')
+    p.add_argument('--figures', default='figures', help='figures dir (relative to the package)')
     a = p.parse_args()
-    grid, seeds = build_grid(); write_generated(grid)
+    global RES
+    RES = a.results if os.path.isabs(a.results) else os.path.join(HERE, a.results)
+    from . import figures
+    figures.set_root(results=RES, figures=a.figures, grid=a.grid)
+    grid, seeds = build_grid(a.grid); write_generated(grid, 'generated' if a.grid == 'grid.yaml' else 'generated_' + a.grid.replace('.yaml', ''))
     seeds = a.seeds or seeds
     if a.shard:
         i, n = map(int, a.shard.split('/')); grid = grid[i::n]
@@ -208,9 +219,13 @@ def main():
         stage_decode(grid, seeds, a.only, a.n_jobs, a.pairs)
     if a.stage in ('aggregate', 'all'):
         stage_aggregate(grid, seeds)
+    if a.stage in ('equality', 'all'):
+        from . import analysis as A
+        I = pd.read_csv(os.path.join(RES, 'tables', 'index.csv'))
+        E = A.species_equality(I); E.to_csv(os.path.join(RES, 'tables', 'species_equality.csv'), index=False)
+        pd.set_option('display.width', 200); print(E.round(3).to_string())
     if a.stage in ('figures', 'all'):
-        from . import figures
-        figures.main()
+        figures.main() if a.grid == 'grid.yaml' else figures.main_v2()
 
 
 if __name__ == '__main__':

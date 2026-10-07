@@ -120,7 +120,7 @@ class MonkeyLike(TaskPair):
     direction and ramps at +0.05 / step x direction (crosses zero 200 ms after fixation off), velocity input = direction.
     Two heads: saccade command (position step to +-1) and pursuit command (velocity +-1), each 0 before onset.
     Default loss: the head not used in the current task is scored against 0 over the whole trial; masked_loss=True
-    removes the unused head from the loss. Decision window = 100 ms centred on movement onset (5 steps).
+    removes the unused head from the loss. Decision window = 300 ms centred on movement onset (15 steps, v2; v1 used 100 ms).
     Context input: +1 saccade, -1 pursuit, tonic.
     """
     name = 'monkey_like'
@@ -133,7 +133,7 @@ class MonkeyLike(TaskPair):
     target_on = FIX                                                              # 15 (saccade target appears)
     fix_off = FIX + DELAY                                                        # 40
     onset = FIX + DELAY + LAT                                                    # 45 movement onset
-    decision_window = slice(onset - 2, onset + 3)                                # 43:48 (-50 .. +50 ms)
+    decision_window = slice(onset - 7, onset + 8)                                # 38:53 (-140 .. +140 ms; 15 steps like the mouse-like window; v1 was onset-2:onset+3)
     postcue_window = slice(FIX, T)                                               # 15:60
     response_window = slice(onset, T)                                            # 45:60
     step_size, ramp_per_step = 0.5, 0.05

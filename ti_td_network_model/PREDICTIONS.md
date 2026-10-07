@@ -96,3 +96,25 @@ recorded in every result file), `analysis.sn_ccgp` and `analysis.reuse_separatio
    the mouse-like pair.
 6. **Expected null**: on the base mouse-like task the mix has no advantage over TI-only in learning speed or final
    accuracy. The advantage of the mix is expected only in Stage 2 (conflict).
+
+## Amendment v2 (2026-10-07, before any v2 network was trained)
+
+Akhil's requirement after v1: a network type must give the same snCCGP distribution in both species; TI-only and TD-only pure; mix = two
+equal pools; lambda fixed for every network and never tuned on results. Decisions: TD = reversal; monkey-like decision window = 300 ms
+centred on movement onset (15 steps, like the mouse-like window); the constraint pins sign and magnitude.
+
+Constraint v2 ("pinned", `constraint_mode: pinned`): per unit and task, d'_t = (mean_R − mean_L) / sqrt(0.5 (var_R + var_L) + 1e-4) on the
+decision-window mean rates, labels = correct side. Each unit has a fixed preferred side pref ∈ {+1, −1} (balanced within each pool).
+Targets: TI (pref d*, pref d*); TD (pref d*, −pref d*); d* = 1.5. Penalty per unit [(d1 − t1)² + (d2 − t2)²] / (2 d*²), averaged over
+constrained units, lambda = 1.0 for every constrained network. Grid v2 = unconstrained, TI-only, mix (100 / 100), TD-only, 10 seeds, both pairs.
+
+Acceptance criteria (each reported met / not met; nothing is tuned after the fact):
+1. Species equality: for TI-only and TD-only, pooled snCCGP of group units over the 10 networks: |Δ median| ≤ 0.03 and two-sample KS
+   statistic ≤ 0.10 between the pairs; the same for the TI and TD pools of the mix.
+2. TI-only: XOR ≤ 0.55 and across ≥ within − 0.03, both pairs.
+3. TD-only: across ≤ 0.35 and XOR ≥ 0.75, both pairs.
+4. Mix: across ≥ 0.75 and XOR ≥ 0.75, both pairs; pools 100 / 100; removal pattern as in v1.
+5. Manipulation check per network: median snCCGP of TI-pool units ≥ 0.60 and of TD-pool units ≤ 0.40.
+6. Task accuracy of each constrained type within 0.03 of the unconstrained network in the same pair.
+The convergence pilot (seeds 0-2 of TI-only and TD-only, both pairs) only checks that the penalty has converged by 3000 iterations; if
+not, the remedy is more iterations or a constraint ramp, never lambda.
