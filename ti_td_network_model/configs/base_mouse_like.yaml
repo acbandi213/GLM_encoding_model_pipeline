@@ -1,0 +1,22 @@
+task_pair: mouse_like
+task_kw: {input_noise: [4.0, 4.0], context_gain: 1.0}     # placeholder until results/calibration/noise_pilot_mouse_v2.csv (unconstrained ~0.90)
+n_units: 200
+tau_ms: 100.0
+dt_ms: 20.0
+nonlin: relu
+noise_sd: 0.1
+rec_gain: 1.0
+constraint_window: decision
+eps: 1.0e-4
+context_on: true
+masked_loss: false
+n_iters: 3000
+batch: 128
+lr: 1.0e-3
+l2_rate: 1.0e-4
+l2_weight: 1.0e-5
+clip: 1.0
+eval_every: 50
+n_val: 512
+criterion: 0.85
+criterion_consecutive: 3

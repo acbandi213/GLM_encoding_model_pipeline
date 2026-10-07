@@ -1,0 +1,14 @@
+# The full Stage-1 grid. run_all.py expands this into one config per (task pair, condition, seed) and writes each to
+# configs/generated/<pair>/<condition>.yaml for the record. Base settings per task pair: configs/base_<pair>.yaml.
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+lambdas: [0.3, 1.0, 3.0]          # set from the lambda pilot (results/calibration/lambda_pilot.csv); see SUMMARY.md
+primary_lambda: 1.0               # the lambda used for the variants below
+compositions:
+  ti_only: {f_ti: 1.0}
+  mix: {f_ti: 0.5}
+  td_only: {f_ti: 0.0}
+variants:
+  masked:   {pairs: [monkey_like], compositions: [unconstrained, ti_only, mix, td_only], all_lambdas: true,  overrides: {masked_loss: true}}
+  N400:     {pairs: [mouse_like, monkey_like], compositions: [td_only], all_lambdas: true, overrides: {n_units: 400}}
+  postcue:  {pairs: [mouse_like, monkey_like], compositions: [mix], all_lambdas: false, overrides: {constraint_window: postcue}}
+  noctx:    {pairs: [mouse_like, monkey_like], compositions: [unconstrained, mix], all_lambdas: false, overrides: {context_on: false}}

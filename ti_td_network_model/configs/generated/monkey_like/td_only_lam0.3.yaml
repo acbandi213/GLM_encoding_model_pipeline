@@ -1,0 +1,30 @@
+task_pair: monkey_like
+task_kw:
+  input_noise:
+  - 5.0
+  - 3.5
+  context_gain: 1.0
+n_units: 200
+tau_ms: 100.0
+dt_ms: 20.0
+nonlin: relu
+noise_sd: 0.1
+rec_gain: 1.0
+constraint_window: decision
+eps: 0.0001
+context_on: true
+masked_loss: false
+n_iters: 3000
+batch: 128
+lr: 0.001
+l2_rate: 0.0001
+l2_weight: 1.0e-05
+clip: 1.0
+eval_every: 50
+n_val: 512
+criterion: 0.85
+criterion_consecutive: 3
+composition: td_only
+f_ti: 0.0
+lam: 0.3
+condition: td_only_lam0.3

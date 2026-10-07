@@ -1,0 +1,6 @@
+results/*/
+!results/tables/
+!results/calibration/
+results/calibration/lambda_pilot/
+results/logs/
+__pycache__/

@@ -60,8 +60,10 @@ recorded in every result file), `analysis.sn_ccgp` and `analysis.reuse_separatio
   smallest is expected to fail the manipulation check and the largest to pass it; all three are reported.
 - Input noise (per task pair, one value per task) is set by a pilot of the unconstrained network so that it reaches about
   90 % correct; the predictions below do not depend on the exact value.
-- Mouse-like: pre-cue 300 ms, cue 500 ms (visual or auditory channels), delay 500 ms, go, response 300 ms; one L/R
-  output; decision window = last 300 ms of the delay.
+- Mouse-like (amended by Akhil on 2026-10-07 before any mouse-like network was kept; the first version, pre-cue 300 ms /
+  cue 500 ms / delay 500 ms / decision window = last 300 ms of the delay, was discarded together with its pilot runs):
+  pre-cue 200 ms, cue on for 1000 ms until turn onset, response 300 ms; one L/R output; decision window = 600 to 300 ms
+  before turn onset, while the cue is still on (the analogue of the data's window at a shorter trial).
 - Monkey-like: fixation 300 ms; saccade task: target at +1 / -1 for a 500 ms delay, fixation off, movement onset 100 ms
   later, saccade head steps to the target side; pursuit task: at fixation off the target steps to the side opposite the
   motion and ramps at constant velocity, pursuit head follows the motion direction. Decision window = 100 ms centred on
