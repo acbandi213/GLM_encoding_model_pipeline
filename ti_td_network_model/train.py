@@ -60,11 +60,11 @@ def dprime_terms(R, task, side, window, eps_var):
     return out
 
 
-def pinned_penalty(d1, d2, pool, pref, d_target, b=None):
-    """Per-unit penalty [(d1 - t1)^2 + (d2 - t2)^2 (+ b^2)] / (2 d*^2); TI target (pref d*, pref d*), TD target (pref d*, -pref d*);
-    b = task main effect in SD units (v2.1: pinned to 0 for every constrained unit)."""
+def pinned_penalty(d1, d2, pool, pref, d_target, b=None, gmul=None):
+    """Per-unit penalty [(d1 - t1)^2 + (d2 - t2)^2 (+ b^2)] / (2 d*^2); t1 = pref d*, t2 = gmul t1 (TI gmul = +1, TD -1, graded in
+    between); b = task main effect in SD units (v2.1: pinned to 0 for every constrained unit)."""
     t1 = pref.to(d1.dtype) * d_target
-    t2 = torch.where(pool == 1, t1, -t1)
+    t2 = t1 * gmul.to(d1.dtype) if gmul is not None else torch.where(pool == 1, t1, -t1)
     pen = (d1 - t1) ** 2 + (d2 - t2) ** 2
     if b is not None:
         pen = pen + b ** 2
@@ -84,7 +84,7 @@ def constraint_terms(R, task, side, pool, window, eps):
     return ti, td, s1, s2
 
 
-def constraint_loss(R, task, side, pool, window, eps, mode='ratio', pref=None, d_target=1.5, eps_var=1e-4, pin_baseline=True):
+def constraint_loss(R, task, side, pool, window, eps, mode='ratio', pref=None, d_target=1.5, eps_var=1e-4, pin_baseline=True, gmul=None):
     """Mean constraint over constrained units, plus the TI-pool and TD-pool means. mode 'pinned' (v2) or 'ratio' (v1)."""
     is_ti, is_td = pool == 1, pool == 0
     n = int(is_ti.sum() + is_td.sum())
@@ -92,7 +92,7 @@ def constraint_loss(R, task, side, pool, window, eps, mode='ratio', pref=None, d
         return R.new_zeros(()), R.new_zeros(()), R.new_zeros(())
     if mode == 'pinned':
         d1, d2, b = dprime_terms(R, task, side, window, eps_var)
-        pen = pinned_penalty(d1, d2, pool, pref, d_target, b if pin_baseline else None)
+        pen = pinned_penalty(d1, d2, pool, pref, d_target, b if pin_baseline else None, gmul)
         ti, td = pen, pen
     else:
         ti, td, _, _ = constraint_terms(R, task, side, pool, window, eps)
@@ -116,7 +116,7 @@ def evaluate(model, task, data, window, eps, silence=None, noise=True, cfg_mode=
     d = to_torch(data)
     R, Y = model(d['inputs'], noise=noise, silence=silence)
     tl = task_loss(Y, d['targets'], d['mask']).item()
-    cl, cti, ctd = constraint_loss(R, d['task'], d['side'], model.pool, window, eps, cfg_mode['constraint_mode'], model.pref, cfg_mode['d_target'], cfg_mode['eps_var'], cfg_mode.get('pin_baseline', True))
+    cl, cti, ctd = constraint_loss(R, d['task'], d['side'], model.pool, window, eps, cfg_mode['constraint_mode'], model.pref, cfg_mode['d_target'], cfg_mode['eps_var'], cfg_mode.get('pin_baseline', True), model.gmul)
     Yn = Y.numpy(); ch = task.choice(Yn, data['task']); ok = ch == data['side']
     out = dict(task_loss=tl, constraint=cl.item(), constraint_ti=cti.item(), constraint_td=ctd.item(),
                acc=float(ok.mean()), acc_t1=float(ok[data['task'] == 0].mean()), acc_t2=float(ok[data['task'] == 1].mean()),
@@ -141,7 +141,7 @@ def train_one(cfg, out_dir, verbose=False, save=True):
         d = to_torch(task.balanced(per_cell, rng, **kw))
         R, Y = model(d['inputs'])
         tl = task_loss(Y, d['targets'], d['mask'])
-        cl, _, _ = constraint_loss(R, d['task'], d['side'], model.pool, window, cfg['eps'], cfg['constraint_mode'], model.pref, cfg['d_target'], cfg['eps_var'], cfg['pin_baseline'])
+        cl, _, _ = constraint_loss(R, d['task'], d['side'], model.pool, window, cfg['eps'], cfg['constraint_mode'], model.pref, cfg['d_target'], cfg['eps_var'], cfg['pin_baseline'], model.gmul)
         loss = tl + cfg['lam'] * cl + cfg['l2_rate'] * (R ** 2).mean() + cfg['l2_weight'] * model.weight_l2()
         opt.zero_grad(); loss.backward()
         if cfg['clip']:
@@ -160,7 +160,7 @@ def train_one(cfg, out_dir, verbose=False, save=True):
     final = evaluate(model, task, val, window, cfg['eps'], cfg_mode=cfg)
     final.update(trials_to_criterion=None if crit_iter is None else crit_iter * cfg['batch'], iters_to_criterion=crit_iter,
                  seconds=time.time() - t0)
-    ck = dict(state_dict=model.state_dict(), cfg=cfg, pool=model.pool.numpy(), pref=model.pref.numpy(), history=hist, final=final, task=task.describe())
+    ck = dict(state_dict=model.state_dict(), cfg=cfg, pool=model.pool.numpy(), pref=model.pref.numpy(), gmul=model.gmul.numpy(), history=hist, final=final, task=task.describe())
     if save:
         os.makedirs(out_dir, exist_ok=True)
         torch.save(ck, os.path.join(out_dir, 'model.pt'))
@@ -197,12 +197,12 @@ def dprime_terms_k(R, task, side, window, eps_var):
     return out
 
 
-def constraint_loss_k(R, task, side, pool, window, eps, mode='ratio', pref=None, d_target=1.5, eps_var=1e-4, pin_baseline=True):
+def constraint_loss_k(R, task, side, pool, window, eps, mode='ratio', pref=None, d_target=1.5, eps_var=1e-4, pin_baseline=True, gmul=None):
     """(K,) mean constraint over constrained units, plus the TI-pool and TD-pool means (K,) (NaN where the pool is empty)."""
     is_ti, is_td = (pool == 1).to(R.dtype), (pool == 0).to(R.dtype)
     if mode == 'pinned':
         d1, d2, b = dprime_terms_k(R, task, side, window, eps_var)
-        pen = pinned_penalty(d1, d2, pool, pref, d_target, b if pin_baseline else None)
+        pen = pinned_penalty(d1, d2, pool, pref, d_target, b if pin_baseline else None, gmul)
         ti, td = pen, pen
     else:
         ti, td, _, _ = constraint_terms_k(R, task, side, window, eps)
@@ -238,7 +238,7 @@ def evaluate_k(model, task, data, window, eps, silence=None, noise=True, cfg=Non
     model.eval()
     R, Y = model(data['inputs'], noise=noise, silence=silence)
     tl = task_loss_k(Y, data['targets'], data['mask'])
-    cl, cti, ctd = constraint_loss_k(R, data['task'], data['side'], model.pool, window, eps, cfg['constraint_mode'], model.pref, cfg['d_target'], cfg['eps_var'], cfg.get('pin_baseline', True))
+    cl, cti, ctd = constraint_loss_k(R, data['task'], data['side'], model.pool, window, eps, cfg['constraint_mode'], model.pref, cfg['d_target'], cfg['eps_var'], cfg.get('pin_baseline', True), model.gmul)
     dp = {k: v.detach().cpu() for k, v in dprime_by_pool_k(R, data['task'], data['side'], model.pool, model.pref, window, cfg['eps_var']).items()}
     out = []
     tl, cl, cti, ctd, Y, R = (v.detach().cpu() for v in (tl, cl, cti, ctd, Y, R))
@@ -262,7 +262,7 @@ def train_condition(cfg, seeds, out_dirs=None, verbose=False, save=True):
     task = make_task(cfg['task_pair'], **cfg['task_kw'])
     f_ti = None if cfg.get('composition') == 'unconstrained' else cfg['f_ti']
     model = BatchedRateRNN(task.n_inputs, task.n_outputs, seeds, n_units=cfg['n_units'], tau_ms=cfg['tau_ms'], dt_ms=cfg['dt_ms'],
-                           nonlin=cfg['nonlin'], noise_sd=cfg['noise_sd'], rec_gain=cfg['rec_gain'], f_ti=f_ti)
+                           nonlin=cfg['nonlin'], noise_sd=cfg['noise_sd'], rec_gain=cfg['rec_gain'], f_ti=f_ti, graded=cfg.get('graded'))
     K = model.K
     dev = torch.device(cfg['device']); model.to(dev)
     window = task.decision_window if cfg['constraint_window'] == 'decision' else task.postcue_window
@@ -277,7 +277,7 @@ def train_condition(cfg, seeds, out_dirs=None, verbose=False, save=True):
         d = {k: v.to(dev) for k, v in _stack([task.balanced(per_cell, r, **kw) for r in rngs]).items()}
         R, Y = model(d['inputs'])
         tl = task_loss_k(Y, d['targets'], d['mask'])
-        cl, _, _ = constraint_loss_k(R, d['task'], d['side'], model.pool, window, cfg['eps'], cfg['constraint_mode'], model.pref, cfg['d_target'], cfg['eps_var'], cfg['pin_baseline'])
+        cl, _, _ = constraint_loss_k(R, d['task'], d['side'], model.pool, window, cfg['eps'], cfg['constraint_mode'], model.pref, cfg['d_target'], cfg['eps_var'], cfg['pin_baseline'], model.gmul)
         loss_k = tl + cfg['lam'] * cl + cfg['l2_rate'] * (R ** 2).mean((1, 2, 3)) + cfg['l2_weight'] * model.weight_l2()
         opt.zero_grad(); loss_k.sum().backward()
         if cfg['clip']:
@@ -304,7 +304,7 @@ def train_condition(cfg, seeds, out_dirs=None, verbose=False, save=True):
         final = dict(ev[k]); final.update(trials_to_criterion=None if crit[k] is None else crit[k] * cfg['batch'], iters_to_criterion=crit[k],
                                            seconds=time.time() - t0)
         c = dict(cfg, seed=int(s))
-        ck = dict(state_dict=net.state_dict(), cfg=c, pool=net.pool.numpy(), pref=net.pref.numpy(), history=hist[k], final=final, task=task.describe())
+        ck = dict(state_dict=net.state_dict(), cfg=c, pool=net.pool.numpy(), pref=net.pref.numpy(), gmul=net.gmul.numpy(), history=hist[k], final=final, task=task.describe())
         if save and out_dirs is not None:
             os.makedirs(out_dirs[k], exist_ok=True)
             torch.save(ck, os.path.join(out_dirs[k], 'model.pt'))

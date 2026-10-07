@@ -18,7 +18,7 @@ import torch.nn.functional as F
 
 class RateRNN(nn.Module):
     def __init__(self, n_inputs, n_outputs, n_units=200, tau_ms=100.0, dt_ms=20.0, nonlin='relu', noise_sd=0.1,
-                 rec_gain=1.0, seed=0, f_ti=None):
+                 rec_gain=1.0, seed=0, f_ti=None, graded=None):
         super().__init__()
         self.n_inputs, self.n_outputs, self.N = int(n_inputs), int(n_outputs), int(n_units)
         self.alpha = float(dt_ms) / float(tau_ms)
@@ -31,15 +31,31 @@ class RateRNN(nn.Module):
         self.b = nn.Parameter(torch.zeros(N))
         self.W_out = nn.Parameter(torch.randn(self.n_outputs, N, generator=g) / np.sqrt(N))
         self.b_out = nn.Parameter(torch.zeros(self.n_outputs))
-        # unit pools: a fixed random assignment, f_ti of the units TI (1), the rest TD (0); None -> all -1
-        if f_ti is None:
+        # unit pools: a fixed random assignment, f_ti of the units TI (1), the rest TD (0); None -> all -1.
+        # gmul: per-unit multiplier of the task-2 tuning target (TI +1, TD -1). graded='beta21' (v3): gmul = 2 Beta(2, 1) - 1 per unit
+        # (a continuum, 25 % negative), pool = sign of gmul.
+        gmul = np.ones(N, np.float32)
+        if graded:
+            tg = torch.Generator().manual_seed(int(seed) + 7919)
+            if graded == 'beta21':
+                u = torch.distributions.Beta(torch.tensor(2.0), torch.tensor(1.0)).sample((N,)) if False else None
+                a = torch.rand(N, generator=tg); b = torch.rand(N, generator=tg)        # Beta(2,1) = max of two uniforms
+                gmul = (2 * torch.maximum(a, b) - 1).numpy().astype(np.float32)
+            elif graded == 'uniform':
+                gmul = (2 * torch.rand(N, generator=tg) - 1).numpy().astype(np.float32)
+            else:
+                raise ValueError(graded)
+            pool = (gmul >= 0).astype(int)
+        elif f_ti is None:
             pool = -np.ones(N, int)
         else:
             n_ti = int(round(float(f_ti) * N))
             pool = np.zeros(N, int)
             perm = torch.randperm(N, generator=g).numpy()
             pool[perm[:n_ti]] = 1
+            gmul[pool == 0] = -1.0
         self.register_buffer('pool', torch.as_tensor(pool, dtype=torch.long))
+        self.register_buffer('gmul', torch.as_tensor(gmul, dtype=torch.float32))
         # preferred side per unit (+1 right, -1 left), balanced within each pool; used by the pinned constraint (v2)
         pref = np.ones(N, int)
         for p in np.unique(pool):
@@ -86,7 +102,7 @@ def build_model(cfg, n_inputs, n_outputs):
     return RateRNN(n_inputs, n_outputs, n_units=cfg['n_units'], tau_ms=cfg.get('tau_ms', 100.0),
                    dt_ms=cfg.get('dt_ms', 20.0), nonlin=cfg.get('nonlin', 'relu'), noise_sd=cfg.get('noise_sd', 0.1),
                    rec_gain=cfg.get('rec_gain', 1.0), seed=cfg['seed'],
-                   f_ti=None if cfg.get('composition') == 'unconstrained' else cfg['f_ti'])
+                   f_ti=None if cfg.get('composition') == 'unconstrained' else cfg['f_ti'], graded=cfg.get('graded'))
 
 
 class BatchedRateRNN(nn.Module):
@@ -95,18 +111,19 @@ class BatchedRateRNN(nn.Module):
     weights and pool. Networks never interact: the loss is a sum over k and Adam is element-wise."""
 
     def __init__(self, n_inputs, n_outputs, seeds, n_units=200, tau_ms=100.0, dt_ms=20.0, nonlin='relu', noise_sd=0.1,
-                 rec_gain=1.0, f_ti=None):
+                 rec_gain=1.0, f_ti=None, graded=None):
         super().__init__()
-        nets = [RateRNN(n_inputs, n_outputs, n_units, tau_ms, dt_ms, nonlin, noise_sd, rec_gain, s, f_ti) for s in seeds]
+        nets = [RateRNN(n_inputs, n_outputs, n_units, tau_ms, dt_ms, nonlin, noise_sd, rec_gain, s, f_ti, graded) for s in seeds]
         self.K, self.N = len(nets), int(n_units)
         self.n_inputs, self.n_outputs = int(n_inputs), int(n_outputs)
         self.alpha, self.nonlin, self.noise_sd = nets[0].alpha, nonlin, float(noise_sd)
-        self.kw = dict(n_units=n_units, tau_ms=tau_ms, dt_ms=dt_ms, nonlin=nonlin, noise_sd=noise_sd, rec_gain=rec_gain, f_ti=f_ti)
+        self.kw = dict(n_units=n_units, tau_ms=tau_ms, dt_ms=dt_ms, nonlin=nonlin, noise_sd=noise_sd, rec_gain=rec_gain, f_ti=f_ti, graded=graded)
         self.seeds = list(seeds)
         for name in ('W_in', 'W_rec', 'b', 'W_out', 'b_out'):
             setattr(self, name, nn.Parameter(torch.stack([getattr(n, name).detach() for n in nets])))
         self.register_buffer('pool', torch.stack([n.pool for n in nets]))                    # (K, N)
         self.register_buffer('pref', torch.stack([n.pref for n in nets]))                    # (K, N)
+        self.register_buffer('gmul', torch.stack([n.gmul for n in nets]))                    # (K, N)
 
     f = RateRNN.f
 
@@ -154,5 +171,5 @@ class BatchedRateRNN(nn.Module):
         with torch.no_grad():
             for name in ('W_in', 'W_rec', 'b', 'W_out', 'b_out'):
                 getattr(net, name).copy_(getattr(self, name)[k])
-            net.pool.copy_(self.pool[k]); net.pref.copy_(self.pref[k])
+            net.pool.copy_(self.pool[k]); net.pref.copy_(self.pref[k]); net.gmul.copy_(self.gmul[k])
         return net

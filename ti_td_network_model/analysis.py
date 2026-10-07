@@ -70,7 +70,7 @@ def _dprime(X, y, m):
     return (a.mean(0) - b.mean(0)) / sd
 
 
-def unit_index(sess, pool, splits=SPLITS, pref=None):
+def unit_index(sess, pool, splits=SPLITS, pref=None, gmul=None):
     """One row per (split, half, unit): snCCGP, sn_within (both tasks), cross accuracies, signed d' per task, pool,
     group membership (from the whole session: half = 'all')."""
     X, y, ctx = sess['X'], sess['y'], sess['ctx']
@@ -82,7 +82,7 @@ def unit_index(sess, pool, splits=SPLITS, pref=None):
         d1, d2 = _dprime(X, y, mask & (ctx == 1)), _dprime(X, y, mask & (ctx == 2))
         return pd.DataFrame(dict(mode=mode, split=seed, half=half, unit=np.arange(N), snCCGP=r['snCCGP'], sn_within=r['sn_within'],
                                  sn_within_1=r['sn_within_1'], sn_within_2=r['sn_within_2'], acc_1_2=M['1_2'], acc_2_1=M['2_1'],
-                                 d1=d1, d2=d2, pool=pool, pref=(np.zeros(N, int) if pref is None else pref), mean_rate=sess['mean_rate']))
+                                 d1=d1, d2=d2, pool=pool, pref=(np.zeros(N, int) if pref is None else pref), gmul=(np.ones(N) if gmul is None else gmul), mean_rate=sess['mean_rate']))
 
     allrows = block(np.ones(len(y), bool), 'all', -1, 'all')
     active = sess['mean_rate'] > 1e-4
@@ -129,7 +129,7 @@ def manipulation_check(I, composition):
         if (I.pool == p).any():
             ok = len(v) >= 10 and (np.median(v) >= thr if side == 'ge' else np.median(v) <= thr)
             tests.append(bool(ok)); out[f'pass_{name}'] = bool(ok)
-    out['passed'] = bool(all(tests)) if composition != 'unconstrained' else None
+    out['passed'] = bool(all(tests)) if composition not in ('unconstrained', 'graded') else None
     return out
 
 
@@ -239,7 +239,7 @@ def index_network(net_dir, n_per_cell=200):
     sess = generate_session(model, task, n_per_cell=n_per_cell, seed=cfg['seed'], context_on=cfg['context_on'], masked_loss=cfg['masked_loss'])
     np.savez(os.path.join(net_dir, 'session.npz'), **{k: v for k, v in sess.items() if k != 'traces'},
              **{f'trace_{k}': v for k, v in sess['traces'].items()})
-    I = unit_index(sess, ck['pool'], pref=ck.get('pref'))
+    I = unit_index(sess, ck['pool'], pref=ck.get('pref'), gmul=ck.get('gmul'))
     I['seed'] = cfg['seed']
     I.to_parquet(os.path.join(net_dir, 'index.parquet'))
     return I

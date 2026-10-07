@@ -55,7 +55,7 @@ def build_grid(grid_file=None):
         add('unconstrained', 'unconstrained', None, 0.0)
         for comp, p in G['compositions'].items():
             for lam in G['lambdas']:
-                add(f'{comp}_{_lam_tag(lam)}', comp, p['f_ti'], lam)
+                add(f'{comp}_{_lam_tag(lam)}', comp, p.get('f_ti'), lam, {'graded': p['graded']} if p.get('graded') else None)
         for vname, v in (G.get('variants') or {}).items():
             if pair not in v['pairs']:
                 continue

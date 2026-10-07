@@ -39,9 +39,9 @@ def set_root(results=None, figures=None, grid=None):
 plt.rcParams.update({'font.size': 7, 'axes.titlesize': 8, 'axes.labelsize': 7, 'legend.fontsize': 6, 'xtick.labelsize': 6,
                      'ytick.labelsize': 6, 'svg.fonttype': 'none', 'axes.spines.top': False, 'axes.spines.right': False,
                      'pdf.fonttype': 42, 'figure.dpi': 150})
-COMP_ORDER = ['unconstrained', 'ti_only', 'mix', 'td_only']
-COMP_LABEL = {'unconstrained': 'unconstrained', 'ti_only': 'TI-only', 'mix': 'mix', 'td_only': 'TD-only', 'data': 'data'}
-COMP_COL = {'unconstrained': '#777777', 'ti_only': '#1E86B5', 'mix': '#7A4EA3', 'td_only': '#D1495B', 'data': '#111111'}
+COMP_ORDER = ['unconstrained', 'ti_only', 'mix', 'mix75', 'graded', 'td_only']
+COMP_LABEL = {'unconstrained': 'unconstrained', 'ti_only': 'TI-only', 'mix': 'mix 50/50', 'mix75': 'mix 75/25', 'graded': 'graded', 'td_only': 'TD-only', 'data': 'data'}
+COMP_COL = {'unconstrained': '#777777', 'ti_only': '#1E86B5', 'mix': '#7A4EA3', 'mix75': '#9B6FC2', 'graded': '#4E9A8F', 'td_only': '#D1495B', 'data': '#111111'}
 POOL_COL = {1: '#1E86B5', 0: '#D1495B', -1: '#777777'}
 PAIRS = ('mouse_like', 'monkey_like')
 PAIR_LABEL = {'mouse_like': 'mouse-like (cue V / A)', 'monkey_like': 'monkey-like (saccade / pursuit)'}
@@ -65,7 +65,7 @@ def _tables():
 
 
 def _comp_of(cond):
-    for k in ('ti_only', 'td_only', 'mix', 'unconstrained'):
+    for k in ('ti_only', 'td_only', 'mix75', 'graded', 'mix', 'unconstrained'):
         if cond.startswith(k):
             return k
     return cond
@@ -354,10 +354,9 @@ if __name__ == '__main__':
 # ═══ per-network overview plots (requested 2026-10-07) ═════════════════════════════════════════════════════════════
 def _cond_order(conds):
     """Order conditions: unconstrained, then TI-only / mix / TD-only by lambda, variants after their base."""
-    rank = {'unconstrained': 0, 'ti_only': 1, 'mix': 2, 'td_only': 3}
+    rank = {'unconstrained': 0, 'ti_only': 1, 'mix': 2, 'mix75': 3, 'graded': 4, 'td_only': 5}
     def key(c):
-        base = c.split('_lam')[0]; comp = base.split('_')[0] if base != 'unconstrained' else base
-        comp = 'ti_only' if c.startswith('ti_only') else 'td_only' if c.startswith('td_only') else 'mix' if c.startswith('mix') else 'unconstrained'
+        comp = _comp_of(c)
         lam = float(c.split('_lam')[1].split('_')[0]) if '_lam' in c else 0
         var = c.split('_')[-1] if c.split('_')[-1] in ('masked', 'N400', 'postcue', 'noctx') else ''
         return (['', 'masked', 'N400', 'postcue', 'noctx'].index(var), rank[comp], lam)
@@ -425,7 +424,7 @@ PAPER_RC = {'font.family': 'sans-serif', 'font.sans-serif': ['Arial', 'Helvetica
             'axes.labelsize': 7, 'xtick.labelsize': 6.5, 'ytick.labelsize': 6.5, 'axes.linewidth': 0.8, 'xtick.major.width': 0.8,
             'ytick.major.width': 0.8, 'xtick.major.size': 2.5, 'ytick.major.size': 2.5, 'svg.fonttype': 'none', 'pdf.fonttype': 42,
             'axes.spines.top': False, 'axes.spines.right': False}
-STYLE_LABEL = {'unconstrained': 'unconstrained', 'ti_only': 'TI-only', 'mix': 'mix', 'td_only': 'TD-only'}
+STYLE_LABEL = {'unconstrained': 'unconstrained', 'ti_only': 'TI-only', 'mix': 'mix 50/50', 'mix75': 'mix 75/25', 'graded': 'graded', 'td_only': 'TD-only'}
 MEASURES = [('within_cd', 'within'), ('across_cd', 'across'), ('acc_xor', 'XOR')]
 GREY_OPEN = dict(facecolors='none', edgecolors='#8A8A8A', linewidths=0.8)
 GREY_FILL = dict(facecolors='#8A8A8A', edgecolors='#6E6E6E', linewidths=0.5, alpha=0.85)
@@ -547,9 +546,9 @@ def fig_paper_by_network_type(S, pair, conds, labels=None, tag='', stats=True):
 def fig_snccgp_side_by_side(T, lam=1.0, tag='_lam1'):
     """Data vs the four network types: snCCGP histograms of group units pooled over the networks of each type, both pairs."""
     I = T['index']; I = I[I.group & np.isfinite(I.snCCGP)]
-    conds = ['unconstrained', f'ti_only_lam{lam:g}', f'mix_lam{lam:g}', f'td_only_lam{lam:g}']
+    conds = [c for c in ('unconstrained', f'ti_only_lam{lam:g}', f'mix_lam{lam:g}', f'mix75_lam{lam:g}', f'graded_lam{lam:g}', f'td_only_lam{lam:g}') if (I.condition == c).any()]
     with plt.rc_context(PAPER_RC):
-        fig, axs = plt.subplots(2, 5, figsize=(10.0, 3.9))
+        fig, axs = plt.subplots(2, len(conds) + 1, figsize=(2.0 * (len(conds) + 1), 3.9))
         for r, pair in enumerate(PAIRS):
             d = DATA[pair]['snccgp_gated']; h = np.concatenate([[0, 0], np.array(d['hist'], float)])
             ax = axs[r, 0]; ax.bar(HIST_EDGES[:-1] + 0.025, h / h.sum(), 0.05, color='#111111', alpha=0.7)
@@ -580,9 +579,9 @@ def fig_species_overlay(T, lam=1.0, tag=''):
     monkey-like pair (step histograms, pooled over networks), with KS statistic and Δ median."""
     from scipy.stats import ks_2samp
     I = T['index']; I = I[I.group & np.isfinite(I.snCCGP)]
-    conds = ['unconstrained', f'ti_only_lam{lam:g}', f'mix_lam{lam:g}', f'td_only_lam{lam:g}']
+    conds = [c for c in ('unconstrained', f'ti_only_lam{lam:g}', f'mix_lam{lam:g}', f'mix75_lam{lam:g}', f'graded_lam{lam:g}', f'td_only_lam{lam:g}') if (I.condition == c).any()]
     with plt.rc_context(PAPER_RC):
-        fig, axs = plt.subplots(1, 4, figsize=(8.0, 1.9))
+        fig, axs = plt.subplots(1, len(conds), figsize=(2.0 * len(conds), 1.9))
         for ax, c in zip(axs, conds):
             vals = {}
             for pair, col in (('mouse_like', '#1E86B5'), ('monkey_like', '#D1495B')):
@@ -592,7 +591,7 @@ def fig_species_overlay(T, lam=1.0, tag=''):
                 vals[pair] = a.snCCGP.to_numpy()
                 ax.hist(vals[pair], bins=HIST_EDGES, weights=np.ones(len(a)) / len(a), histtype='step', lw=1.2, color=col,
                         label=f"{PAIR_LABEL[pair].split(' (')[0]} ({(a.snCCGP < 0.5).mean():.0%} < 0.5)")
-            comp = c.split('_lam')[0]
+            comp = _comp_of(c)
             if len(vals) == 2:
                 ks = ks_2samp(vals['mouse_like'], vals['monkey_like']).statistic; dm = np.median(vals['mouse_like']) - np.median(vals['monkey_like'])
                 ax.set_title(f"{STYLE_LABEL[comp]}\nKS {ks:.2f}, Δmedian {dm:+.3f}", fontsize=7)
@@ -611,7 +610,7 @@ def main_v2():
     plus the two-species overlay) and the within / across / XOR panels per network type (per-type layout and network-type-on-x layout)."""
     G = _grid(); lam = G['primary_lambda']
     T = _tables()
-    conds = ['unconstrained', f'ti_only_lam{lam:g}', f'mix_lam{lam:g}', f'td_only_lam{lam:g}']
+    conds = ['unconstrained', f'ti_only_lam{lam:g}', f'mix_lam{lam:g}', f'mix75_lam{lam:g}', f'graded_lam{lam:g}', f'td_only_lam{lam:g}']
     S = _full_all(T)
     fig_snccgp_side_by_side(T, lam, tag='')
     fig_species_overlay(T, lam)

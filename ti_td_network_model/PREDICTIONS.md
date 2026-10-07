@@ -142,3 +142,13 @@ Predictions: the unconstrained monkey-like network's across-task decoding rises 
 distribution becomes a mixture with a smaller fraction below 0.5 (data 38 %); its saccade code transfers to pursuit better on
 forward-step than on backward-step trials (data 0.75 vs 0.52). The constrained types are predicted unchanged (criteria of amendment v2).
 Mouse-like networks are untouched. The v2.1 monkey-like networks are kept in results_v2/_monkey_like_v2.1_twohead for the record.
+
+### Amendment v3 (2026-10-07, before the run)
+
+v2.2 showed the 50 / 50 mix at chance on across-task decoding in both pairs (exact cancellation of two equal-strength pools). Two mixes
+are added, identical in both species, everything else fixed (lambda 1, pinned constraint, v2.2 tasks): **mix 75/25** (150 TI / 50 TD) and
+**graded** (each unit's task-2 target = gmul × task-1 target with gmul = 2 Beta(2,1) − 1, i.e. a continuum from full reversal to full
+invariance with 25 % of units negative; pool = sign of gmul, manipulation check reported but not required).
+Predictions: (a) mix 75/25 has across clearly above chance (≥ 0.65) in both pairs with XOR still ≥ 0.75; (b) graded has across above chance
+and an snCCGP distribution that is a continuum rather than two spikes, closer in shape to the data than any two-pool mix; (c) in both,
+removing the snCCGP-labelled TI units lowers across and removing the TD units lowers XOR, as in the data; (d) task accuracy unchanged.
