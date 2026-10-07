@@ -118,3 +118,13 @@ Acceptance criteria (each reported met / not met; nothing is tuned after the fac
 6. Task accuracy of each constrained type within 0.03 of the unconstrained network in the same pair.
 The convergence pilot (seeds 0-2 of TI-only and TD-only, both pairs) only checks that the penalty has converged by 3000 iterations; if
 not, the remedy is more iterations or a constraint ramp, never lambda.
+
+### Amendment v2.1 (2026-10-07, after the v2 convergence pilot, before the full v2 run)
+
+The pilot (TI-only and TD-only, 3 seeds, both pairs) converged (d' 1.3-1.4 of 1.5, manipulation check 12 / 12) but the two species'
+distributions differed (TI median 0.78 vs 0.73, TD 0.23 vs 0.28; KS 0.30-0.43) although per-unit d' and within-task accuracy were equal.
+Cause: the pipeline applies the training task's midpoint threshold to the test task, so a task main effect (mean-rate shift between the
+two tasks in the window) lowers cross-task accuracy without changing tuning; the monkey-like inputs produce such shifts, the mouse-like
+cues do not. Fix: the pinned constraint also drives the task main effect b = (mean task 1 − mean task 2) / pooled within-side SD to 0
+for every constrained unit (penalty term b² / (2 d*²)); lambda unchanged at 1.0. TI and TD definitions unchanged. The acceptance criteria
+of amendment v2 stand. The pilot networks were discarded with the run they belonged to.
