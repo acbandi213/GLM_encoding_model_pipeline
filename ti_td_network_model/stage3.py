@@ -59,13 +59,13 @@ def switch_aligned(ok, rule, max_lag=12):
 
 
 def run_condition(task_name, protocol, src_dirs, out_dirs, n_iters=500, n_ep=24, n_trials=32, tbptt=8, lr=1e-3, eval_every=25, device='mps',
-                  threads=4, verbose=True, n_val=48):
+                  threads=4, verbose=True, n_val=48, fb_mode='onset'):
     torch.set_num_threads(threads)
     _, _, ck0 = load_checkpoint(os.path.join(src_dirs[0], 'model.pt')); cfg = full_config(ck0['cfg'])
     kw = {k: v for k, v in cfg['task_kw'].items() if k in ('input_noise', 'context_gain')}
     if task_name.startswith('monkey'):
         kw.update(p_forward=cfg['task_kw'].get('p_forward', 0.5), shared_readout=cfg['task_kw'].get('shared_readout', True))
-    task = STAGE3_TASKS[task_name](**kw)
+    task = STAGE3_TASKS[task_name](fb_mode=fb_mode, **kw)
     model, cfgs = load_batched(src_dirs, task.n_inputs, task.n_outputs)
     K = model.K; dev = torch.device(device); model.to(dev)
     constrained = protocol == 'constrained' and cfg['composition'] != 'unconstrained'
@@ -142,11 +142,12 @@ if __name__ == '__main__':
     p.add_argument('--task', required=True); p.add_argument('--protocol', required=True, choices=['frozen', 'constrained', 'released'])
     p.add_argument('--conditions', nargs='+', required=True); p.add_argument('--stage1', default='results_v2'); p.add_argument('--results', default='results_stage3')
     p.add_argument('--seeds', type=int, nargs='*', default=list(range(10))); p.add_argument('--iters', type=int, default=500); p.add_argument('--device', default='mps')
+    p.add_argument('--fb-mode', default='onset', choices=['onset', 'tonic']); p.add_argument('--tbptt', type=int, default=8)
     a = p.parse_args()
     here = os.path.dirname(os.path.abspath(__file__)); pair = STAGE1_OF3[a.task]
     for cond in a.conditions:
         src = [os.path.join(here, a.stage1, pair, cond, f'seed{s}') for s in a.seeds]
-        out = [os.path.join(here, a.results, a.task, a.protocol, cond, f'seed{s}') for s in a.seeds]
+        out = [os.path.join(here, a.results, a.task, a.protocol + ('' if a.fb_mode == 'onset' else '_tonic'), cond, f'seed{s}') for s in a.seeds]
         if all(os.path.exists(os.path.join(o, 'model.pt')) for o in out):
             print('exists', a.task, a.protocol, cond); continue
-        run_condition(a.task, a.protocol, src, out, n_iters=a.iters, device=a.device)
+        run_condition(a.task, a.protocol, src, out, n_iters=a.iters, device=a.device, fb_mode=a.fb_mode, tbptt=a.tbptt)

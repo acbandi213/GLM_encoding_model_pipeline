@@ -29,11 +29,11 @@ class MouseFeedback(MouseLike):
     n_inputs = 7
     FB = 10                                                                  # feedback input on steps 0..9 (200 ms, the pre-cue period)
 
-    def __init__(self, input_noise=(4.0, 4.0), context_gain=1.0, block_min=12, block_max=20):
-        super().__init__(input_noise, context_gain); self.block_min, self.block_max = int(block_min), int(block_max)
+    def __init__(self, input_noise=(4.0, 4.0), context_gain=1.0, block_min=12, block_max=20, fb_mode='onset'):
+        super().__init__(input_noise, context_gain); self.block_min, self.block_max = int(block_min), int(block_max); self.fb_mode = fb_mode
 
     def describe(self):
-        d = super().describe(); d.update(stage=3, block=[self.block_min, self.block_max]); return d
+        d = super().describe(); d.update(stage=3, block=[self.block_min, self.block_max], fb_mode=self.fb_mode); return d
 
     def episode(self, n_ep, n_trials, rng):
         rule = np.stack([_rule_sequence(rng, n_trials, self.block_min, self.block_max) for _ in range(n_ep)])   # (E, T) 0 = follow visual
@@ -50,7 +50,7 @@ class MouseFeedback(MouseLike):
             u[i, self.cue_window, 2 + spec['aud'][i, t]] = self.cue_amplitude
         u[:, :, :4] += rng.standard_normal((n, T, 4)).astype(np.float32) * float(self.input_noise[0]) * noise_scale
         u[:, self.go_step:, 4] = 1.0
-        u[:, :self.FB, 6] = np.asarray(feedback, np.float32)[:, None]
+        u[:, :(self.FB if self.fb_mode == 'onset' else T), 6] = np.asarray(feedback, np.float32)[:, None]
         tgt = np.zeros((n, T, 1), np.float32); tgt[:, self.response_window, 0] = np.where(spec['side'][:, t] == 1, 1.0, -1.0)[:, None]
         return u, tgt, np.ones((n, T, 1), np.float32)
 
@@ -61,11 +61,11 @@ class MonkeyFeedback(MonkeyLike):
     n_inputs = 5
     FB = 10
 
-    def __init__(self, input_noise=(5.0, 4.0), context_gain=1.0, p_forward=0.5, shared_readout=True, block_min=12, block_max=20):
-        super().__init__(input_noise, context_gain, p_forward, shared_readout); self.block_min, self.block_max = int(block_min), int(block_max)
+    def __init__(self, input_noise=(5.0, 4.0), context_gain=1.0, p_forward=0.5, shared_readout=True, block_min=12, block_max=20, fb_mode='onset'):
+        super().__init__(input_noise, context_gain, p_forward, shared_readout); self.block_min, self.block_max = int(block_min), int(block_max); self.fb_mode = fb_mode
 
     def describe(self):
-        d = super().describe(); d.update(stage=3, block=[self.block_min, self.block_max]); return d
+        d = super().describe(); d.update(stage=3, block=[self.block_min, self.block_max], fb_mode=self.fb_mode); return d
 
     def episode(self, n_ep, n_trials, rng):
         rule = np.stack([_rule_sequence(rng, n_trials, self.block_min, self.block_max) for _ in range(n_ep)])   # 0 = pro, 1 = anti
@@ -77,7 +77,7 @@ class MonkeyFeedback(MonkeyLike):
         n = spec['rule'].shape[0]
         base = MonkeyLike.sample(self, n, rng, task=spec['task'][:, t], side=spec['cue'][:, t], noise_scale=noise_scale)
         u = np.zeros((n, self.T, self.n_inputs), np.float32); u[:, :, :4] = base['inputs'][:, :, :4]
-        u[:, :self.FB, 4] = np.asarray(feedback, np.float32)[:, None]
+        u[:, :(self.FB if self.fb_mode == 'onset' else self.T), 4] = np.asarray(feedback, np.float32)[:, None]
         flip = np.where(spec['rule'][:, t] == 1, -1.0, 1.0).astype(np.float32)[:, None, None]
         return u, base['targets'] * flip, base['mask']
 
