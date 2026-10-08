@@ -210,3 +210,21 @@ Predictions: TI-only is the worst under every protocol (its window representatio
 protocol it cannot acquire one); TD-only and the mixes learn it (their reversed tuning is this conjunction); the unconstrained network is
 at least as good as the mixes and better than TI-only. This test separates "has a conjunctive code" from "does not"; it is not expected
 to single out the unconstrained network from the mixes.
+
+## Stage 3 — rule inferred from feedback (pre-registered 2026-10-08, before the run)
+
+Task (`tasks_stage3.py`): episodes of 32 trials with the hidden state carried across trials; the rule switches in blocks of 12-20 trials with
+no rule input; a feedback channel (+1 correct / -1 error for the network's own previous response, 200 ms at trial start) is the only rule
+information. Mouse-like: both cues present, rule = which modality to follow, context channel 0. Monkey-like: saccade / pursuit cued as in
+Stage 1, rule = pro / anti. Protocols: constrained (Stage 1 constraint kept; task = rule for the mouse-like pair, movement for the monkey-like
+pair) and released. 250 iterations x 16 episodes x 32 trials, truncated BPTT every 8 trials, Adam 1e-3. All six types, both pairs, 10 seeds.
+Measures: accuracy by trials since switch (lag 0 = first trial of a new block), within-block asymptote (lags 6-11), overall accuracy,
+learning curves; afterwards the paper's analyses on the trained networks (choice decoding across rules, rule decoding).
+Predictions (Akhil's hypothesis: the unconstrained network is the most flexible):
+P1 Under the constrained protocol the unconstrained network has the highest overall accuracy and the fastest recovery after a switch
+   (highest accuracy at lags 1-2); TI-only is the slowest to recover, because a rule memory that changes the choice mapping requires
+   rule-dependent choice tuning, which its constraint forbids; TD-only and the mixes lie between.
+P2 Under release the differences shrink but, unlike Stage 2, do not vanish within 250 iterations: rule inference needs new recurrent
+   dynamics, which the constrained types must build from a poorer starting point.
+P3 Within-block asymptote (lags 6-11) is equal across types under release (expected null).
+P4 After training, choice decoding across rules is highest in TI-only and lowest in TD-only (the paper's Fig. 5 ordering), in every protocol.

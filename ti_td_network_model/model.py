@@ -127,10 +127,10 @@ class BatchedRateRNN(nn.Module):
 
     f = RateRNN.f
 
-    def forward(self, u, noise=True, silence=None):
-        """u (K, B, T, I) -> rates (K, B, T, N), outputs (K, B, T, O)."""
+    def forward(self, u, noise=True, silence=None, x0=None, return_state=False):
+        """u (K, B, T, I) -> rates (K, B, T, N), outputs (K, B, T, O) [, final current x (K, B, N) if return_state]."""
         K, B, T, _ = u.shape
-        x = torch.zeros(K, B, self.N, device=u.device)
+        x = torch.zeros(K, B, self.N, device=u.device) if x0 is None else x0
         if silence is not None:
             silence = torch.as_tensor(silence, dtype=u.dtype, device=u.device).reshape(K, 1, self.N)
         a = self.alpha
@@ -151,7 +151,7 @@ class BatchedRateRNN(nn.Module):
             rates.append(r)
         R = torch.stack(rates, 2)
         Y = torch.einsum('kbtn,kon->kbto', R, self.W_out) + self.b_out[:, None, None, :]
-        return R, Y
+        return (R, Y, x) if return_state else (R, Y)
 
     def weight_l2(self):
         """(K,) per network."""
