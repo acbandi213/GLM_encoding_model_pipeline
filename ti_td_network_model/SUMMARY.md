@@ -256,3 +256,15 @@ protocols, and the advantage disappears once the constrained types are released.
 their format, but every composition reaches the same asymptote on every task tried once it may rewire, and compositional transfer of a
 learned operation favours the task-general format. "Unconstrained learns best" is true for speed under restriction and for representational
 richness, not for what can eventually be learned.
+
+# Stage 3 (2026-10-08): rule inferred from feedback — not learnable at the tested budget
+
+Task and predictions pre-registered (PREDICTIONS.md "Stage 3"; `tasks_stage3.py`, `stage3.py`). Pilot before the grid: unconstrained
+networks only, released protocol, 3 seeds, 2000 iterations x 16 episodes x 32 trials (= 1.0 M trials), truncated BPTT every 8 trials,
+feedback as a 200 ms pulse at trial start or tonic until the next feedback. Result: no learning in either species or format — mouse-like
+stays at the no-memory baseline (0.70-0.73, i.e. follow one modality and ignore feedback) and monkey-like at chance (0.49-0.53, always pro)
+from iteration 0 to 2000, with no trend by trial-since-switch. The first grid launch (250 iterations, all types) was stopped for the same
+reason; no Stage 3 network is reported. Holding a rule across 12-20 trials of 1.2-1.5 s with tau = 100 ms needs new attractor dynamics that
+the Stage 1 networks do not have and that this budget and training scheme do not create. Options recorded (not run): curriculum that fades
+the Stage 1 rule cue to zero while feedback is on; full-episode BPTT with a 10x larger budget; an efference-copy input of the previous
+response; shorter trials. Decision deferred to Akhil.
