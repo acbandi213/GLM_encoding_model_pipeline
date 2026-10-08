@@ -185,3 +185,20 @@ P4 Released TI-only and TD-only improve over their constrained versions but rema
    iterations; if they catch up fully, the Stage 1 constraint, not the representation, was the handicap, and P1 is not supported as a
    claim about format.
 P5 Expected null: pro-trial accuracy stays at the Stage 1 level (~0.88) for every type and protocol.
+
+## Stage 2b — shattering dimensionality (2026-10-07, before the run)
+
+Goal (Akhil): a test on which the unconstrained network is expected to win, for a stated reason. The reason: its units have mixed selectivity
+on a continuum and carry task identity in the window, whereas every constrained unit is pinned to one of two tuning profiles with the task
+main effect forced to 0. A richer representation supports more arbitrary new readouts (Rigotti et al. 2013; Bernardi et al. 2020).
+
+Test 1 (no training; existing Stage 1 sessions): shattering dimensionality over the four Stage 1 conditions (task x cue side) = mean
+5-fold accuracy of the 3 balanced dichotomies (choice, task, XOR), already in the decode tables.
+Test 2 (readouts only): the Stage 2 frozen-protocol networks (recurrent weights never changed; input and readout weights learned the pro /
+anti rule) run on all 8 cells of the pro / anti task (task x cue x rule), 100 trials per cell; decision-window mean rates, pooled z-score,
+balanced tensor; every one of the 35 balanced dichotomies of the 8 cells decoded with the paper's coding-direction rule in 5 folds.
+Shattering dimensionality = mean accuracy over the 35; also the fraction of dichotomies above 0.75. Same for the released networks.
+Predictions: unconstrained > graded ≥ mix 75/25 ≥ mix 50/50 > TD-only > TI-only on both tests and in both species; the unconstrained
+network's advantage is largest on dichotomies that need task identity (the constrained task-main-effect pin is a known contributor and is
+reported separately: SD restricted to dichotomies orthogonal to task identity).
+Falsifier: if the mixes shatter as well as the free network, the free network's continuum confers no extra representational richness.
