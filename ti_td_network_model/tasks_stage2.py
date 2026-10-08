@@ -126,6 +126,8 @@ HELD_OUT = {'mouse_conflict': [cell_id(0, 1, 0), cell_id(1, 0, 1)],     # rule v
 
 def make_stage2_task(name, held_out=False, **kw):
     cells = [c for c in ALL_CELLS if c not in HELD_OUT[name]] if held_out else ALL_CELLS
+    if name.endswith('taskanti'):
+        return STAGE2_TASKS[name](**kw)                                   # fixed 4-cell design, no held-out cells
     return STAGE2_TASKS[name](train_cells=cells, **kw)
 
 
@@ -205,3 +207,34 @@ STAGE2_TASKS.update({'mouse_proanti': MouseProAnti, 'monkey_proanti': MonkeyProA
 STAGE1_OF.update({'mouse_proanti': 'mouse_like', 'monkey_proanti': 'monkey_like'})
 HELD_OUT.update({'mouse_proanti': [cell_id(1, 0, 1), cell_id(1, 1, 1)],       # anti x auditory (both cue sides)
                  'monkey_proanti': [cell_id(1, 0, 1), cell_id(1, 1, 1)]})     # anti x pursuit
+
+
+# ═══ conjunctive mapping bound to the task (Stage 2b companion): pro in task 0, anti in task 1, NO rule input ════════
+# Cells 0, 2 (task 0, pro) and 5, 7 (task 1, anti) only; the rule column stays 0, so the response is XOR(task, cue side) and the network
+# must read the conjunction from its own task x cue representation. Same inputs as Stage 1 plus the (silent) rule column.
+TASKANTI_CELLS = [cell_id(0, 0, 0), cell_id(0, 1, 0), cell_id(1, 0, 1), cell_id(1, 1, 1)]
+
+
+class MouseTaskAnti(MouseProAnti):
+    name = 'mouse_taskanti'
+
+    def __init__(self, input_noise=(4.0, 4.0), context_gain=1.0, train_cells=None):
+        super().__init__(input_noise, context_gain, train_cells=TASKANTI_CELLS)
+
+    def sample(self, *a, **kw):
+        d = super().sample(*a, **kw); d['inputs'][:, :, 6] = 0.0; return d
+
+
+class MonkeyTaskAnti(MonkeyProAnti):
+    name = 'monkey_taskanti'
+
+    def __init__(self, input_noise=(5.0, 4.0), context_gain=1.0, p_forward=0.5, shared_readout=True, train_cells=None):
+        super().__init__(input_noise, context_gain, p_forward, shared_readout, train_cells=TASKANTI_CELLS)
+
+    def sample(self, *a, **kw):
+        d = super().sample(*a, **kw); d['inputs'][:, :, 4] = 0.0; return d
+
+
+STAGE2_TASKS.update({'mouse_taskanti': MouseTaskAnti, 'monkey_taskanti': MonkeyTaskAnti})
+STAGE1_OF.update({'mouse_taskanti': 'mouse_like', 'monkey_taskanti': 'monkey_like'})
+HELD_OUT.update({'mouse_taskanti': [], 'monkey_taskanti': []})

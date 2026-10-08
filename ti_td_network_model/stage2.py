@@ -61,7 +61,7 @@ def evaluate_cells(model, task, val, window, cfg, constrained):
         e = dict(acc_all=float(ok.mean()), constraint=float(cl[k]))
         for c in range(8):
             e[f'acc_cell{c}'] = float(ok[ck == c].mean())
-        tr = np.isin(ck, list(set(range(8)) - held)); ho = np.isin(ck, list(held))
+        tr = np.isin(ck, list(task.train_cells)); ho = np.isin(ck, list(held))
         e.update(acc_trained=float(ok[tr].mean()), acc_heldout=float(ok[ho].mean()) if ho.any() else np.nan,
                  acc_pro=float(ok[ck % 2 == 0].mean()), acc_anti=float(ok[ck % 2 == 1].mean()))
         out.append(e)
@@ -88,7 +88,7 @@ def run_condition(task_name, protocol, src_dirs, out_dirs, n_iters=2000, batch=1
     tkw = dict(context_on=cfg['context_on'], masked_loss=cfg['masked_loss'])
     rng_val = np.random.default_rng([2026, 2, sum(map(ord, task_name))])
     full_task = make_stage2_task(task_name, held_out=False, **kw)
-    val1 = full_task.balanced(64, rng_val, **tkw)
+    val1 = full_task.balanced(64, rng_val, **tkw) if not task_name.endswith('taskanti') else task.balanced(128, rng_val, **tkw)
     val = {k: torch.as_tensor(np.stack([v] * K)).to(dev) for k, v in val1.items()}
     rngs = [np.random.default_rng([int(c['seed']), 20262]) for c in cfgs]
     hist = [[] for _ in range(K)]; crit = [None] * K; streak = [0] * K; t0 = time.time()

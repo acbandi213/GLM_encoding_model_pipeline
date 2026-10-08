@@ -202,3 +202,11 @@ Predictions: unconstrained > graded ≥ mix 75/25 ≥ mix 50/50 > TD-only > TI-o
 network's advantage is largest on dichotomies that need task identity (the constrained task-main-effect pin is a known contributor and is
 reported separately: SD restricted to dichotomies orthogonal to task identity).
 Falsifier: if the mixes shatter as well as the free network, the free network's continuum confers no extra representational richness.
+
+### Stage 2b companion: task-bound conjunctive mapping (pre-registered 2026-10-07, before the run)
+Task `*_taskanti`: respond toward the cue in task 0 and away from it in task 1, no rule input (cells 0, 2, 5, 7 of the pro / anti design;
+the response is XOR(task, cue side)). Protocols frozen / constrained / released, 2000 iterations, all six types, both pairs.
+Predictions: TI-only is the worst under every protocol (its window representation has no task x cue conjunction; under the constrained
+protocol it cannot acquire one); TD-only and the mixes learn it (their reversed tuning is this conjunction); the unconstrained network is
+at least as good as the mixes and better than TI-only. This test separates "has a conjunctive code" from "does not"; it is not expected
+to single out the unconstrained network from the mixes.

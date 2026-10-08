@@ -317,8 +317,9 @@ def train_condition(cfg, seeds, out_dirs=None, verbose=False, save=True):
 def load_checkpoint(path):
     ck = torch.load(path, map_location='cpu', weights_only=False)
     task = make_task(ck['cfg']['task_pair'], **ck['cfg']['task_kw'])
-    model = build_model(ck['cfg'], task.n_inputs, task.n_outputs)
-    model.load_state_dict(ck['state_dict'], strict=False); model.eval()          # v1 checkpoints have no pref buffer
+    sd = ck['state_dict']                                                          # sizes from the weights: Stage 2 checkpoints have extra input columns
+    model = build_model(ck['cfg'], sd['W_in'].shape[1], sd['W_out'].shape[0])
+    model.load_state_dict(sd, strict=False); model.eval()                          # v1 checkpoints have no pref / gmul buffers
     ck['cfg'] = full_config(ck['cfg'])
     return model, task, ck
 
