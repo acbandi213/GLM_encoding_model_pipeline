@@ -233,3 +233,26 @@ task, and there the task-general (TI) format wins and the task-specific (TD) for
 in proportion to their TI weight. The "unconstrained learns best" hypothesis is not supported by this task; the data-aligned statement is
 that the shared choice code is what carries a new operation across tasks. Open: a rule-inferred-from-feedback task (Fig. 5 / 6 analogue)
 is the remaining Stage 2 test where a reversed TD code could be the asset.
+
+# Stage 2b (2026-10-08): a test the unconstrained network wins, and the task-bound conjunctive mapping
+
+**Shattering dimensionality** (pre-registered; `shattering.py`, `figures/stage2b_shattering.png`). Frozen Stage 2 networks, all 8 pro / anti
+cells, 35 balanced dichotomies, paper decoder, 5-fold. Mean accuracy (fraction of dichotomies > 0.75): unconstrained 0.75 (0.49) mouse-like,
+0.82 (0.81) monkey-like; graded 0.71 / 0.76; mix 50/50 0.70 / 0.76; mix 75/25 0.69 / 0.75; TI-only 0.68 / 0.73; TD-only 0.66 / 0.72. Ordering as
+predicted (unconstrained > graded ≥ mixes > pure), TD-only below TI-only. Restricted to dichotomies orthogonal to task identity the
+unconstrained network still leads (0.72 vs 0.70; 0.80 vs 0.76), so the advantage is partly the imposed task-main-effect pin (reported, as
+pre-registered) and partly the continuum of mixed selectivity. Under the released protocol all types are equal (0.74-0.77; 0.81-0.83).
+Stage 1 four-condition SD: unconstrained 0.91 / 0.93 vs 0.64-0.81 (task identity decodable only in the free network).
+
+**Task-bound conjunctive mapping** (`*_taskanti`: pro in task 0, anti in task 1, no rule input; 360 networks). Every type reaches the same
+asymptote (0.90 mouse-like, 0.86 monkey-like) under every protocol: the prediction that TI-only cannot acquire the conjunction was wrong,
+because trainable input weights let the context input gate the cue inside the recurrent nonlinearity. The types differ only in speed, and
+only when learning is restricted: trials to criterion, monkey-like constrained — unconstrained 6,400 vs TI-only 166,400, TD-only 134,400,
+mixes 96,000-131,200; monkey-like frozen — unconstrained 6,400 vs 22,400-38,400; mouse-like constrained — 6,400 vs 12,800-25,600; released —
+6,400 for everyone. The unconstrained network is the fastest learner of the conjunction in both species under frozen and constrained
+protocols, and the advantage disappears once the constrained types are released.
+
+**Reading across Stage 2.** The free network's representation is the richest (shattering) and it adapts fastest while others are held to
+their format, but every composition reaches the same asymptote on every task tried once it may rewire, and compositional transfer of a
+learned operation favours the task-general format. "Unconstrained learns best" is true for speed under restriction and for representational
+richness, not for what can eventually be learned.

@@ -24,6 +24,7 @@ from .tasks_stage2 import STAGE1_OF
 HERE = os.path.dirname(os.path.abspath(__file__))
 TYPE_ORDER = ['unconstrained', 'ti_only_lam1', 'mix_lam1', 'mix75_lam1', 'graded_lam1', 'td_only_lam1']
 PROTO_ORDER = ['frozen', 'constrained', 'released']
+TASK_LABEL = {'proanti': 'pro/anti (rule input)', 'taskanti': 'task-bound anti (no rule)'}
 
 
 def aggregate(res):
@@ -60,7 +61,7 @@ def fig_learning(H, fig_dir):
                     m, s = g.acc_trained.mean(), g.acc_trained.sem()
                     ax.plot(m.index, m.values, color=F.COMP_COL[comp], lw=1.1, label=F.STYLE_LABEL[comp])
                     ax.fill_between(m.index, m - s, m + s, color=F.COMP_COL[comp], alpha=0.2, lw=0)
-                ax.axhline(0.85, color='k', lw=0.5, ls=':'); ax.set_title(f'{F.PAIR_LABEL[STAGE1_OF[task]].split(" (")[0]} — {proto}', fontsize=7)
+                ax.axhline(0.85, color='k', lw=0.5, ls=':'); ax.set_title(f'{F.PAIR_LABEL[STAGE1_OF[task]].split(" (")[0]} {TASK_LABEL.get(task.split("_")[1], "")} — {proto}', fontsize=7)
                 if r == len(tasks) - 1: ax.set_xlabel('Stage 2 training trials')
             axs[r, 0].set_ylabel('accuracy, trained cells')
         axs[0, 0].legend(frameon=False, fontsize=5.5)
@@ -81,7 +82,7 @@ def fig_final(Fn, fig_dir, measure, label, fname):
                     F._swarm(ax, i, a[measure].to_numpy(float), rng, F.GREY_FILL); labs.append(F.STYLE_LABEL[a.composition.iloc[0]])
                 ax.axhline(0.5, color='#555555', lw=0.8, ls=(0, (1.5, 1.5))); ax.set_ylim(0, 1.03)
                 ax.set_xticks(range(len(TYPE_ORDER))); ax.set_xticklabels(labs, rotation=60, ha='right'); ax.tick_params(axis='x', length=0)
-                ax.set_title(f'{F.PAIR_LABEL[STAGE1_OF[task]].split(" (")[0]} — {proto}', fontsize=7)
+                ax.set_title(f'{F.PAIR_LABEL[STAGE1_OF[task]].split(" (")[0]} {TASK_LABEL.get(task.split("_")[1], "")} — {proto}', fontsize=7)
             axs[r, 0].set_ylabel(label)
         fig.subplots_adjust(hspace=0.9, wspace=0.25)
         F._save(fig, fname)
