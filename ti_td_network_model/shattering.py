@@ -62,7 +62,7 @@ def network_sd(net_dir, n_per_cell=100, n_draws=10, seed=0):
     M = sn._decode_matrix(X, d['side'], d['task'] + 1, method='fast'); within = np.nanmean([M['1_1'], M['2_2']], 0)
     g = np.flatnonzero((within >= GROUP_MIN_WITHIN) & (X.mean(0) > 1e-4))
     Z = D.zpool(X[:, g])
-    idx = D.balanced_index(cell, n_per_cell, rng, n_draws)                  # (draws, 8, m)
+    idx = np.stack([np.stack([rng.permutation(np.flatnonzero(cell == c))[:n_per_cell] for c in range(8)]) for _ in range(n_draws)])   # (draws, 8, m)
     Xb = Z[idx]                                                             # (draws, 8, m, n)
     dich = dichotomies(8)
     acc = shatter(Xb, dich).mean(0)
