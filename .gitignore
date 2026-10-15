@@ -57,3 +57,6 @@ logs/*.log
 env/
 venv/
 ENV/
+
+# supplementary behaviour prototype: local per-trial caches
+analysis/behavior_supp/cache/
