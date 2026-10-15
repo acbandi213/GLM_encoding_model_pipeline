@@ -231,6 +231,19 @@ def mouse_running(df, kin):
     return out
 
 
+def mouse_trial_rate(df):
+    """
+    Trials per minute per session x context = n trials / their summed duration. A trial's
+    `trial length` spans trial start through the end of its ITI (fixed ~75 frames = 5 s), so the
+    sum is the time those trials occupied. 99 % of imaged trials pass the length filter; the
+    ~4 % of trials that were never imaged are not counted.
+    """
+    g = df.groupby(['sid', 'animal', 'ctx'])
+    out = g['trial length'].agg(n='size', frames='sum').reset_index()
+    out['trials_per_min'] = 60.0 * out.n / (out.frames / FRAME_HZ)
+    return out
+
+
 # ============================================================== TI share
 def ti_share(species):
     """Per session: fraction of choice-class neurons that are TI (pooled-quartile labels used

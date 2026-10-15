@@ -362,27 +362,33 @@ report('decision point', W, ['Visual', 'Audio'], p)
 
 # ----------------------------------------------------------------- h
 md(r"""
-## h · Mouse: run duration
+## h · Mouse: trials per minute
 
-`mouse_run_duration.svg` — median time from trial start to the end of the run (arrival in the arm), per session.
+`mouse_trials_per_min.svg` — trials completed per minute in each context, per session (trials divided by the time they
+occupied, trial start through the end of the inter-trial interval; the interval is fixed at 5 s).
 
-**What it means.** Mice take the same time to run the maze in both contexts (≈ 8 s); forward running speed in the stem is
+**What it means.** Mice complete trials at the same pace in both contexts (printed); forward running speed in the stem is
 within 3 % (printed).
 **Contribution.** Engagement and locomotion are matched across contexts, so differences in neural choice coding between
-contexts are not differences in movement — relevant because PPC activity is strongly modulated by running.
+contexts are not differences in how actively the mice run the task — relevant because PPC activity is strongly modulated by
+running.
 """)
 code(r"""
-W = MS_RUN.groupby(['sid', 'ctx']).duration_s.median().unstack()
+TR = M.mouse_trial_rate(MS)
+W = TR.pivot(index='sid', columns='ctx', values='trials_per_min')
 fig, ax = plt.subplots(1, 1, figsize=(1.5, 1.5), dpi=800)
-W, p = plot_paired_on_ax(ax, W, ['Visual', 'Audio'], CONTEXT_COLORS, ylim=(0, 16), yticks=np.arange(0, 17, 4),
-                         ylabel='Run duration (s)', dot_size=8, p_y=15)
+W, p = plot_paired_on_ax(ax, W, ['Visual', 'Audio'], CONTEXT_COLORS, ylim=(0, 6.5), yticks=np.arange(0, 7, 2),
+                         ylabel='Trials per minute', dot_size=8, p_y=6.1)
 plt.tight_layout()
-plt.savefig(fig_dir + 'mouse_run_duration.svg', bbox_inches='tight', facecolor='white', edgecolor='none')
+plt.savefig(fig_dir + 'mouse_trials_per_min.svg', bbox_inches='tight', facecolor='white', edgecolor='none')
 plt.show()
-report('run duration (s)', W, ['Visual', 'Audio'], p)
+report('trials per minute', W, ['Visual', 'Audio'], p)
 V = MS_RUN.groupby(['sid', 'ctx']).stem_speed.median().unstack()
 print(f'   stem running speed: visual {V.Visual.mean():.1f}, audio {V.Audio.mean():.1f} '
       f'({100 * (V.Audio.mean() / V.Visual.mean() - 1):+.1f} %), paired t p = {ttest_rel(V.Visual, V.Audio).pvalue:.3g}')
+D_ = MS_RUN.groupby(['sid', 'ctx']).duration_s.median().unstack()
+print(f'   run duration (start -> arm): visual {D_.Visual.mean():.2f} s, audio {D_.Audio.mean():.2f} s, '
+      f'paired t p = {ttest_rel(D_.Visual, D_.Audio).pvalue:.3g}')
 """)
 
 nb = nbf.v4.new_notebook()
