@@ -67,7 +67,7 @@ MOUSE_PALETTE = dict(zip(['IS-2-1L', 'IS-3-1R', 'JP-2-1L', 'KA-1-00', 'KA-2-00',
 SP = {
     'mouse': dict(tag='mouse', title='Mouse PPC', ctx=('V', 'A'), ctx_long=('Visual', 'Audio'), ctx_codes=(1, 2),
                   ctx_col={'V': '#EC008C', 'A': '#27AAE1'}, var='choice', class_names=('Left', 'Right'),
-                  unit_label='sessions', test='ttest', choice_class='Choice', fs=15.0,
+                  unit_label='sessions', test='wilcoxon', choice_class='Choice', fs=15.0,
                   # Figure-2 time axis (see Updated_Figure_2): trial start..+3 s | -3..0 s before turn | turn..+3 s
                   t=np.arange(135), t_ticks=[0, 15, 30, 45, 60, 75, 90, 105, 120],
                   t_ticklabels=['Trial\nstart', '+1', '+2', '//', '-2', '-1', 'Turn\nonset', '+1', '+2'],

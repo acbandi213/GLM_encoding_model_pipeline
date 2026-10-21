@@ -79,7 +79,7 @@ EPOCHS_MOUSE   = [(0, 45), (60, 105), (105, 150)]   # 135 concatenated frames (1
 
 PG_SPECIES = {
     'mouse': dict(tag='mouse', title='Mouse PPC', ctx=('V', 'A'), ctx_long=('Visual', 'Audio'), seed=42,
-                  test='ttest', var='choice', class_names=('Left', 'Right'), unit_label='sessions',
+                  test='wilcoxon', var='choice', class_names=('Left', 'Right'), unit_label='sessions',
                   animal_key='mouse_id', smooth=2, t_step=3,
                   t=np.arange(135), t_label='Frames',
                   t_ticks=[0, 15, 30, 45, 60, 75, 90, 105, 120],
