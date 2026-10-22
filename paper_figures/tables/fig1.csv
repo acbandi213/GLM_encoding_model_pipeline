@@ -1,0 +1,7 @@
+Panel,Dataset,Measure,Group / comparison,n,Unit of n,Mean,s.e.m.,Test,Statistic,P,Notebook location
+a,,schematic,,,,,,,,,"figure_1.ipynb, cell 2 (Fig 1 a–d · sessions and animals)"
+c,,schematic,,,,,,,,,"figure_1.ipynb, cell 2 (Fig 1 a–d · sessions and animals)"
+b,Mouse PPC,Imaging sessions,sessions,39,sessions,39,,,,,"figure_1.ipynb, cell 2 (Fig 1 a–d · sessions and animals)"
+b,Mouse PPC,Animals,mice,7,mice,7,,,,,"figure_1.ipynb, cell 2 (Fig 1 a–d · sessions and animals)"
+d,Macaque FEF,Recording sessions,sessions,26,sessions,26,,,,,"figure_1.ipynb, cell 2 (Fig 1 a–d · sessions and animals)"
+d,Macaque FEF,Animals,macaques,2,macaques,2,,,,,"figure_1.ipynb, cell 2 (Fig 1 a–d · sessions and animals)"
