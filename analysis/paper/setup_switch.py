@@ -29,7 +29,12 @@ rcParams['font.family'] = 'Arial'; rcParams['font.size'] = 7; rcParams['axes.spi
 rcParams['axes.labelsize'] = 7; rcParams['xtick.labelsize'] = 7; rcParams['ytick.labelsize'] = 7; rcParams['figure.dpi'] = 800
 assert 'fig_dir' in globals(), 'define fig_dir in the figure notebook before running this setup script'
 os.makedirs(fig_dir, exist_ok=True)
-CACHE = os.path.join(BASE_DATA_PATH, '_updated_figure5_v2_cache'); os.makedirs(CACHE, exist_ok=True)
+# mouse analysis window (paper_figures/windows.py): set MOUSE_WINDOW before running this script; default = the legacy 'fig3f' window and the
+# old cache folders. Any other window reads the 00_data_build store and keeps its decoder caches in a window-named subfolder.
+if os.path.join(ROOT, 'paper_figures') not in sys.path: sys.path.insert(0, os.path.join(ROOT, 'paper_figures'))
+WIN = __import__('windows')        # (not an import statement: analysis/nulls_labelfree/reuse.py re-runs this file's import lines on their own)
+MOUSE_WINDOW = globals().get('MOUSE_WINDOW', WIN.LEGACY_WINDOW)
+CACHE = os.path.join(BASE_DATA_PATH, '_updated_figure5_v2_cache') + ('' if MOUSE_WINDOW == WIN.LEGACY_WINDOW else os.sep + MOUSE_WINDOW); os.makedirs(CACHE, exist_ok=True)
 DIAL_CACHE = os.path.join(BASE_DATA_PATH, '_ti_td_snccgp_dial_cache'); CONF_CACHE = os.path.join(BASE_DATA_PATH, '_ti_td_snccgp_conflict_cache')
 VIS, AUD, ICG_COL = '#EC008C', '#27AAE1', '#F26522'; MOUSE_MARK = {'IS-2-1L': 'o', 'KO-5-1L': 's', 'KO-6-00': '^'}
 MIN_TRIALS_CTX = 12; MIN_UNITS, N_DRAWS_CLS, MIN_PER = 6, 5, 8; N_FIXED, N_DRAWS_FIXED = 15, 10; PRE_EXCL, EARLY_N = 15, 25
@@ -91,9 +96,9 @@ def cut_aligned_bins(td_cut, ti_cut, lo=.2, hi=1.0, w=BIN_W):
     return np.unique(np.concatenate([below, mid, above]))
 
 # load pairs + Figure 4 cuts if not already in memory
-with open(os.path.join(CONF_CACHE, 'pairs_epochs.pkl'), 'rb') as fh_:
-    PAIRS = pickle.load(fh_)
-IDXM = pd.read_csv(os.path.join(DIAL_CACHE, 'mouse_raw_index.csv'), dtype={'half': str})
+PAIRS = WIN.load_pairs(MOUSE_WINDOW)
+IDXM = pd.read_csv(os.path.join(DIAL_CACHE, f'mouse{WIN.tag(MOUSE_WINDOW)}_raw_index.csv'), dtype={'half': str})   # written by setup_population (Figure 4 labels)
+print(f'mouse window: {MOUSE_WINDOW} ({WIN.describe(MOUSE_WINDOW)})')
 v = IDXM[(IDXM.half == 'all') & np.isfinite(IDXM.snCCGP)]
 CUT_TI, CUT_TD = float(v.snCCGP.quantile(.75)), float(v.snCCGP.quantile(.25))
 print(f'Figure 4 cuts: TI >= {CUT_TI:.4f}, TD <= {CUT_TD:.4f}')

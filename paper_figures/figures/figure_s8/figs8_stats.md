@@ -58,16 +58,16 @@ paired two-sided Wilcoxon signed-rank tests, exact p (smallest possible with n =
 
 ## g · noise-matched analog pairs
 
-- data reference: analysis/sandbox/cache/447cc4c5/s5_three_point.csv (paper Figure 5 three-point, full setting; session means) (not the fallback values)
-- mouse-like pair Go Mod1 vs Go Mod2: n = 10 networks; σ levels [0.0, 0.99, 1.98, 2.97, 3.97, 4.96]; data TD / random / TI = 0.539 / 0.790 / 0.905
+- data reference: analysis/sandbox/cache/ed8664c1/s5_three_point.csv (paper Figure 4 three-point, full setting, mouse window pre_2_1; session means) (not the fallback values)
+- mouse-like pair Go Mod1 vs Go Mod2: n = 10 networks; σ levels [0.0, 0.99, 1.98, 2.97, 3.97, 4.96]; data TD / random / TI = 0.499 / 0.738 / 0.847
 -    σ = 0.00: within 1.000; TD 0.172, random 0.893, TI 0.990
 -    σ = 0.99: within 0.996; TD 0.420, random 0.776, TI 0.964
 -    σ = 1.98: within 0.964; TD 0.481, random 0.688, TI 0.871
 -    σ = 2.97: within 0.901; TD 0.499, random 0.613, TI 0.753
 -    σ = 3.97: within 0.813; TD 0.516, random 0.585, TI 0.681
 -    σ = 4.96: within 0.751; TD 0.506, random 0.566, TI 0.634
--    best-matching σ = 1.56 (interpolated; residual sum of squares 0.0114); nearest computed level 1.98
--    at σ = 1.62, where TI-only equals the data (0.905), the model gives TD-only 0.459 (data 0.539) and random 0.720 (data 0.790)
+-    best-matching σ = 1.93 (interpolated; residual sum of squares 0.0034); nearest computed level 1.98
+-    at σ = 2.18, where TI-only equals the data (0.847), the model gives TD-only 0.485 (data 0.499) and random 0.672 (data 0.738)
 - macaque-like pair Sac vs Pursuit: n = 10 networks; σ levels [0.0, 1.01, 2.03, 3.04, 4.06, 5.07]; data TD / random / TI = 0.318 / 0.597 / 0.803
 -    σ = 0.00: within 1.000; TD 0.201, random 0.897, TI 0.995
 -    σ = 1.01: within 0.995; TD 0.396, random 0.775, TI 0.960
@@ -78,7 +78,7 @@ paired two-sided Wilcoxon signed-rank tests, exact p (smallest possible with n =
 -    best-matching σ = 2.21 (interpolated; residual sum of squares 0.0263); nearest computed level 2.03
 -    at σ = 2.35, where TI-only equals the data (0.803), the model gives TD-only 0.475 (data 0.318) and random 0.641 (data 0.597)
 - macaque: added noise cannot produce strong transfer and strong reversal together; the FEF values lie off the model curve. Report as a mismatch.
-- mouse: without noise the mouse-like pair's TD-only readout is 0.17 (TD units reverse); noise pulls it toward chance, so the mouse's near-chance TD-only value (0.54) is consistent with reversing TD units diluted by noise
+- mouse: without noise the mouse-like pair's TD-only readout is 0.17 (TD units reverse); noise pulls it toward chance, so the mouse's near-chance TD-only value (0.50) is consistent with reversing TD units diluted by noise
 
 ## h · training trajectory
 
@@ -168,7 +168,7 @@ paired two-sided Wilcoxon signed-rank tests, exact p (smallest possible with n =
 - a: with the 0.90 exclusion, 12 ReLU and 6 Softplus network-task combinations are dropped, almost all DNMS; DNMS pairs keep only 1 ReLU network (net 7). Applied per network (as in Yang et al. 2019) the rule would leave 1 ReLU network. Every result below is unchanged in sign and significance from the 0.80 version.
 - b: the anti-diagonal arm is 1.2 % of unit-pairs; their task-1 preference flips between halves in 55 % of cases (5 % elsewhere) and they are weakly selective. Only 0.56 % of unit-pairs are TI in one half and TD in the other. Requiring a consistent preference sign in both tasks keeps 88 % of unit-pairs (81 % of TD), removes the arm (r 0.88 → 0.98) and leaves the category pattern intact (TD > TI where the response changes, p = 0.002).
 - f: refitted inside each network; all 40 network x category slopes are positive (p = 0.002 per category, the floor with 10 networks). The old MixedLM p-values are withdrawn.
-- g: no noise level reproduces the macaque three-point. Where TI-only matches the FEF value (0.80, σ ≈ 2.35) the model gives TD-only 0.48 (data 0.32) and random 0.64 (data 0.60): noise moves the model along one curve and the FEF values lie off it. The mouse values lie near the curve (at σ ≈ 1.6, TD 0.46 vs 0.54, random 0.72 vs 0.79); without noise the mouse-like TD-only readout is 0.17, so near-chance TD-only in the mouse is consistent with reversing TD units diluted by noise.
+- g: no noise level reproduces the macaque three-point. Where TI-only matches the FEF value (0.80, σ ≈ 2.35) the model gives TD-only 0.48 (data 0.32) and random 0.64 (data 0.60): noise moves the model along one curve and the FEF values lie off it. The mouse values (−2 to −1 s window) lie near the curve (where TI-only matches, σ ≈ 2.2: TD 0.49 vs 0.50, random 0.67 vs 0.74); without noise the mouse-like TD-only readout is 0.17, so near-chance TD-only in the mouse is consistent with reversing TD units diluted by noise.
 - h: the thresholds are fixed from the final networks, so the categories average 20 % only at the end. Between categories the spread narrows over training (% TD 30 → 22 points, % TI 22 → 12) while the ordering is present from the first checkpoint.
 - i: silencing TD units hurts performance no more than silencing Int units or random choice units, in every category and in either task of the changed-response pairs (anti task: −TD −0.14 vs −Int −0.18; yes/no task: −0.07 vs −0.19), and no more on the other 25 tasks (−0.073 vs −0.071). TD units are not needed for behaviour in these networks. Silencing TI units hurts most everywhere except the anti task of reversed pairs, where all four sets do equal damage.
 - j: the XOR cost of removing TD units is carried by the same- and different-family pairs (−0.015 / −0.018, p = 0.002), where XOR is not a stimulus variable; it is small and not significant in spatial vs abstract (p = 0.064) and small in reversed-mapping pairs (p = 0.027).

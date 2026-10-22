@@ -1,0 +1,130 @@
+{
+  "figure": "figure_s4",
+  "source": "Generalization_supp_figures_v4.pdf page 4",
+  "page": {
+    "width": 612.0,
+    "height": 792.0
+  },
+  "panels": {
+    "a": {
+      "label": {"text": "a", "x": 125.2, "y": 166.97, "origin": [125.2, 179.09], "size": 11.45},
+      "kind": "svg",
+      "content": [135.7, 179.5, 103.3, 90.8],
+      "n_elements": 130,
+      "parts": [
+        {"file": "figs4_a_*.svg", "box": [128.51, 171.33, 121.95, 106.72], "how": ".ai frame with the same aspect ratio, 0.841 x this SVG"}
+      ]
+    },
+    "b": {
+      "label": {"text": "b", "x": 249.97, "y": 166.97, "origin": [249.97, 179.09], "size": 11.45},
+      "kind": "svg",
+      "content": [239.7, 179.4, 124.8, 90.9],
+      "n_elements": 130,
+      "parts": [
+        {"file": "figs4_b_*.svg", "box": [254.01, 171.33, 121.95, 106.72], "how": ".ai frame with the same aspect ratio, 0.841 x this SVG"}
+      ]
+    },
+    "c": {
+      "label": {"text": "c", "x": 374.73, "y": 166.96, "origin": [374.73, 179.08], "size": 11.45},
+      "kind": "svg",
+      "content": [365.2, 178.1, 118.5, 93.0],
+      "n_elements": 111,
+      "parts": [
+        {"file": "figs4_c_*.svg", "box": [377.21, 170.9, 118.03, 108.23], "how": ".ai frame with the same aspect ratio, 0.836 x this SVG"}
+      ]
+    },
+    "d": {
+      "label": {"text": "d", "x": 124.91, "y": 279.97, "origin": [124.91, 292.09], "size": 11.45},
+      "kind": "svg",
+      "content": [135.7, 293.0, 104.9, 92.3],
+      "n_elements": 160,
+      "parts": [
+        {"file": "figs4_d_*.svg", "box": [128.5, 285.79, 121.27, 107.83], "how": ".ai frame with the same aspect ratio, 0.859 x this SVG"}
+      ]
+    },
+    "e": {
+      "label": {"text": "e", "x": 250.26, "y": 279.97, "origin": [250.26, 292.09], "size": 11.45},
+      "kind": "svg",
+      "content": [240.0, 293.0, 125.0, 92.4],
+      "n_elements": 146,
+      "parts": [
+        {"file": "figs4_e_*.svg", "box": [253.55, 285.81, 121.79, 107.79], "how": ".ai frame with the same aspect ratio, 0.855 x this SVG"}
+      ]
+    },
+    "f": {
+      "label": {"text": "f", "x": 374.85, "y": 279.97, "origin": [374.85, 292.09], "size": 11.45},
+      "kind": "svg",
+      "content": [365.6, 293.0, 126.8, 92.4],
+      "n_elements": 146,
+      "parts": [
+        {"file": "figs4_f_*.svg", "box": [377.01, 285.81, 121.79, 107.79], "how": ".ai frame with the same aspect ratio, 0.855 x this SVG"}
+      ]
+    },
+    "g": {
+      "label": {"text": "g", "x": 125.75, "y": 404.02, "origin": [125.75, 416.14], "size": 11.45},
+      "kind": "svg",
+      "content": [135.7, 416.5, 103.3, 90.8],
+      "n_elements": 127,
+      "parts": [
+        {"file": "figs4_g_*.svg", "box": [128.51, 408.38, 121.95, 106.72], "how": ".ai frame with the same aspect ratio, 0.841 x this SVG"}
+      ]
+    },
+    "h": {
+      "label": {"text": "h", "x": 250.81, "y": 404.02, "origin": [250.81, 416.14], "size": 11.45},
+      "kind": "svg",
+      "content": [239.7, 416.5, 124.8, 90.8],
+      "n_elements": 117,
+      "parts": [
+        {"file": "figs4_h_*.svg", "box": [254.01, 408.38, 121.95, 106.72], "how": ".ai frame with the same aspect ratio, 0.841 x this SVG"}
+      ]
+    },
+    "i": {
+      "label": {"text": "i", "x": 376.0, "y": 404.01, "origin": [376.0, 416.13], "size": 11.45},
+      "kind": "svg",
+      "content": [365.2, 415.1, 128.8, 92.2],
+      "n_elements": 98,
+      "parts": [
+        {"file": "figs4_i_*.svg", "box": [377.21, 407.94, 118.03, 108.23], "how": ".ai frame with the same aspect ratio, 0.836 x this SVG"}
+      ]
+    },
+    "j": {
+      "label": {"text": "j", "x": 127.56, "y": 515.54, "origin": [127.56, 527.66], "size": 11.45},
+      "kind": "svg",
+      "content": [135.7, 530.9, 104.9, 92.3],
+      "n_elements": 142,
+      "parts": [
+        {"file": "figs4_j_*.svg", "box": [128.5, 523.68, 121.27, 107.83], "how": ".ai frame with the same aspect ratio, 0.859 x this SVG"}
+      ]
+    },
+    "k": {
+      "label": {"text": "k", "x": 251.1, "y": 515.54, "origin": [251.1, 527.66], "size": 11.45},
+      "kind": "svg",
+      "content": [240.0, 530.9, 125.0, 92.4],
+      "n_elements": 133,
+      "parts": [
+        {"file": "figs4_k_*.svg", "box": [253.55, 523.69, 121.79, 107.79], "how": ".ai frame with the same aspect ratio, 0.855 x this SVG"}
+      ]
+    },
+    "l": {
+      "label": {"text": "l", "x": 376.0, "y": 515.54, "origin": [376.0, 527.66], "size": 11.45},
+      "kind": "svg",
+      "content": [365.6, 530.9, 126.8, 92.4],
+      "n_elements": 130,
+      "parts": [
+        {"file": "figs4_l_*.svg", "box": [377.01, 523.69, 121.79, 107.79], "how": ".ai frame with the same aspect ratio, 0.855 x this SVG"}
+      ]
+    }
+  },
+  "extras": {
+    "rules": [
+      {"x0": 120.21, "x1": 285.81, "y": 165.54, "width": 1.0, "color": "#030505"},
+      {"x0": 330.46, "x1": 496.06, "y": 165.05, "width": 1.0, "color": "#030505"},
+      {"x0": 120.21, "x1": 285.81, "y": 399.89, "width": 1.0, "color": "#030505"},
+      {"x0": 330.46, "x1": 496.06, "y": 399.38, "width": 1.0, "color": "#030505"}
+    ],
+    "text": [
+      {"text": "Mouse", "origin": [298.19, 166.43], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"},
+      {"text": "Macaque", "origin": [294.3, 400.77], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"}
+    ]
+  }
+}

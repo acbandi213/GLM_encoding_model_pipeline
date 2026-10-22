@@ -1,0 +1,94 @@
+{
+  "figure": "figure_s1",
+  "source": "Generalization_supp_figures_v4.pdf page 1",
+  "page": {
+    "width": 612.0,
+    "height": 792.0
+  },
+  "panels": {
+    "a": {
+      "label": {"text": "a", "x": 105.45, "y": 238.67, "origin": [105.45, 250.79], "size": 11.45},
+      "kind": "svg",
+      "content": [110.0, 248.0, 90.0, 91.7],
+      "n_elements": 181,
+      "parts": [
+        {"file": "figs1_a_*.svg", "box": [102.8, 240.85, 107.11, 106.74], "how": "figure patch"}
+      ]
+    },
+    "b": {
+      "label": {"text": "b", "x": 208.89, "y": 238.67, "origin": [208.89, 250.79], "size": 11.45},
+      "kind": "svg",
+      "content": [213.2, 248.1, 89.7, 91.6],
+      "n_elements": 177,
+      "parts": [
+        {"file": "figs1_b_*.svg", "box": [205.99, 240.83, 107.12, 106.83], "how": "figure patch"}
+      ]
+    },
+    "c": {
+      "label": {"text": "c", "x": 308.83, "y": 238.67, "origin": [308.83, 250.79], "size": 11.45},
+      "kind": "svg",
+      "content": [313.1, 247.9, 89.6, 91.9],
+      "n_elements": 173,
+      "parts": [
+        {"file": "figs1_c_*.svg", "box": [305.86, 240.74, 106.95, 106.98], "how": "figure patch"}
+      ]
+    },
+    "d": {
+      "label": {"text": "d", "x": 406.0, "y": 238.66, "origin": [406.0, 250.78], "size": 11.45},
+      "kind": "svg",
+      "content": [414.9, 247.9, 90.1, 91.9],
+      "n_elements": 184,
+      "parts": [
+        {"file": "figs1_d_*.svg", "box": [407.69, 240.74, 107.0, 106.97], "how": "figure patch"}
+      ]
+    },
+    "e": {
+      "label": {"text": "e", "x": 121.59, "y": 356.48, "origin": [121.59, 368.6], "size": 11.45},
+      "kind": "svg",
+      "content": [138.7, 363.4, 162.0, 84.5],
+      "n_elements": 199,
+      "parts": [
+        {"file": "figs1_e_*.svg", "box": [131.45, 356.19, 179.11, 99.58], "how": "figure patch"}
+      ]
+    },
+    "f": {
+      "label": {"text": "f", "x": 312.33, "y": 356.48, "origin": [312.33, 368.6], "size": 11.45},
+      "kind": "svg",
+      "content": [318.8, 363.4, 162.0, 84.5],
+      "n_elements": 195,
+      "parts": [
+        {"file": "figs1_f_*.svg", "box": [311.56, 356.19, 179.11, 99.58], "how": "figure patch"}
+      ]
+    },
+    "g": {
+      "label": {"text": "g", "x": 122.09, "y": 458.3, "origin": [122.09, 470.42], "size": 11.45},
+      "kind": "svg",
+      "content": [138.7, 479.2, 162.0, 84.6],
+      "n_elements": 197,
+      "parts": [
+        {"file": "figs1_g_*.svg", "box": [131.45, 472.02, 179.11, 99.58], "how": "figure patch"}
+      ]
+    },
+    "h": {
+      "label": {"text": "h", "x": 311.62, "y": 458.3, "origin": [311.62, 470.42], "size": 11.45},
+      "kind": "svg",
+      "content": [320.4, 463.3, 168.1, 100.8],
+      "n_elements": 155,
+      "parts": [
+        {"file": "figs1_h_*.svg", "box": [313.21, 456.13, 232.03, 116.51], "how": "axes (2 of 2 matched)"}
+      ]
+    }
+  },
+  "extras": {
+    "rules": [
+      {"x0": 105.72, "x1": 285.72, "y": 236.26, "width": 1.0, "color": "#030505"},
+      {"x0": 325.84, "x1": 505.84, "y": 235.75, "width": 1.0, "color": "#030505"},
+      {"x0": 105.72, "x1": 285.72, "y": 351.62, "width": 1.0, "color": "#030505"},
+      {"x0": 325.84, "x1": 505.84, "y": 351.1, "width": 1.0, "color": "#030505"}
+    ],
+    "text": [
+      {"text": "Mouse", "origin": [296.15, 237.14], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"},
+      {"text": "Macaque", "origin": [292.26, 351.49], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"}
+    ]
+  }
+}

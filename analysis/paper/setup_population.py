@@ -40,6 +40,11 @@ MIN_UNITS, N_DRAWS_CLS, N_DRAWS_FIXED, MIN_PER = 6, 5, 10, 8
 PROP_TI, PROP_TD = 0.25, 0.25   # TI = top quartile, TD = bottom quartile of the index within the neuron group, both species
 N_FIXED = 15                     # the same fixed subset size in both species; sessions with fewer group neurons drop out of the dial (counted)
 assert 'fig_dir' in globals(), 'define fig_dir in the figure notebook before running this setup script'
+# mouse analysis window (paper_figures/windows.py): set MOUSE_WINDOW before running this script; default = the legacy v1-v4 'fig3f' window,
+# so callers that do not set it get the old matrices and the old cache files. The paper notebooks pass windows.PAPER_WINDOW ('pre_2_1').
+if os.path.join(ROOT, 'paper_figures') not in sys.path: sys.path.insert(0, os.path.join(ROOT, 'paper_figures'))
+WIN = __import__('windows')        # (not an import statement: analysis/nulls_labelfree/reuse.py re-runs this file's import lines on their own)
+MOUSE_WINDOW = globals().get('MOUSE_WINDOW', WIN.LEGACY_WINDOW)
 os.makedirs(fig_dir, exist_ok=True)
 CACHE = os.path.join(BASE_DATA_PATH, '_ti_td_snccgp_dial_cache'); os.makedirs(CACHE, exist_ok=True)
 pstr = lambda p: '***' if p < .001 else ('**' if p < .01 else ('*' if p < .05 else f'p={p:.2f}'))
@@ -97,14 +102,15 @@ for mouse, dates in PPC_AVC.items():
 mdf = pd.concat(rows, ignore_index=True); mdf['is_responsive'] = mdf.test_frac_dev > 0.1
 mdf = GC.classify(mdf.rename(columns={c: c.replace('delta_fd_', 'delta_') for c in mdf.columns if c.startswith('delta_fd_')}), 'mouse')   # FDE > 0.10, mixed margin 0.9
 mdf['pass_qc'] = True; mdf['is_choice'] = GC.group_neurons(mdf, 'mouse')
-with open(os.path.join(BASE_DATA_PATH, 'gate0_epoch_cache.pkl'), 'rb') as f: G0 = pickle.load(f)
+G0 = WIN.load_uni(MOUSE_WINDOW)                    # legacy window -> gate0_epoch_cache.pkl itself; otherwise the 00_data_build store (same layout)
 MOUSE = {}
 for sid in mdf.session_id.unique():
     k = sid.replace('_', '/', 1)
     if k not in G0: continue
-    t, X = sn.prepare_session(G0[k], 'fig3f'); g = mdf[mdf.session_id == sid]
+    t, X = sn.prepare_session(G0[k], MOUSE_WINDOW); g = mdf[mdf.session_id == sid]
     if X.shape[1] != len(g): print(sid, 'neuron count mismatch — skipped'); continue
     MOUSE[sid] = dict(X=np.asarray(X, np.float32), y=(t['ch'].to_numpy() > 0).astype(int), ctx=t['context'].to_numpy().astype(int), group=g[g.is_choice].neuron_idx.values.astype(int), animal=g.mouse.iloc[0])
+print(f'mouse window: {MOUSE_WINDOW} ({WIN.describe(MOUSE_WINDOW)})')
 print(f'mouse: {len(MOUSE)} sessions; choice neurons {sum(len(e["group"]) for e in MOUSE.values()):,} of {int(mdf.is_responsive.sum()):,} responsive; per session min {min(len(e["group"]) for e in MOUSE.values())}, median {np.median([len(e["group"]) for e in MOUSE.values()]):.0f}')
 
 # ---- FEF ----
@@ -175,7 +181,8 @@ def run_species(SESS, tag, N, norm='raw'):
     IDX, PCT, cuts = classify(index_table(SESS, tag, norm))
     return dict(IDX=IDX, PCT=PCT, cuts=cuts, N=N, norm=norm)
 
-RES = {'Mouse PPC — choice': run_species(MOUSE, 'mouse', N_FIXED), 'Macaque FEF — hemifield': run_species(FEF, 'fef', N_FIXED)}
+# the mouse index cache file is mouse[_<window>]_raw_index.csv (no suffix for the legacy window)
+RES = {'Mouse PPC — choice': run_species(MOUSE, 'mouse' + WIN.tag(MOUSE_WINDOW), N_FIXED), 'Macaque FEF — hemifield': run_species(FEF, 'fef', N_FIXED)}
 for name, SESS in (('mouse', MOUSE), ('FEF', FEF)): print(f'{name}: sessions with >= {N_FIXED} group neurons: {sum(len(e["group"]) >= N_FIXED for e in SESS.values())} of {len(SESS)}')
 for name, R in RES.items():
     print(f'{name}: cuts (TI >=, TD <=) per index half: ' + ', '.join(f'{h}: ({a:.3f}, {b:.3f})' for h, (a, b) in R['cuts'].items()))

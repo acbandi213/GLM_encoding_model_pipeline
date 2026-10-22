@@ -7,6 +7,7 @@ versions of the same panel share one cell (the function is called once per speci
 
 | notebook | panels from code | data / setup | runtime (cached) |
 |---|---|---|---|
+| `00_data_build.ipynb` | none: builds the aligned mouse data store every figure reads (`windows.py` defines every window) | `neural_activity_windows_dff.npz`, trial tables → `ProcessedData/_paper_data_store/` | ~5 min |
 | `figure_1.ipynb` | none (a–d are schematics) | — | — |
 | `figure_2.ipynb` | c–j | `analysis/paper/setup_fig2.py` | ~10 min |
 | `figure_3.ipynb` | c–g | `setup_glm.py` + `setup_population.py`; GLM refits cached in `analysis/notebooks/example_neurons_cache/` | ~15 min |
@@ -20,6 +21,22 @@ versions of the same panel share one cell (the function is called once per speci
 | `figure_s6.ipynb` | a, b | `setup_coupling.py` + `ti_td_noise_corr.py` (residuals of the stored GLMs, nothing fitted) | ~10 min first run |
 | `figure_s7.ipynb` | b–e (a is a schematic) | `setup_switch.py` (decoders cached in `_updated_figure5_v2_cache`) | ~2 min |
 | `figure_s8.ipynb` | a–n (supplement to Figure 5: robustness, what TI / TD units do) | `multitask_ti_td/ed_compute.py` → `multitask_ti_td/ed_cache/` (no training; ~15 min CPU + ~3 min GPU if the cache is missing) | ~1 min (cached) |
+| `figure_s9.ipynb` | a–e (new in v5: the mouse result in every analysis window) | sandbox on `setup_population.py`, one cache per window, **full** setting | ~1 h first run |
+
+**v4 → v5 (2026-10-22): one mouse window.** Until v4 the mouse index and every Figure 3/4/S4–S7 readout averaged `fig3f` (trial frames
+0–59 + the 2 s before turn onset + ~1 s after it), while Figure 2 and the text used −2 to −1 s before turn onset. From v5 every mouse
+analysis uses **−2 to −1 s before turn onset** (`windows.PAPER_WINDOW = 'pre_2_1'`), built once by `00_data_build.ipynb`. The setup scripts
+(`setup_population.py`, `setup_switch.py`, `ti_td_noise_corr.py`, the sandbox) take the window as a setting whose default is still the legacy
+`fig3f`, so old caches keep their names (sandbox full setting: labels `21d052f8` / readouts `447cc4c5` = v4; `066f0f72` / `ed8664c1` = v5).
+Figures 1, 2, S1–S3 and every macaque number are unchanged. The v4 outputs of the rerun figures are in `figures/old/v4_fig3f_window/`.
+Figure S9 (new) shows the mouse result in seven windows; Figure S8 g is re-targeted to the new data values without rerunning a network
+(`ed_compute.panel_g_retarget`).
+
+**Full-page figures.** The last cell of each notebook calls `figure_layout.assemble('<figure>')`, which places the panel SVGs on a
+612 × 792 pt page laid out like the v4 .ai page (`layouts/<figure>.json`, extracted once by `layouts/extract_layouts.py` and editable by
+hand), draws the panel letters and section dividers, and leaves a dashed box where an Illustrator schematic goes (or embeds
+`<schematic_dir>/<letter>.svg`). Output: `figures/<figure>/<figure>_full.svg`, text kept as text. A panel is drawn at the .ai's scale
+unless that is within ±12 % of 1.0; Figures 4 and S4 come out at ~0.85 because their .ai slots are narrower than the notebook panels.
 
 **v3 → v4 (2026-10-22).** v3 Figures 4 and 5 merged into `figure_4` (v3 5 g, k lesions → `figure_s5`); `figure_rnn` → `figure_5`;
 v3 Figure 6 → `figure_s6`; v3 S5 → `figure_s7`; `figure_s_rnn_multitask` → `figure_s8`; S1, S3 and S4 relettered; S4 c, i are new.

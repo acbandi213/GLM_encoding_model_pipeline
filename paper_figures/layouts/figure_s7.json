@@ -1,0 +1,57 @@
+{
+  "figure": "figure_s7",
+  "source": "Generalization_supp_figures_v4.pdf page 7",
+  "page": {
+    "width": 612.0,
+    "height": 792.0
+  },
+  "panels": {
+    "a": {
+      "label": {"text": "a", "x": 110.39, "y": 275.89, "origin": [110.39, 288.01], "size": 11.45},
+      "kind": "schematic",
+      "content": [122.1, 288.7, 116.5, 100.9],
+      "n_elements": 21
+    },
+    "b": {
+      "label": {"text": "b", "x": 241.78, "y": 275.89, "origin": [241.78, 288.01], "size": 11.45},
+      "kind": "svg",
+      "content": [249.7, 295.9, 139.9, 92.0],
+      "n_elements": 110,
+      "parts": [
+        {"file": "figs7_b_*.svg", "box": [242.47, 288.68, 157.73, 107.5], "how": "figure patch"}
+      ]
+    },
+    "c": {
+      "label": {"text": "c", "x": 398.76, "y": 275.89, "origin": [398.76, 288.01], "size": 11.45},
+      "kind": "svg",
+      "content": [388.0, 291.4, 123.8, 100.1],
+      "n_elements": 88,
+      "parts": [
+        {"file": "figs7_c_*.svg", "box": [400.67, 284.23, 118.57, 114.5], "how": "axes (1 of 1 matched)"}
+      ]
+    },
+    "d": {
+      "label": {"text": "d", "x": 111.0, "y": 396.9, "origin": [111.0, 409.02], "size": 11.45},
+      "kind": "svg",
+      "content": [121.4, 420.0, 110.5, 104.7],
+      "n_elements": 125,
+      "parts": [
+        {"file": "figs7_d_*.svg", "box": [114.23, 407.34, 128.95, 114.67], "how": "figure patch"}
+      ]
+    },
+    "e": {
+      "label": {"text": "e", "x": 242.08, "y": 396.9, "origin": [242.08, 409.02], "size": 11.45},
+      "kind": "svg",
+      "content": [249.7, 413.0, 263.3, 101.8],
+      "n_elements": 296,
+      "parts": [
+        {"file": "figs7_e_switch_timecourse.svg", "box": [242.47, 413.61, 157.73, 107.5], "how": "figure patch"},
+        {"file": "figs7_e_before_after_bars.svg", "box": [395.36, 407.36, 128.95, 114.63], "how": "figure patch"}
+      ]
+    }
+  },
+  "extras": {
+    "rules": [],
+    "text": []
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "figure": "figure_2",
+  "source": "Generalization_main_figures_v4.pdf page 2",
+  "page": {
+    "width": 612.0,
+    "height": 792.0
+  },
+  "panels": {
+    "a": {
+      "label": {"text": "a", "x": 100.77, "y": 158.9, "origin": [100.77, 171.02], "size": 11.45},
+      "kind": "schematic",
+      "content": [114.5, 168.5, 163.6, 100.0],
+      "n_elements": 46
+    },
+    "b": {
+      "label": {"text": "b", "x": 290.99, "y": 158.9, "origin": [290.99, 171.02], "size": 11.45},
+      "kind": "schematic",
+      "content": [300.7, 168.5, 196.1, 97.2],
+      "n_elements": 569
+    },
+    "c": {
+      "label": {"text": "c", "x": 100.77, "y": 279.86, "origin": [100.77, 291.98], "size": 11.45},
+      "kind": "svg",
+      "content": [103.7, 295.6, 188.8, 74.0],
+      "n_elements": 167,
+      "parts": [
+        {"file": "fig2_c_*.svg", "box": [96.5, 288.4, 200.69, 87.86], "how": "content + tight pad (width ratio 1.01, height ratio 1.01)"}
+      ]
+    },
+    "d": {
+      "label": {"text": "d", "x": 292.21, "y": 279.86, "origin": [292.21, 291.98], "size": 11.45},
+      "kind": "svg",
+      "content": [281.2, 284.1, 220.8, 85.5],
+      "n_elements": 294,
+      "parts": [
+        {"file": "fig2_d_*.svg", "box": [274.0, 276.9, 212.83, 87.83], "how": "content + tight pad (width ratio 1.11, height ratio 1.16)"}
+      ]
+    },
+    "e": {
+      "label": {"text": "e", "x": 100.78, "y": 372.9, "origin": [100.78, 385.02], "size": 11.45},
+      "kind": "svg",
+      "content": [104.7, 381.2, 185.3, 67.2],
+      "n_elements": 225,
+      "parts": [
+        {"file": "fig2_e_*.svg", "box": [99.23, 375.69, 207.87, 79.38], "how": "figure patch"}
+      ]
+    },
+    "f": {
+      "label": {"text": "f", "x": 293.73, "y": 372.9, "origin": [293.73, 385.02], "size": 11.45},
+      "kind": "svg",
+      "content": [284.1, 380.4, 211.6, 69.2],
+      "n_elements": 303,
+      "parts": [
+        {"file": "fig2_f_*.svg", "box": [304.17, 374.54, 207.76, 81.68], "how": "figure patch"}
+      ]
+    },
+    "g": {
+      "label": {"text": "g", "x": 100.48, "y": 465.24, "origin": [100.48, 477.36], "size": 11.45},
+      "kind": "svg",
+      "content": [104.0, 481.5, 188.1, 74.7],
+      "n_elements": 160,
+      "parts": [
+        {"file": "fig2_g_*.svg", "box": [96.8, 474.3, 200.69, 88.49], "how": "content + tight pad (width ratio 1.01, height ratio 1.01)"}
+      ]
+    },
+    "h": {
+      "label": {"text": "h", "x": 292.22, "y": 465.24, "origin": [292.22, 477.36], "size": 11.45},
+      "kind": "svg",
+      "content": [282.5, 470.6, 223.2, 85.6],
+      "n_elements": 290,
+      "parts": [
+        {"file": "fig2_h_*.svg", "box": [275.3, 463.4, 212.38, 88.46], "how": "HAND: content + tight pad at scale 1.000 (set)"}
+      ],
+      "hand_corrected": true
+    },
+    "i": {
+      "label": {"text": "i", "x": 102.31, "y": 558.29, "origin": [102.31, 570.41], "size": 11.45},
+      "kind": "svg",
+      "content": [104.7, 570.1, 196.3, 67.2],
+      "n_elements": 215,
+      "parts": [
+        {"file": "fig2_i_*.svg", "box": [99.22, 564.61, 207.89, 79.38], "how": "figure patch"}
+      ]
+    },
+    "j": {
+      "label": {"text": "j", "x": 294.04, "y": 558.29, "origin": [294.04, 570.41], "size": 11.45},
+      "kind": "svg",
+      "content": [283.1, 570.3, 212.6, 68.2],
+      "n_elements": 235,
+      "parts": [
+        {"file": "fig2_j_*.svg", "box": [304.17, 563.46, 207.76, 81.68], "how": "figure patch"}
+      ]
+    }
+  },
+  "extras": {
+    "rules": [
+      {"x0": 104.3, "x1": 284.3, "y": 275.89, "width": 1.0, "color": "#030505"},
+      {"x0": 324.41, "x1": 504.41, "y": 275.37, "width": 1.0, "color": "#030505"},
+      {"x0": 105.17, "x1": 285.17, "y": 461.4, "width": 1.0, "color": "#030505"},
+      {"x0": 325.29, "x1": 505.29, "y": 460.88, "width": 1.0, "color": "#030505"}
+    ],
+    "text": [
+      {"text": "Mouse", "origin": [294.72, 276.77], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"},
+      {"text": "Macaque", "origin": [291.7, 462.27], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"}
+    ]
+  }
+}

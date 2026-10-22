@@ -1,0 +1,46 @@
+{
+  "figure": "figure_1",
+  "source": "Generalization_main_figures_v4.pdf page 1",
+  "page": {
+    "width": 612.0,
+    "height": 792.0
+  },
+  "panels": {
+    "a": {
+      "label": {"text": "a", "x": 47.85, "y": 278.94, "origin": [47.85, 291.06], "size": 11.45},
+      "kind": "schematic",
+      "content": [55.0, 285.2, 288.3, 119.6],
+      "n_elements": 119
+    },
+    "b": {
+      "label": {"text": "b", "x": 356.5, "y": 280.08, "origin": [356.5, 292.2], "size": 11.45},
+      "kind": "schematic",
+      "content": [362.5, 285.4, 208.4, 251.0],
+      "n_elements": 63
+    },
+    "c": {
+      "label": {"text": "c", "x": 47.85, "y": 426.68, "origin": [47.85, 438.8], "size": 11.45},
+      "kind": "schematic",
+      "content": [45.4, 436.4, 306.7, 98.6],
+      "n_elements": 64
+    },
+    "d": {
+      "label": {"text": "d", "x": 463.59, "y": 426.68, "origin": [463.59, 438.8], "size": 11.45},
+      "kind": "schematic",
+      "content": [483.8, 432.0, 81.5, 106.3],
+      "n_elements": 5
+    }
+  },
+  "extras": {
+    "rules": [
+      {"x0": 47.63, "x1": 278.03, "y": 274.9, "width": 1.0, "color": "#030505"},
+      {"x0": 336.14, "x1": 566.54, "y": 274.9, "width": 1.0, "color": "#030505"},
+      {"x0": 47.63, "x1": 278.03, "y": 421.8, "width": 1.0, "color": "#030505"},
+      {"x0": 336.14, "x1": 566.54, "y": 421.79, "width": 1.0, "color": "#030505"}
+    ],
+    "text": [
+      {"text": "Mouse", "origin": [296.58, 276.6], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"},
+      {"text": "Macaque", "origin": [292.69, 423.5], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"}
+    ]
+  }
+}

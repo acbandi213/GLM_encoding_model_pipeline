@@ -1,0 +1,86 @@
+{
+  "figure": "figure_s2",
+  "source": "Generalization_supp_figures_v4.pdf page 2",
+  "page": {
+    "width": 612.0,
+    "height": 792.0
+  },
+  "panels": {
+    "a": {
+      "label": {"text": "a", "x": 142.34, "y": 209.8, "origin": [142.34, 221.92], "size": 11.45},
+      "kind": "svg",
+      "content": [155.1, 217.4, 283.5, 83.2],
+      "n_elements": 570,
+      "parts": [
+        {"file": "figs2_a_*.svg", "box": [147.89, 210.23, 301.55, 97.96], "how": "figure patch"}
+      ]
+    },
+    "b": {
+      "label": {"text": "b", "x": 100.42, "y": 310.13, "origin": [100.42, 322.25], "size": 11.45},
+      "kind": "svg",
+      "content": [113.5, 319.2, 190.9, 67.0],
+      "n_elements": 174,
+      "parts": [
+        {"file": "figs2_b_*.svg", "box": [106.32, 312.06, 208.31, 80.71], "how": ".ai frame with the same aspect ratio, 1.001 x this SVG"}
+      ]
+    },
+    "c": {
+      "label": {"text": "c", "x": 314.85, "y": 310.13, "origin": [314.85, 322.25], "size": 11.45},
+      "kind": "svg",
+      "content": [304.9, 313.8, 87.5, 77.6],
+      "n_elements": 170,
+      "parts": [
+        {"file": "figs2_c_*.svg", "box": [316.3, 306.64, 85.86, 92.35], "how": "figure patch"}
+      ]
+    },
+    "d": {
+      "label": {"text": "d", "x": 403.5, "y": 310.13, "origin": [403.5, 322.25], "size": 11.45},
+      "kind": "svg",
+      "content": [393.0, 313.8, 98.9, 78.5],
+      "n_elements": 146,
+      "parts": [
+        {"file": "figs2_d_*.svg", "box": [403.6, 306.64, 95.44, 92.32], "how": "figure patch"}
+      ]
+    },
+    "e": {
+      "label": {"text": "e", "x": 100.73, "y": 398.74, "origin": [100.73, 410.86], "size": 11.45},
+      "kind": "svg",
+      "content": [126.3, 404.7, 165.8, 78.6],
+      "n_elements": 441,
+      "parts": [
+        {"file": "figs2_e_*.svg", "box": [119.1, 397.5, 179.15, 92.38], "how": "content + tight pad (width ratio 1.01, height ratio 1.01)"}
+      ]
+    },
+    "f": {
+      "label": {"text": "f", "x": 302.8, "y": 398.74, "origin": [302.8, 410.86], "size": 11.45},
+      "kind": "svg",
+      "content": [310.9, 404.8, 156.1, 78.5],
+      "n_elements": 345,
+      "parts": [
+        {"file": "figs2_f_*.svg", "box": [303.7, 397.6, 179.15, 92.38], "how": "content + tight pad (width ratio 0.95, height ratio 1.01)"}
+      ]
+    },
+    "g": {
+      "label": {"text": "g", "x": 126.47, "y": 490.96, "origin": [126.47, 503.08], "size": 11.45},
+      "kind": "svg",
+      "content": [139.1, 501.3, 111.2, 77.7],
+      "n_elements": 360,
+      "parts": [
+        {"file": "figs2_g_*.svg", "box": [131.92, 494.21, 125.77, 92.35], "how": "figure patch"}
+      ]
+    },
+    "h": {
+      "label": {"text": "h", "x": 266.0, "y": 490.96, "origin": [266.0, 503.08], "size": 11.45},
+      "kind": "svg",
+      "content": [273.4, 502.1, 193.2, 75.1],
+      "n_elements": 272,
+      "parts": [
+        {"file": "figs2_h_*.svg", "box": [266.16, 494.99, 207.73, 88.71], "how": "figure patch"}
+      ]
+    }
+  },
+  "extras": {
+    "rules": [],
+    "text": []
+  }
+}

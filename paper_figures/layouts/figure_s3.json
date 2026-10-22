@@ -1,0 +1,115 @@
+{
+  "figure": "figure_s3",
+  "source": "Generalization_supp_figures_v4.pdf page 3",
+  "page": {
+    "width": 612.0,
+    "height": 792.0
+  },
+  "panels": {
+    "a": {
+      "label": {"text": "a", "x": 92.08, "y": 96.62, "origin": [92.08, 108.74], "size": 11.45},
+      "kind": "svg",
+      "content": [93.4, 106.2, 248.0, 94.2],
+      "n_elements": 254,
+      "parts": [
+        {"file": "figs3_a_*.svg", "box": [91.01, 103.81, 168.75, 98.98], "how": "content + tight pad (width ratio 0.50, height ratio 0.33)"}
+      ]
+    },
+    "b": {
+      "label": {"text": "b", "x": 91.78, "y": 201.39, "origin": [91.78, 213.51], "size": 11.45},
+      "kind": "svg",
+      "content": [98.3, 184.7, 227.9, 89.9],
+      "n_elements": 286,
+      "parts": [
+        {"file": "figs3_b_*.svg", "box": [93.54, 179.94, 237.42, 70.48], "how": "HAND: content + tight pad at scale 0.661 (fit into the .ai slot)"}
+      ],
+      "hand_corrected": true
+    },
+    "c": {
+      "label": {"text": "c", "x": 92.08, "y": 283.68, "origin": [92.08, 295.8], "size": 11.45},
+      "kind": "svg",
+      "content": [98.5, 279.5, 234.9, 97.9],
+      "n_elements": 418,
+      "parts": [
+        {"file": "figs3_c_*.svg", "box": [95.28, 276.28, 104.77, 104.33], "how": "HAND: content + tight pad at scale 0.447 (fit into the .ai slot)"}
+      ],
+      "hand_corrected": true
+    },
+    "d": {
+      "label": {"text": "d", "x": 350.85, "y": 96.62, "origin": [350.85, 108.74], "size": 11.45},
+      "kind": "svg",
+      "content": [352.5, 104.1, 172.3, 178.2],
+      "n_elements": 244,
+      "parts": [
+        {"file": "figs3_d_*.svg", "box": [345.27, 107.97, 189.37, 185.99], "how": "axes (1 of 2 matched)"}
+      ]
+    },
+    "e": {
+      "label": {"text": "e", "x": 351.15, "y": 283.68, "origin": [351.15, 295.8], "size": 11.45},
+      "kind": "svg",
+      "content": [359.4, 279.6, 122.0, 94.4],
+      "n_elements": 267,
+      "parts": [
+        {"file": "figs3_e_*.svg", "box": [353.82, 274.02, 133.15, 66.11], "how": "content + tight pad (width ratio 0.77, height ratio 1.33)"}
+      ]
+    },
+    "f": {
+      "label": {"text": "f", "x": 95.14, "y": 393.3, "origin": [95.14, 405.42], "size": 11.45},
+      "kind": "svg",
+      "content": [99.5, 405.4, 242.0, 94.8],
+      "n_elements": 272,
+      "parts": [
+        {"file": "figs3_f_*.svg", "box": [97.39, 403.29, 150.11, 99.03], "how": "content + tight pad (width ratio 0.49, height ratio 0.29)"}
+      ]
+    },
+    "g": {
+      "label": {"text": "g", "x": 93.62, "y": 498.07, "origin": [93.62, 510.19], "size": 11.45},
+      "kind": "svg",
+      "content": [98.3, 471.9, 227.9, 105.4],
+      "n_elements": 306,
+      "parts": [
+        {"file": "figs3_g_*.svg", "box": [93.54, 467.14, 237.42, 70.48], "how": "content + tight pad (width ratio 0.66, height ratio 1.14)"}
+      ]
+    },
+    "h": {
+      "label": {"text": "h", "x": 93.62, "y": 580.35, "origin": [93.62, 592.47], "size": 11.45},
+      "kind": "svg",
+      "content": [98.4, 592.6, 239.7, 74.1],
+      "n_elements": 216,
+      "parts": [
+        {"file": "figs3_h_*.svg", "box": [95.97, 590.17, 80.05, 78.97], "how": "HAND: content + tight pad at scale 0.338 (fit into the .ai slot)"}
+      ],
+      "hand_corrected": true
+    },
+    "i": {
+      "label": {"text": "i", "x": 354.51, "y": 393.3, "origin": [354.51, 405.42], "size": 11.45},
+      "kind": "svg",
+      "content": [352.0, 399.7, 172.0, 179.0],
+      "n_elements": 263,
+      "parts": [
+        {"file": "figs3_i_*.svg", "box": [344.8, 407.04, 196.14, 185.99], "how": "axes (1 of 2 matched)"}
+      ]
+    },
+    "j": {
+      "label": {"text": "j", "x": 354.51, "y": 580.35, "origin": [354.51, 592.47], "size": 11.45},
+      "kind": "svg",
+      "content": [359.0, 575.6, 126.1, 98.0],
+      "n_elements": 213,
+      "parts": [
+        {"file": "figs3_j_*.svg", "box": [355.99, 593.42, 142.94, 85.3], "how": "figure patch"}
+      ]
+    }
+  },
+  "extras": {
+    "rules": [
+      {"x0": 91.13, "x1": 293.67, "y": 90.9, "width": 1.0, "color": "#030505"},
+      {"x0": 333.79, "x1": 531.58, "y": 90.34, "width": 1.0, "color": "#030505"},
+      {"x0": 91.13, "x1": 293.67, "y": 390.14, "width": 1.0, "color": "#030505"},
+      {"x0": 333.79, "x1": 531.58, "y": 389.58, "width": 1.0, "color": "#030505"}
+    ],
+    "text": [
+      {"text": "Mouse", "origin": [304.1, 91.75], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"},
+      {"text": "Macaque", "origin": [300.21, 390.99], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"}
+    ]
+  }
+}

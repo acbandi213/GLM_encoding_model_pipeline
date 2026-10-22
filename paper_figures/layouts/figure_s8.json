@@ -1,0 +1,127 @@
+{
+  "figure": "figure_s8",
+  "source": "Generalization_supp_figures_v4.pdf page 8",
+  "page": {
+    "width": 612.0,
+    "height": 792.0
+  },
+  "panels": {
+    "a": {
+      "label": {"text": "a", "x": 43.18, "y": 83.24, "origin": [43.18, 94.1], "size": 12.0, "ai_origin": [43.18, 94.1]},
+      "kind": "svg",
+      "content": [53.5, 96.2, 225.3, 122.9],
+      "n_elements": 648,
+      "parts": [
+        {"file": "figs8.svg", "box": [37.51, 67.33, 518.74, 668.98], "how": "axes (14 of 28 matched) (whole figure)", "drop_labels": true}
+      ]
+    },
+    "b": {
+      "label": {"text": "b", "x": 295.46, "y": 83.24, "origin": [295.46, 94.1], "size": 12.0, "ai_origin": [295.46, 94.1]},
+      "kind": "svg",
+      "content": [297.3, 88.0, 112.2, 115.9],
+      "n_elements": 82,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    },
+    "c": {
+      "label": {"text": "c", "x": 423.02, "y": 83.24, "origin": [423.02, 94.1], "size": 12.0, "ai_origin": [423.02, 94.1]},
+      "kind": "svg",
+      "content": [418.3, 89.1, 113.7, 114.8],
+      "n_elements": 94,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    },
+    "d": {
+      "label": {"text": "d", "x": 43.18, "y": 224.97, "origin": [43.18, 235.83], "size": 12.0, "ai_origin": [43.18, 235.83]},
+      "kind": "svg",
+      "content": [54.9, 237.9, 107.3, 90.4],
+      "n_elements": 159,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    },
+    "e": {
+      "label": {"text": "e", "x": 170.74, "y": 224.97, "origin": [170.74, 235.83], "size": 12.0, "ai_origin": [170.74, 235.83]},
+      "kind": "svg",
+      "content": [172.5, 237.8, 103.4, 90.5],
+      "n_elements": 88,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    },
+    "f": {
+      "label": {"text": "f", "x": 295.46, "y": 224.97, "origin": [295.46, 235.83], "size": 12.0, "ai_origin": [295.46, 235.83]},
+      "kind": "svg",
+      "content": [290.8, 229.3, 244.1, 107.0],
+      "n_elements": 80,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    },
+    "g": {
+      "label": {"text": "g", "x": 43.18, "y": 343.92, "origin": [43.18, 354.78], "size": 12.0, "ai_origin": [43.18, 354.78]},
+      "kind": "svg",
+      "content": [53.4, 348.4, 226.5, 107.8],
+      "n_elements": 128,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    },
+    "h": {
+      "label": {"text": "h", "x": 295.46, "y": 344.02, "origin": [295.46, 354.88], "size": 12.0, "ai_origin": [295.46, 354.88]},
+      "kind": "svg",
+      "content": [298.7, 348.4, 238.8, 109.3],
+      "n_elements": 161,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    },
+    "i": {
+      "label": {"text": "i", "x": 43.18, "y": 491.43, "origin": [43.18, 502.29], "size": 12.0, "ai_origin": [43.18, 478.29]},
+      "kind": "svg",
+      "content": [44.1, 477.1, 233.9, 99.5],
+      "n_elements": 388,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    },
+    "j": {
+      "label": {"text": "j", "x": 295.46, "y": 491.32, "origin": [295.46, 502.18], "size": 12.0, "ai_origin": [295.46, 478.18]},
+      "kind": "svg",
+      "content": [296.2, 471.8, 245.4, 97.5],
+      "n_elements": 490,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    },
+    "k": {
+      "label": {"text": "k", "x": 43.18, "y": 610.48, "origin": [43.18, 621.34], "size": 12.0, "ai_origin": [43.18, 597.34]},
+      "kind": "svg",
+      "content": [50.7, 599.3, 111.5, 99.4],
+      "n_elements": 36,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    },
+    "l": {
+      "label": {"text": "l", "x": 170.74, "y": 610.48, "origin": [170.74, 621.34], "size": 12.0, "ai_origin": [170.74, 597.34]},
+      "kind": "svg",
+      "content": [158.8, 599.4, 131.1, 99.2],
+      "n_elements": 62,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    },
+    "m": {
+      "label": {"text": "m", "x": 295.46, "y": 610.48, "origin": [295.46, 621.34], "size": 12.0, "ai_origin": [295.46, 597.34]},
+      "kind": "svg",
+      "content": [285.6, 605.2, 101.9, 80.3],
+      "n_elements": 79,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    },
+    "n": {
+      "label": {"text": "n", "x": 423.02, "y": 610.48, "origin": [423.02, 621.34], "size": 12.0, "ai_origin": [423.02, 597.34]},
+      "kind": "svg",
+      "content": [417.8, 600.4, 119.3, 97.6],
+      "n_elements": 184,
+      "parts": [],
+      "note": "drawn by the whole-figure SVG attached to panel a"
+    }
+  },
+  "extras": {
+    "rules": [],
+    "text": []
+  }
+}

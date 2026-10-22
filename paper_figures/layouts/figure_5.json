@@ -1,0 +1,75 @@
+{
+  "figure": "figure_5",
+  "source": "Generalization_main_figures_v4.pdf page 5",
+  "page": {
+    "width": 612.0,
+    "height": 792.0
+  },
+  "panels": {
+    "a": {
+      "label": {"text": "a", "x": 54.86, "y": 139.75, "origin": [54.86, 151.87], "size": 11.45},
+      "kind": "schematic",
+      "content": [63.3, 149.3, 155.8, 200.6],
+      "n_elements": 193
+    },
+    "b": {
+      "label": {"text": "b", "x": 235.07, "y": 139.75, "origin": [235.07, 151.87], "size": 11.45},
+      "kind": "svg",
+      "content": [241.5, 156.8, 314.1, 195.4],
+      "n_elements": 130,
+      "parts": [
+        {"file": "fig5_b_pair_type_matrix.svg", "box": [234.3, 149.62, 210.45, 209.74], "how": "figure patch"},
+        {"file": "fig5_b_pair_type_examples.svg", "box": [456.82, 146.5, 109.44, 213.98], "how": "figure patch"}
+      ]
+    },
+    "c": {
+      "label": {"text": "c", "x": 54.86, "y": 351.84, "origin": [54.86, 363.96], "size": 11.45},
+      "kind": "svg",
+      "content": [59.4, 364.8, 501.6, 111.7],
+      "n_elements": 598,
+      "parts": [
+        {"file": "fig5_c_*.svg", "box": [52.2, 357.6, 430.59, 128.32], "how": "content + tight pad (width ratio 1.21, height ratio 0.98)"}
+      ]
+    },
+    "d": {
+      "label": {"text": "d", "x": 54.57, "y": 479.18, "origin": [54.57, 491.3], "size": 11.45},
+      "kind": "svg",
+      "content": [58.6, 490.5, 106.6, 109.3],
+      "n_elements": 165,
+      "parts": [
+        {"file": "fig5_d_*.svg", "box": [51.4, 483.3, 134.1, 123.6], "how": "content + tight pad (width ratio 0.89, height ratio 1.00)"}
+      ]
+    },
+    "e": {
+      "label": {"text": "e", "x": 181.93, "y": 479.18, "origin": [181.93, 491.3], "size": 11.45},
+      "kind": "svg",
+      "content": [187.6, 498.2, 100.8, 101.6],
+      "n_elements": 66,
+      "parts": [
+        {"file": "fig5_e_*.svg", "box": [180.4, 491.0, 138.34, 115.03], "how": "content + tight pad (width ratio 0.81, height ratio 1.01)"}
+      ]
+    },
+    "f": {
+      "label": {"text": "f", "x": 306.65, "y": 479.18, "origin": [306.65, 491.3], "size": 11.45},
+      "kind": "svg",
+      "content": [309.1, 498.2, 109.2, 110.9],
+      "n_elements": 370,
+      "parts": [
+        {"file": "fig5_f_*.svg", "box": [301.9, 491.0, 141.12, 124.16], "how": "content + tight pad (width ratio 0.86, height ratio 1.01)"}
+      ]
+    },
+    "g": {
+      "label": {"text": "g", "x": 428.64, "y": 479.18, "origin": [428.64, 491.3], "size": 11.45},
+      "kind": "svg",
+      "content": [433.4, 490.5, 116.9, 109.3],
+      "n_elements": 89,
+      "parts": [
+        {"file": "fig5_g_*.svg", "box": [426.2, 483.3, 149.51, 123.66], "how": "content + tight pad (width ratio 0.87, height ratio 1.00)"}
+      ]
+    }
+  },
+  "extras": {
+    "rules": [],
+    "text": []
+  }
+}

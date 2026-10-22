@@ -1,0 +1,46 @@
+{
+  "figure": "figure_s5",
+  "source": "Generalization_supp_figures_v4.pdf page 5",
+  "page": {
+    "width": 612.0,
+    "height": 792.0
+  },
+  "panels": {
+    "a": {
+      "label": {"text": "a", "x": 219.88, "y": 234.67, "origin": [219.88, 246.79], "size": 11.45},
+      "kind": "schematic",
+      "content": [240.6, 242.8, 155.5, 70.0],
+      "n_elements": 66
+    },
+    "b": {
+      "label": {"text": "b", "x": 219.58, "y": 331.24, "origin": [219.58, 343.36], "size": 11.45},
+      "kind": "svg",
+      "content": [229.3, 336.8, 172.3, 92.8],
+      "n_elements": 391,
+      "parts": [
+        {"file": "figs5_b_*.svg", "box": [222.1, 329.6, 196.72, 107.36], "how": "content + tight pad (width ratio 0.95, height ratio 1.00)"}
+      ]
+    },
+    "c": {
+      "label": {"text": "c", "x": 219.88, "y": 443.08, "origin": [219.88, 455.2], "size": 11.45},
+      "kind": "svg",
+      "content": [230.8, 448.6, 168.9, 98.5],
+      "n_elements": 241,
+      "parts": [
+        {"file": "figs5_c_*.svg", "box": [223.6, 441.4, 196.72, 107.36], "how": "content + tight pad (width ratio 0.93, height ratio 1.06)"}
+      ]
+    }
+  },
+  "extras": {
+    "rules": [
+      {"x0": 225.37, "x1": 303.95, "y": 327.62, "width": 1.0, "color": "#030505"},
+      {"x0": 336.9, "x1": 414.6, "y": 327.62, "width": 1.0, "color": "#030505"},
+      {"x0": 225.81, "x1": 304.39, "y": 440.59, "width": 1.0, "color": "#030505"},
+      {"x0": 337.34, "x1": 415.04, "y": 440.59, "width": 1.0, "color": "#030505"}
+    ],
+    "text": [
+      {"text": "Mouse", "origin": [310.06, 329.8], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"},
+      {"text": "Macaque", "origin": [306.6, 442.78], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"}
+    ]
+  }
+}

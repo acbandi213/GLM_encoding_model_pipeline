@@ -1,0 +1,1605 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="612pt" height="792pt" viewBox="0 0 612 792"><title>figure_s9</title><rect x="0" y="0" width="612.000" height="792.000" fill="#ffffff" id="page_background"/><g id="panels"><g id="panel_a"><svg id="fs9_a0_root" x="60.000" y="80.000" width="190.487" height="131.775" viewBox="0 0 190.487 131.775" overflow="visible"><defs>
+  <style type="text/css"> #fs9_a0_root * {stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="fs9_a0_figure_1">
+  <g id="fs9_a0_patch_1">
+   <path d="M 0 131.774966  L 190.486563 131.774966  L 190.486563 -0  L 0 -0  z " style="fill: none"/>
+  </g>
+  <g id="fs9_a0_axes_1">
+   <g id="fs9_a0_patch_2">
+    <path d="M 38.206562 101.518716  L 183.286563 101.518716  L 183.286563 12.814716  L 38.206562 12.814716  z " style="fill: #ffffff"/>
+   </g>
+   <g id="fs9_a0_patch_3">
+    <path d="M 159.106562 97.486716  L 174.581762 97.486716  L 174.581762 90.715418  L 159.106562 90.715418  z " clip-path="url(#fs9_a0_p9242f0bfc4)" style="fill: #9a9a9a"/>
+   </g>
+   <g id="fs9_a0_patch_4">
+    <path d="M 143.631362 85.175265  L 159.106562 85.175265  L 159.106562 78.403968  L 143.631362 78.403968  z " clip-path="url(#fs9_a0_p9242f0bfc4)" style="fill: #9a9a9a"/>
+   </g>
+   <g id="fs9_a0_patch_5">
+    <path d="M 123.998029 72.863815  L 139.473229 72.863815  L 139.473229 66.092517  L 123.998029 66.092517  z " clip-path="url(#fs9_a0_p9242f0bfc4)" style="fill: #9a9a9a"/>
+   </g>
+   <g id="fs9_a0_patch_6">
+    <path d="M 128.156162 60.552365  L 143.631362 60.552365  L 143.631362 53.781067  L 128.156162 53.781067  z " clip-path="url(#fs9_a0_p9242f0bfc4)" style="fill: #1e86b5"/>
+   </g>
+   <g id="fs9_a0_patch_7">
+    <path d="M 112.680962 48.240914  L 159.106562 48.240914  L 159.106562 41.469617  L 112.680962 41.469617  z " clip-path="url(#fs9_a0_p9242f0bfc4)" style="fill: #9a9a9a"/>
+   </g>
+   <g id="fs9_a0_patch_8">
+    <path d="M 44.654562 35.929464  L 105.910562 35.929464  L 105.910562 29.158166  L 44.654562 29.158166  z " clip-path="url(#fs9_a0_p9242f0bfc4)" style="fill: #9a9a9a"/>
+   </g>
+   <g id="fs9_a0_patch_9">
+    <path d="M 128.156162 35.929464  L 159.106562 35.929464  L 159.106562 29.158166  L 128.156162 29.158166  z " clip-path="url(#fs9_a0_p9242f0bfc4)" style="fill: #9a9a9a"/>
+   </g>
+   <g id="fs9_a0_patch_10">
+    <path d="M 159.106562 35.929464  L 174.581762 35.929464  L 174.581762 29.158166  L 159.106562 29.158166  z " clip-path="url(#fs9_a0_p9242f0bfc4)" style="fill: #9a9a9a"/>
+   </g>
+   <g id="fs9_a0_patch_11">
+    <path d="M 59.162562 23.618013  L 105.910562 23.618013  L 105.910562 16.846716  L 59.162562 16.846716  z " clip-path="url(#fs9_a0_p9242f0bfc4)" style="fill: #9a9a9a"/>
+   </g>
+   <g id="fs9_a0_patch_12">
+    <path d="M 132.756563 101.518716  L 132.756563 12.814716  L 143.606562 12.814716  L 143.606562 101.518716  z " clip-path="url(#fs9_a0_p9242f0bfc4)" style="fill: #f26522; opacity: 0.2"/>
+   </g>
+   <g id="fs9_a0_matplotlib.axis_1">
+    <g id="fs9_a0_xtick_1">
+     <g id="fs9_a0_line2d_1">
+      <defs>
+       <path id="fs9_a0_m48e1eda3a5" d="M 0 0  L 0 3.5  " style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#fs9_a0_m48e1eda3a5" x="62.386562" y="101.518716" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_a0_text_1">
+      <text style="font: 6px 'Arial'; text-anchor: middle" x="62.386562" y="112.813403" transform="rotate(-0 62.386562 112.813403)">−6</text>
+     </g>
+    </g>
+    <g id="fs9_a0_xtick_2">
+     <g id="fs9_a0_line2d_2">
+      <g>
+       <use xlink:href="#fs9_a0_m48e1eda3a5" x="94.626562" y="101.518716" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_a0_text_2">
+      <text style="font: 6px 'Arial'; text-anchor: middle" x="94.626562" y="112.813403" transform="rotate(-0 94.626562 112.813403)">−4</text>
+     </g>
+    </g>
+    <g id="fs9_a0_xtick_3">
+     <g id="fs9_a0_line2d_3">
+      <g>
+       <use xlink:href="#fs9_a0_m48e1eda3a5" x="126.866562" y="101.518716" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_a0_text_3">
+      <text style="font: 6px 'Arial'; text-anchor: middle" x="126.866562" y="112.813403" transform="rotate(-0 126.866562 112.813403)">−2</text>
+     </g>
+    </g>
+    <g id="fs9_a0_xtick_4">
+     <g id="fs9_a0_line2d_4">
+      <g>
+       <use xlink:href="#fs9_a0_m48e1eda3a5" x="159.106562" y="101.518716" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_a0_text_4">
+      <text style="font: 6px 'Arial'; text-anchor: middle" x="159.106562" y="112.813403" transform="rotate(-0 159.106562 112.813403)">0</text>
+     </g>
+    </g>
+    <g id="fs9_a0_text_5">
+     <text style="font: 7px 'Arial'; text-anchor: middle" x="110.746563" y="123.101685" transform="rotate(-0 110.746563 123.101685)">Time from turn onset (s)</text>
+    </g>
+   </g>
+   <g id="fs9_a0_matplotlib.axis_2">
+    <g id="fs9_a0_ytick_1">
+     <g id="fs9_a0_line2d_5">
+      <defs>
+       <path id="fs9_a0_m52e1838bfc" d="M 0 0  L -3.5 0  " style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#fs9_a0_m52e1838bfc" x="38.206562" y="94.101067" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_a0_text_6">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="31.206562" y="96.248411" transform="rotate(-0 31.206562 96.248411)">0–+1 s</text>
+     </g>
+    </g>
+    <g id="fs9_a0_ytick_2">
+     <g id="fs9_a0_line2d_6">
+      <g>
+       <use xlink:href="#fs9_a0_m52e1838bfc" x="38.206562" y="81.789617" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_a0_text_7">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="31.206562" y="83.93696" transform="rotate(-0 31.206562 83.93696)">−1–0 s</text>
+     </g>
+    </g>
+    <g id="fs9_a0_ytick_3">
+     <g id="fs9_a0_line2d_7">
+      <g>
+       <use xlink:href="#fs9_a0_m52e1838bfc" x="38.206562" y="69.478166" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_a0_text_8">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="31.206562" y="71.590354" transform="rotate(-0 31.206562 71.590354)">pre-entry</text>
+     </g>
+    </g>
+    <g id="fs9_a0_ytick_4">
+     <g id="fs9_a0_line2d_8">
+      <g>
+       <use xlink:href="#fs9_a0_m52e1838bfc" x="38.206562" y="57.166716" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_a0_text_9">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="31.206562" y="59.31406" transform="rotate(-0 31.206562 59.31406)">−2–−1 s</text>
+     </g>
+    </g>
+    <g id="fs9_a0_ytick_5">
+     <g id="fs9_a0_line2d_9">
+      <g>
+       <use xlink:href="#fs9_a0_m52e1838bfc" x="38.206562" y="44.855265" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_a0_text_10">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="31.206562" y="47.002609" transform="rotate(-0 31.206562 47.002609)">−3–0 s</text>
+     </g>
+    </g>
+    <g id="fs9_a0_ytick_6">
+     <g id="fs9_a0_line2d_10">
+      <g>
+       <use xlink:href="#fs9_a0_m52e1838bfc" x="38.206562" y="32.543815" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_a0_text_11">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="31.206562" y="34.691159" transform="rotate(-0 31.206562 34.691159)">v1–v4</text>
+     </g>
+    </g>
+    <g id="fs9_a0_ytick_7">
+     <g id="fs9_a0_line2d_11">
+      <g>
+       <use xlink:href="#fs9_a0_m52e1838bfc" x="38.206562" y="20.232365" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_a0_text_12">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="31.206562" y="22.379708" transform="rotate(-0 31.206562 22.379708)">cue</text>
+     </g>
+    </g>
+   </g>
+   <g id="fs9_a0_line2d_12">
+    <path d="M 139.473229 101.518716  L 139.473229 12.814716  " clip-path="url(#fs9_a0_p9242f0bfc4)" style="fill: none; stroke: #f26522; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="fs9_a0_line2d_13">
+    <path d="M 159.106562 101.518716  L 159.106562 12.814716  " clip-path="url(#fs9_a0_p9242f0bfc4)" style="fill: none; stroke-dasharray: 2.22,0.96; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.6"/>
+   </g>
+   <g id="fs9_a0_patch_13">
+    <path d="M 38.206562 101.518716  L 38.206562 12.814716  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="fs9_a0_patch_14">
+    <path d="M 38.206562 101.518716  L 183.286563 101.518716  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="fs9_a0_text_13">
+    <text style="fill: #f26522; font: 5.5px 'Arial'; text-anchor: middle" x="139.473229" y="11.072344" transform="rotate(-0 139.473229 11.072344)">turn entry</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="fs9_a0_p9242f0bfc4">
+   <rect x="38.206562" y="12.814716" width="145.08" height="88.704"/>
+  </clipPath>
+ </defs>
+</svg></g><g id="panel_b"><svg id="fs9_b0_root" x="320.000" y="80.000" width="174.229" height="131.886" viewBox="0 0 174.229 131.886" overflow="visible"><defs>
+  <style type="text/css"> #fs9_b0_root * {stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="fs9_b0_figure_1">
+  <g id="fs9_b0_patch_1">
+   <path d="M 0 131.885894  L 174.229062 131.885894  L 174.229062 0  L 0 0  z " style="fill: none"/>
+  </g>
+  <g id="fs9_b0_axes_1">
+   <g id="fs9_b0_patch_2">
+    <path d="M 33.109063 98.051344  L 167.029062 98.051344  L 167.029062 9.347344  L 33.109063 9.347344  z " style="fill: #ffffff"/>
+   </g>
+   <g id="fs9_b0_matplotlib.axis_1">
+    <g id="fs9_b0_xtick_1">
+     <g id="fs9_b0_line2d_1">
+      <defs>
+       <path id="fs9_b0_m13f21ca2db" d="M 0 0  L 0 3.5  " style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#fs9_b0_m13f21ca2db" x="39.196335" y="98.051344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_1">
+      <text style="font: 6px 'Arial'" transform="translate(31.019767 114.55903) rotate(-40)">cue</text>
+     </g>
+    </g>
+    <g id="fs9_b0_xtick_2">
+     <g id="fs9_b0_line2d_2">
+      <g>
+       <use xlink:href="#fs9_b0_m13f21ca2db" x="59.487244" y="98.051344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_2">
+      <text style="font: 6px 'Arial'" transform="translate(46.456588 118.632094) rotate(-40)">v1–v4</text>
+     </g>
+    </g>
+    <g id="fs9_b0_xtick_3">
+     <g id="fs9_b0_line2d_3">
+      <g>
+       <use xlink:href="#fs9_b0_m13f21ca2db" x="79.778153" y="98.051344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_3">
+      <text style="font: 6px 'Arial'" transform="translate(65.084223 120.027747) rotate(-40)">−3–0 s</text>
+     </g>
+    </g>
+    <g id="fs9_b0_xtick_4">
+     <g id="fs9_b0_line2d_4">
+      <g>
+       <use xlink:href="#fs9_b0_m13f21ca2db" x="100.069063" y="98.051344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_4">
+      <text style="font: 6px 'Arial'" transform="translate(82.690625 122.280315) rotate(-40)">−2–−1 s</text>
+     </g>
+    </g>
+    <g id="fs9_b0_xtick_5">
+     <g id="fs9_b0_line2d_5">
+      <g>
+       <use xlink:href="#fs9_b0_m13f21ca2db" x="120.359972" y="98.051344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_5">
+      <text style="font: 6px 'Arial'" transform="translate(101.158158 123.718524) rotate(-40)">pre-entry</text>
+     </g>
+    </g>
+    <g id="fs9_b0_xtick_6">
+     <g id="fs9_b0_line2d_6">
+      <g>
+       <use xlink:href="#fs9_b0_m13f21ca2db" x="140.650881" y="98.051344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_6">
+      <text style="font: 6px 'Arial'" transform="translate(125.95695 120.027747) rotate(-40)">−1–0 s</text>
+     </g>
+    </g>
+    <g id="fs9_b0_xtick_7">
+     <g id="fs9_b0_line2d_7">
+      <g>
+       <use xlink:href="#fs9_b0_m13f21ca2db" x="160.94179" y="98.051344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_7">
+      <text style="font: 6px 'Arial'" transform="translate(146.247859 120.027747) rotate(-40)">0–+1 s</text>
+     </g>
+    </g>
+   </g>
+   <g id="fs9_b0_matplotlib.axis_2">
+    <g id="fs9_b0_ytick_1">
+     <g id="fs9_b0_line2d_8">
+      <defs>
+       <path id="fs9_b0_me3aaa0d1c6" d="M 0 0  L -3.5 0  " style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#fs9_b0_me3aaa0d1c6" x="33.109063" y="89.987344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_8">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="26.109063" y="92.134688" transform="rotate(-0 26.109063 92.134688)">0.5</text>
+     </g>
+    </g>
+    <g id="fs9_b0_ytick_2">
+     <g id="fs9_b0_line2d_9">
+      <g>
+       <use xlink:href="#fs9_b0_me3aaa0d1c6" x="33.109063" y="73.859344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_9">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="26.109063" y="76.006687" transform="rotate(-0 26.109063 76.006687)">0.6</text>
+     </g>
+    </g>
+    <g id="fs9_b0_ytick_3">
+     <g id="fs9_b0_line2d_10">
+      <g>
+       <use xlink:href="#fs9_b0_me3aaa0d1c6" x="33.109063" y="57.731344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_10">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="26.109063" y="59.878688" transform="rotate(-0 26.109063 59.878688)">0.7</text>
+     </g>
+    </g>
+    <g id="fs9_b0_ytick_4">
+     <g id="fs9_b0_line2d_11">
+      <g>
+       <use xlink:href="#fs9_b0_me3aaa0d1c6" x="33.109063" y="41.603344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_11">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="26.109063" y="43.750688" transform="rotate(-0 26.109063 43.750688)">0.8</text>
+     </g>
+    </g>
+    <g id="fs9_b0_ytick_5">
+     <g id="fs9_b0_line2d_12">
+      <g>
+       <use xlink:href="#fs9_b0_me3aaa0d1c6" x="33.109063" y="25.475344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_12">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="26.109063" y="27.622688" transform="rotate(-0 26.109063 27.622688)">0.9</text>
+     </g>
+    </g>
+    <g id="fs9_b0_ytick_6">
+     <g id="fs9_b0_line2d_13">
+      <g>
+       <use xlink:href="#fs9_b0_me3aaa0d1c6" x="33.109063" y="9.347344" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_b0_text_13">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="26.109063" y="11.494688" transform="rotate(-0 26.109063 11.494688)">1.0</text>
+     </g>
+    </g>
+    <g id="fs9_b0_text_14">
+     <text style="font: 7px 'Arial'; text-anchor: middle" x="12.295781" y="53.699344" transform="rotate(-90 12.295781 53.699344)">Choice decoding acc.</text>
+    </g>
+   </g>
+   <g id="fs9_b0_LineCollection_1">
+    <path d="M 39.196335 56.017389  L 39.196335 49.906708  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    <path d="M 59.487244 22.278428  L 59.487244 18.648698  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    <path d="M 79.778153 22.173737  L 79.778153 19.095378  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    <path d="M 100.069063 27.074525  L 100.069063 23.632414  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    <path d="M 120.359972 34.08244  L 120.359972 29.722916  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    <path d="M 140.650881 18.073599  L 140.650881 15.15909  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    <path d="M 160.94179 14.33784  L 160.94179 12.729824  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_b0_LineCollection_2">
+    <path d="M 39.196335 67.061579  L 39.196335 61.411072  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    <path d="M 59.487244 30.201069  L 59.487244 25.286579  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    <path d="M 79.778153 31.17722  L 79.778153 26.4995  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    <path d="M 100.069063 39.404652  L 100.069063 34.25665  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    <path d="M 120.359972 46.172437  L 120.359972 40.671276  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    <path d="M 140.650881 24.966866  L 140.650881 20.703389  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    <path d="M 160.94179 20.306734  L 160.94179 17.384941  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_b0_LineCollection_3">
+    <path d="M 39.196335 53.177263  L 39.196335 46.62277  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    <path d="M 59.487244 27.71998  L 59.487244 24.867572  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    <path d="M 79.778153 14.603522  L 79.778153 12.200764  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    <path d="M 100.069063 18.666838  L 100.069063 15.709385  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    <path d="M 120.359972 25.814377  L 120.359972 22.653405  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    <path d="M 140.650881 13.314229  L 140.650881 10.981381  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    <path d="M 160.94179 39.261188  L 160.94179 30.582181  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_b0_LineCollection_4">
+    <path d="M 39.196335 54.206551  L 39.196335 47.922345  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    <path d="M 59.487244 30.456172  L 59.487244 27.212309  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    <path d="M 79.778153 18.488075  L 79.778153 15.585703  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    <path d="M 100.069063 22.85044  L 100.069063 19.45799  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    <path d="M 120.359972 27.881892  L 120.359972 24.525285  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    <path d="M 140.650881 16.118092  L 140.650881 12.874506  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    <path d="M 160.94179 42.77968  L 160.94179 33.708938  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_b0_line2d_14">
+    <path d="M 33.109063 89.987344  L 167.029062 89.987344  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke-dasharray: 0.6,0.99; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.6"/>
+   </g>
+   <g id="fs9_b0_line2d_15">
+    <path d="M 39.196335 52.962048  L 59.487244 20.463563  L 79.778153 20.634558  L 100.069063 25.35347  L 120.359972 31.902678  L 140.650881 16.616345  L 160.94179 13.533832  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: square"/>
+    <defs>
+     <path id="fs9_b0_m3083e43911" d="M 0 1.5  C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066  C 1.341951 0.77937 1.5 0.397805 1.5 0  C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066  C 0.77937 -1.341951 0.397805 -1.5 0 -1.5  C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066  C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0  C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066  C -0.77937 1.341951 -0.397805 1.5 0 1.5  z " style="stroke: #000000"/>
+    </defs>
+    <g clip-path="url(#fs9_b0_pce66ceb6c6)">
+     <use xlink:href="#fs9_b0_m3083e43911" x="39.196335" y="52.962048" style="fill: #ffffff; stroke: #000000"/>
+     <use xlink:href="#fs9_b0_m3083e43911" x="59.487244" y="20.463563" style="fill: #ffffff; stroke: #000000"/>
+     <use xlink:href="#fs9_b0_m3083e43911" x="79.778153" y="20.634558" style="fill: #ffffff; stroke: #000000"/>
+     <use xlink:href="#fs9_b0_m3083e43911" x="100.069063" y="25.35347" style="fill: #ffffff; stroke: #000000"/>
+     <use xlink:href="#fs9_b0_m3083e43911" x="120.359972" y="31.902678" style="fill: #ffffff; stroke: #000000"/>
+     <use xlink:href="#fs9_b0_m3083e43911" x="140.650881" y="16.616345" style="fill: #ffffff; stroke: #000000"/>
+     <use xlink:href="#fs9_b0_m3083e43911" x="160.94179" y="13.533832" style="fill: #ffffff; stroke: #000000"/>
+    </g>
+   </g>
+   <g id="fs9_b0_line2d_16">
+    <path d="M 39.196335 64.236325  L 59.487244 27.743824  L 79.778153 28.83836  L 100.069063 36.830651  L 120.359972 43.421856  L 140.650881 22.835128  L 160.94179 18.845838  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: square"/>
+    <defs>
+     <path id="fs9_b0_mcaa856b6c2" d="M 0 1.5  C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066  C 1.341951 0.77937 1.5 0.397805 1.5 0  C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066  C 0.77937 -1.341951 0.397805 -1.5 0 -1.5  C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066  C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0  C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066  C -0.77937 1.341951 -0.397805 1.5 0 1.5  z " style="stroke: #000000"/>
+    </defs>
+    <g clip-path="url(#fs9_b0_pce66ceb6c6)">
+     <use xlink:href="#fs9_b0_mcaa856b6c2" x="39.196335" y="64.236325" style="stroke: #000000"/>
+     <use xlink:href="#fs9_b0_mcaa856b6c2" x="59.487244" y="27.743824" style="stroke: #000000"/>
+     <use xlink:href="#fs9_b0_mcaa856b6c2" x="79.778153" y="28.83836" style="stroke: #000000"/>
+     <use xlink:href="#fs9_b0_mcaa856b6c2" x="100.069063" y="36.830651" style="stroke: #000000"/>
+     <use xlink:href="#fs9_b0_mcaa856b6c2" x="120.359972" y="43.421856" style="stroke: #000000"/>
+     <use xlink:href="#fs9_b0_mcaa856b6c2" x="140.650881" y="22.835128" style="stroke: #000000"/>
+     <use xlink:href="#fs9_b0_mcaa856b6c2" x="160.94179" y="18.845838" style="stroke: #000000"/>
+    </g>
+   </g>
+   <g id="fs9_b0_line2d_17">
+    <path d="M 39.196335 49.900016  L 59.487244 26.293776  L 79.778153 13.402143  L 100.069063 17.188111  L 120.359972 24.233891  L 140.650881 12.147805  L 160.94179 34.921685  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8; stroke-linecap: square"/>
+    <defs>
+     <path id="fs9_b0_meb005bb0ac" d="M 0 1.5  C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066  C 1.341951 0.77937 1.5 0.397805 1.5 0  C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066  C 0.77937 -1.341951 0.397805 -1.5 0 -1.5  C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066  C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0  C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066  C -0.77937 1.341951 -0.397805 1.5 0 1.5  z " style="stroke: #f26522"/>
+    </defs>
+    <g clip-path="url(#fs9_b0_pce66ceb6c6)">
+     <use xlink:href="#fs9_b0_meb005bb0ac" x="39.196335" y="49.900016" style="fill: #ffffff; stroke: #f26522"/>
+     <use xlink:href="#fs9_b0_meb005bb0ac" x="59.487244" y="26.293776" style="fill: #ffffff; stroke: #f26522"/>
+     <use xlink:href="#fs9_b0_meb005bb0ac" x="79.778153" y="13.402143" style="fill: #ffffff; stroke: #f26522"/>
+     <use xlink:href="#fs9_b0_meb005bb0ac" x="100.069063" y="17.188111" style="fill: #ffffff; stroke: #f26522"/>
+     <use xlink:href="#fs9_b0_meb005bb0ac" x="120.359972" y="24.233891" style="fill: #ffffff; stroke: #f26522"/>
+     <use xlink:href="#fs9_b0_meb005bb0ac" x="140.650881" y="12.147805" style="fill: #ffffff; stroke: #f26522"/>
+     <use xlink:href="#fs9_b0_meb005bb0ac" x="160.94179" y="34.921685" style="fill: #ffffff; stroke: #f26522"/>
+    </g>
+   </g>
+   <g id="fs9_b0_line2d_18">
+    <path d="M 39.196335 51.064448  L 59.487244 28.83424  L 79.778153 17.036889  L 100.069063 21.154215  L 120.359972 26.203588  L 140.650881 14.496299  L 160.94179 38.244309  " clip-path="url(#fs9_b0_pce66ceb6c6)" style="fill: none; stroke: #f26522; stroke-width: 0.8; stroke-linecap: square"/>
+    <defs>
+     <path id="fs9_b0_mf0aff59385" d="M 0 1.5  C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066  C 1.341951 0.77937 1.5 0.397805 1.5 0  C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066  C 0.77937 -1.341951 0.397805 -1.5 0 -1.5  C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066  C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0  C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066  C -0.77937 1.341951 -0.397805 1.5 0 1.5  z " style="stroke: #f26522"/>
+    </defs>
+    <g clip-path="url(#fs9_b0_pce66ceb6c6)">
+     <use xlink:href="#fs9_b0_mf0aff59385" x="39.196335" y="51.064448" style="fill: #f26522; stroke: #f26522"/>
+     <use xlink:href="#fs9_b0_mf0aff59385" x="59.487244" y="28.83424" style="fill: #f26522; stroke: #f26522"/>
+     <use xlink:href="#fs9_b0_mf0aff59385" x="79.778153" y="17.036889" style="fill: #f26522; stroke: #f26522"/>
+     <use xlink:href="#fs9_b0_mf0aff59385" x="100.069063" y="21.154215" style="fill: #f26522; stroke: #f26522"/>
+     <use xlink:href="#fs9_b0_mf0aff59385" x="120.359972" y="26.203588" style="fill: #f26522; stroke: #f26522"/>
+     <use xlink:href="#fs9_b0_mf0aff59385" x="140.650881" y="14.496299" style="fill: #f26522; stroke: #f26522"/>
+     <use xlink:href="#fs9_b0_mf0aff59385" x="160.94179" y="38.244309" style="fill: #f26522; stroke: #f26522"/>
+    </g>
+   </g>
+   <g id="fs9_b0_patch_3">
+    <path d="M 33.109063 98.051344  L 33.109063 9.347344  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="fs9_b0_patch_4">
+    <path d="M 33.109063 98.051344  L 167.029062 98.051344  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="fs9_b0_legend_1">
+    <g id="fs9_b0_LineCollection_5">
+     <path d="M 59.775937 86.11775  L 59.775937 81.11775  " style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    </g>
+    <g id="fs9_b0_line2d_19">
+     <path d="M 54.775937 83.61775  L 64.775937 83.61775  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: square"/>
+    </g>
+    <g id="fs9_b0_line2d_20">
+     <g>
+      <use xlink:href="#fs9_b0_m3083e43911" x="59.775937" y="83.61775" style="fill: #ffffff; stroke: #000000"/>
+     </g>
+    </g>
+    <g id="fs9_b0_text_15">
+     <text style="font: 5px 'Arial'; text-anchor: start" x="68.775937" y="85.36775" transform="rotate(-0 68.775937 85.36775)">neurons, within</text>
+    </g>
+    <g id="fs9_b0_LineCollection_6">
+     <path d="M 59.775937 93.190406  L 59.775937 88.190406  " style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+    </g>
+    <g id="fs9_b0_line2d_21">
+     <path d="M 54.775937 90.690406  L 64.775937 90.690406  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linecap: square"/>
+    </g>
+    <g id="fs9_b0_line2d_22">
+     <g>
+      <use xlink:href="#fs9_b0_mcaa856b6c2" x="59.775937" y="90.690406" style="stroke: #000000"/>
+     </g>
+    </g>
+    <g id="fs9_b0_text_16">
+     <text style="font: 5px 'Arial'; text-anchor: start" x="68.775937" y="92.440406" transform="rotate(-0 68.775937 92.440406)">neurons, across</text>
+    </g>
+    <g id="fs9_b0_LineCollection_7">
+     <path d="M 119.347031 86.11775  L 119.347031 81.11775  " style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    </g>
+    <g id="fs9_b0_line2d_23">
+     <path d="M 114.347031 83.61775  L 124.347031 83.61775  " style="fill: none; stroke: #f26522; stroke-width: 0.8; stroke-linecap: square"/>
+    </g>
+    <g id="fs9_b0_line2d_24">
+     <g>
+      <use xlink:href="#fs9_b0_meb005bb0ac" x="119.347031" y="83.61775" style="fill: #ffffff; stroke: #f26522"/>
+     </g>
+    </g>
+    <g id="fs9_b0_text_17">
+     <text style="font: 5px 'Arial'; text-anchor: start" x="128.347031" y="85.36775" transform="rotate(-0 128.347031 85.36775)">running, within</text>
+    </g>
+    <g id="fs9_b0_LineCollection_8">
+     <path d="M 119.347031 93.249  L 119.347031 88.249  " style="fill: none; stroke: #f26522; stroke-width: 0.8"/>
+    </g>
+    <g id="fs9_b0_line2d_25">
+     <path d="M 114.347031 90.749  L 124.347031 90.749  " style="fill: none; stroke: #f26522; stroke-width: 0.8; stroke-linecap: square"/>
+    </g>
+    <g id="fs9_b0_line2d_26">
+     <g>
+      <use xlink:href="#fs9_b0_mf0aff59385" x="119.347031" y="90.749" style="fill: #f26522; stroke: #f26522"/>
+     </g>
+    </g>
+    <g id="fs9_b0_text_18">
+     <text style="font: 5px 'Arial'; text-anchor: start" x="128.347031" y="92.499" transform="rotate(-0 128.347031 92.499)">running, across</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="fs9_b0_pce66ceb6c6">
+   <rect x="33.109063" y="9.347344" width="133.92" height="88.704"/>
+  </clipPath>
+ </defs>
+</svg></g><g id="panel_c"><svg id="fs9_c0_root" x="60.000" y="260.000" width="211.706" height="129.739" viewBox="0 0 211.706 129.739" overflow="visible"><defs>
+  <style type="text/css"> #fs9_c0_root * {stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="fs9_c0_figure_1">
+  <g id="fs9_c0_patch_1">
+   <path d="M 0 129.73855  L 211.706094 129.73855  L 211.706094 0  L 0 0  z " style="fill: none"/>
+  </g>
+  <g id="fs9_c0_axes_1">
+   <g id="fs9_c0_patch_2">
+    <path d="M 36.360313 95.904  L 170.280312 95.904  L 170.280312 7.2  L 36.360313 7.2  z " style="fill: #ffffff"/>
+   </g>
+   <g id="fs9_c0_patch_3">
+    <path d="M 94.706247 95.904  L 94.706247 7.2  L 111.934378 7.2  L 111.934378 95.904  z " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: #eeeeee"/>
+   </g>
+   <g id="fs9_c0_matplotlib.axis_1">
+    <g id="fs9_c0_xtick_1">
+     <g id="fs9_c0_line2d_1">
+      <defs>
+       <path id="fs9_c0_m7c04f66f85" d="M 0 0  L 0 3.5  " style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#fs9_c0_m7c04f66f85" x="45.893211" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_c0_text_1">
+      <text style="font: 6px 'Arial'" transform="translate(37.716643 112.411686) rotate(-40)">cue</text>
+     </g>
+    </g>
+    <g id="fs9_c0_xtick_2">
+     <g id="fs9_c0_line2d_2">
+      <g>
+       <use xlink:href="#fs9_c0_m7c04f66f85" x="65.035578" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_c0_text_2">
+      <text style="font: 6px 'Arial'" transform="translate(52.004922 116.48475) rotate(-40)">v1–v4</text>
+     </g>
+    </g>
+    <g id="fs9_c0_xtick_3">
+     <g id="fs9_c0_line2d_3">
+      <g>
+       <use xlink:href="#fs9_c0_m7c04f66f85" x="84.177945" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_c0_text_3">
+      <text style="font: 6px 'Arial'" transform="translate(69.484015 117.880403) rotate(-40)">−3–0 s</text>
+     </g>
+    </g>
+    <g id="fs9_c0_xtick_4">
+     <g id="fs9_c0_line2d_4">
+      <g>
+       <use xlink:href="#fs9_c0_m7c04f66f85" x="103.320312" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_c0_text_4">
+      <text style="font: 6px 'Arial'" transform="translate(85.941875 120.132972) rotate(-40)">−2–−1 s</text>
+     </g>
+    </g>
+    <g id="fs9_c0_xtick_5">
+     <g id="fs9_c0_line2d_5">
+      <g>
+       <use xlink:href="#fs9_c0_m7c04f66f85" x="122.46268" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_c0_text_5">
+      <text style="font: 6px 'Arial'" transform="translate(103.260866 121.57118) rotate(-40)">pre-entry</text>
+     </g>
+    </g>
+    <g id="fs9_c0_xtick_6">
+     <g id="fs9_c0_line2d_6">
+      <g>
+       <use xlink:href="#fs9_c0_m7c04f66f85" x="141.605047" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_c0_text_6">
+      <text style="font: 6px 'Arial'" transform="translate(126.911116 117.880403) rotate(-40)">−1–0 s</text>
+     </g>
+    </g>
+    <g id="fs9_c0_xtick_7">
+     <g id="fs9_c0_line2d_7">
+      <g>
+       <use xlink:href="#fs9_c0_m7c04f66f85" x="160.747414" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_c0_text_7">
+      <text style="font: 6px 'Arial'" transform="translate(146.053483 117.880403) rotate(-40)">0–+1 s</text>
+     </g>
+    </g>
+   </g>
+   <g id="fs9_c0_matplotlib.axis_2">
+    <g id="fs9_c0_ytick_1">
+     <g id="fs9_c0_line2d_8">
+      <defs>
+       <path id="fs9_c0_m17f037b7f0" d="M 0 0  L -3.5 0  " style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#fs9_c0_m17f037b7f0" x="36.360313" y="82.257231" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_c0_text_8">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="29.360313" y="84.404575" transform="rotate(-0 29.360313 84.404575)">0.50</text>
+     </g>
+    </g>
+    <g id="fs9_c0_ytick_2">
+     <g id="fs9_c0_line2d_9">
+      <g>
+       <use xlink:href="#fs9_c0_m17f037b7f0" x="36.360313" y="48.140308" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_c0_text_9">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="29.360313" y="50.287651" transform="rotate(-0 29.360313 50.287651)">0.75</text>
+     </g>
+    </g>
+    <g id="fs9_c0_ytick_3">
+     <g id="fs9_c0_line2d_10">
+      <g>
+       <use xlink:href="#fs9_c0_m17f037b7f0" x="36.360313" y="14.023385" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_c0_text_10">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="29.360313" y="16.170728" transform="rotate(-0 29.360313 16.170728)">1.00</text>
+     </g>
+    </g>
+    <g id="fs9_c0_text_11">
+     <text style="font: 7px 'Arial'; text-anchor: middle" x="12.210469" y="51.552" transform="rotate(-90 12.210469 51.552)">Across-task decoding acc.</text>
+    </g>
+   </g>
+   <g id="fs9_c0_LineCollection_1">
+    <path d="M 42.447585 80.473202  L 42.447585 77.267304  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_2">
+    <path d="M 45.893211 69.850033  L 45.893211 66.257449  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_3">
+    <path d="M 49.338837 59.833  L 49.338837 54.698933  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_4">
+    <path d="M 61.589952 78.381207  L 61.589952 75.357875  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_5">
+    <path d="M 65.035578 45.128351  L 65.035578 40.158505  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_6">
+    <path d="M 68.481204 28.692593  L 68.481204 25.262252  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_7">
+    <path d="M 80.732319 82.618372  L 80.732319 78.375951  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_8">
+    <path d="M 84.177945 44.595487  L 84.177945 39.878317  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_9">
+    <path d="M 87.623572 28.984862  L 87.623572 25.838732  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_10">
+    <path d="M 99.874686 84.389346  L 99.874686 80.290917  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_11">
+    <path d="M 103.320312 52.082244  L 103.320312 47.436028  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_12">
+    <path d="M 106.765939 36.712842  L 106.765939 33.041616  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_13">
+    <path d="M 119.017053 84.057155  L 119.017053 79.466762  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_14">
+    <path d="M 122.46268 55.771558  L 122.46268 50.904408  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_15">
+    <path d="M 125.908306 40.518671  L 125.908306 36.472403  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_16">
+    <path d="M 138.159421 81.183815  L 138.159421 77.421837  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_17">
+    <path d="M 141.605047 38.706893  L 141.605047 33.65249  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_18">
+    <path d="M 145.050673 24.752917  L 145.050673 21.792349  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_19">
+    <path d="M 157.301788 74.389702  L 157.301788 71.808627  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_20">
+    <path d="M 160.747414 35.298987  L 160.747414 30.473683  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_LineCollection_21">
+    <path d="M 164.19304 22.050253  L 164.19304 19.596938  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_c0_line2d_11">
+    <path d="M 36.360313 82.257231  L 170.280312 82.257231  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke-dasharray: 2.22,0.96; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.6"/>
+   </g>
+   <g id="fs9_c0_line2d_12">
+    <path d="M 42.447585 78.870253  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <defs>
+     <path id="fs9_c0_m7b6938927b" d="M 0 1.5  C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066  C 1.341951 0.77937 1.5 0.397805 1.5 0  C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066  C 0.77937 -1.341951 0.397805 -1.5 0 -1.5  C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066  C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0  C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066  C -0.77937 1.341951 -0.397805 1.5 0 1.5  z " style="stroke: #111111"/>
+    </defs>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m7b6938927b" x="42.447585" y="78.870253" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_13">
+    <path d="M 45.893211 68.053741  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <defs>
+     <path id="fs9_c0_m756e433f90" d="M 0 1.5  C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066  C 1.341951 0.77937 1.5 0.397805 1.5 0  C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066  C 0.77937 -1.341951 0.397805 -1.5 0 -1.5  C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066  C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0  C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066  C -0.77937 1.341951 -0.397805 1.5 0 1.5  z " style="stroke: #d9b449"/>
+    </defs>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m756e433f90" x="45.893211" y="68.053741" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_14">
+    <path d="M 49.338837 57.265967  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <defs>
+     <path id="fs9_c0_m64a38fd166" d="M 0 1.5  C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066  C 1.341951 0.77937 1.5 0.397805 1.5 0  C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066  C 0.77937 -1.341951 0.397805 -1.5 0 -1.5  C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066  C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0  C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066  C -0.77937 1.341951 -0.397805 1.5 0 1.5  z " style="stroke: #1e86b5"/>
+    </defs>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m64a38fd166" x="49.338837" y="57.265967" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_15">
+    <path d="M 61.589952 76.869541  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m7b6938927b" x="61.589952" y="76.869541" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_16">
+    <path d="M 65.035578 42.643428  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m756e433f90" x="65.035578" y="42.643428" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_17">
+    <path d="M 68.481204 26.977422  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m64a38fd166" x="68.481204" y="26.977422" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_18">
+    <path d="M 80.732319 80.497161  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m7b6938927b" x="80.732319" y="80.497161" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_19">
+    <path d="M 84.177945 42.236902  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m756e433f90" x="84.177945" y="42.236902" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_20">
+    <path d="M 87.623572 27.411797  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m64a38fd166" x="87.623572" y="27.411797" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_21">
+    <path d="M 99.874686 82.340131  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m7b6938927b" x="99.874686" y="82.340131" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_22">
+    <path d="M 103.320312 49.759136  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m756e433f90" x="103.320312" y="49.759136" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_23">
+    <path d="M 106.765939 34.877229  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m64a38fd166" x="106.765939" y="34.877229" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_24">
+    <path d="M 119.017053 81.761959  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m7b6938927b" x="119.017053" y="81.761959" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_25">
+    <path d="M 122.46268 53.337983  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m756e433f90" x="122.46268" y="53.337983" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_26">
+    <path d="M 125.908306 38.495537  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m64a38fd166" x="125.908306" y="38.495537" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_27">
+    <path d="M 138.159421 79.302826  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m7b6938927b" x="138.159421" y="79.302826" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_28">
+    <path d="M 141.605047 36.179692  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m756e433f90" x="141.605047" y="36.179692" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_29">
+    <path d="M 145.050673 23.272633  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m64a38fd166" x="145.050673" y="23.272633" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_30">
+    <path d="M 157.301788 73.099164  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m7b6938927b" x="157.301788" y="73.099164" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_31">
+    <path d="M 160.747414 32.886335  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m756e433f90" x="160.747414" y="32.886335" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_c0_line2d_32">
+    <path d="M 164.19304 20.823596  " clip-path="url(#fs9_c0_pfa740f187b)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_c0_pfa740f187b)">
+     <use xlink:href="#fs9_c0_m64a38fd166" x="164.19304" y="20.823596" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_c0_patch_4">
+    <path d="M 36.360313 95.904  L 36.360313 7.2  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="fs9_c0_patch_5">
+    <path d="M 36.360313 95.904  L 170.280312 95.904  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="fs9_c0_text_12">
+    <text style="fill: #1e86b5; font: 4.5px 'Arial'; text-anchor: middle" x="45.893211" y="13.12901" transform="rotate(-0 45.893211 13.12901)">***</text>
+   </g>
+   <g id="fs9_c0_text_13">
+    <text style="fill: #111111; font: 4.5px 'Arial'; text-anchor: middle" x="45.893211" y="90.915594" transform="rotate(-0 45.893211 90.915594)">***</text>
+   </g>
+   <g id="fs9_c0_text_14">
+    <text style="fill: #1e86b5; font: 4.5px 'Arial'; text-anchor: middle" x="65.035578" y="13.12901" transform="rotate(-0 65.035578 13.12901)">***</text>
+   </g>
+   <g id="fs9_c0_text_15">
+    <text style="fill: #111111; font: 4.5px 'Arial'; text-anchor: middle" x="65.035578" y="90.915594" transform="rotate(-0 65.035578 90.915594)">***</text>
+   </g>
+   <g id="fs9_c0_text_16">
+    <text style="fill: #1e86b5; font: 4.5px 'Arial'; text-anchor: middle" x="84.177945" y="13.12901" transform="rotate(-0 84.177945 13.12901)">***</text>
+   </g>
+   <g id="fs9_c0_text_17">
+    <text style="fill: #111111; font: 4.5px 'Arial'; text-anchor: middle" x="84.177945" y="90.915594" transform="rotate(-0 84.177945 90.915594)">***</text>
+   </g>
+   <g id="fs9_c0_text_18">
+    <text style="fill: #1e86b5; font: 4.5px 'Arial'; text-anchor: middle" x="103.320312" y="13.12901" transform="rotate(-0 103.320312 13.12901)">***</text>
+   </g>
+   <g id="fs9_c0_text_19">
+    <text style="fill: #111111; font: 4.5px 'Arial'; text-anchor: middle" x="103.320312" y="90.915594" transform="rotate(-0 103.320312 90.915594)">***</text>
+   </g>
+   <g id="fs9_c0_text_20">
+    <text style="fill: #1e86b5; font: 4.5px 'Arial'; text-anchor: middle" x="122.46268" y="13.12901" transform="rotate(-0 122.46268 13.12901)">***</text>
+   </g>
+   <g id="fs9_c0_text_21">
+    <text style="fill: #111111; font: 4.5px 'Arial'; text-anchor: middle" x="122.46268" y="90.915594" transform="rotate(-0 122.46268 90.915594)">***</text>
+   </g>
+   <g id="fs9_c0_text_22">
+    <text style="fill: #1e86b5; font: 4.5px 'Arial'; text-anchor: middle" x="141.605047" y="13.12901" transform="rotate(-0 141.605047 13.12901)">***</text>
+   </g>
+   <g id="fs9_c0_text_23">
+    <text style="fill: #111111; font: 4.5px 'Arial'; text-anchor: middle" x="141.605047" y="90.915594" transform="rotate(-0 141.605047 90.915594)">***</text>
+   </g>
+   <g id="fs9_c0_text_24">
+    <text style="fill: #1e86b5; font: 4.5px 'Arial'; text-anchor: middle" x="160.747414" y="13.12901" transform="rotate(-0 160.747414 13.12901)">***</text>
+   </g>
+   <g id="fs9_c0_text_25">
+    <text style="fill: #111111; font: 4.5px 'Arial'; text-anchor: middle" x="160.747414" y="90.915594" transform="rotate(-0 160.747414 90.915594)">***</text>
+   </g>
+   <g id="fs9_c0_legend_1">
+    <g id="fs9_c0_line2d_33">
+     <g>
+      <use xlink:href="#fs9_c0_m7b6938927b" x="179.780312" y="43.963328" style="fill: #111111; stroke: #111111"/>
+     </g>
+    </g>
+    <g id="fs9_c0_text_26">
+     <text style="font: 5px 'Arial'; text-anchor: start" x="185.280312" y="45.713328" transform="rotate(-0 185.280312 45.713328)">TD only</text>
+    </g>
+    <g id="fs9_c0_line2d_34">
+     <g>
+      <use xlink:href="#fs9_c0_m756e433f90" x="179.780312" y="51.094578" style="fill: #d9b449; stroke: #d9b449"/>
+     </g>
+    </g>
+    <g id="fs9_c0_text_27">
+     <text style="font: 5px 'Arial'; text-anchor: start" x="185.280312" y="52.844578" transform="rotate(-0 185.280312 52.844578)">random</text>
+    </g>
+    <g id="fs9_c0_line2d_35">
+     <g>
+      <use xlink:href="#fs9_c0_m64a38fd166" x="179.780312" y="58.167234" style="fill: #1e86b5; stroke: #1e86b5"/>
+     </g>
+    </g>
+    <g id="fs9_c0_text_28">
+     <text style="font: 5px 'Arial'; text-anchor: start" x="185.280312" y="59.917234" transform="rotate(-0 185.280312 59.917234)">TI only</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="fs9_c0_pfa740f187b">
+   <rect x="36.360313" y="7.2" width="133.92" height="88.704"/>
+  </clipPath>
+ </defs>
+</svg></g><g id="panel_d"><svg id="fs9_d0_root" x="320.000" y="260.000" width="177.733" height="129.739" viewBox="0 0 177.733 129.739" overflow="visible"><defs>
+  <style type="text/css"> #fs9_d0_root * {stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="fs9_d0_figure_1">
+  <g id="fs9_d0_patch_1">
+   <path d="M 0 129.73855  L 177.733437 129.73855  L 177.733437 0  L 0 0  z " style="fill: none"/>
+  </g>
+  <g id="fs9_d0_axes_1">
+   <g id="fs9_d0_patch_2">
+    <path d="M 36.613438 95.904  L 170.533437 95.904  L 170.533437 7.2  L 36.613438 7.2  z " style="fill: #ffffff"/>
+   </g>
+   <g id="fs9_d0_patch_3">
+    <path d="M 94.959372 95.904  L 94.959372 7.2  L 112.187503 7.2  L 112.187503 95.904  z " clip-path="url(#fs9_d0_p222c291d43)" style="fill: #eeeeee"/>
+   </g>
+   <g id="fs9_d0_matplotlib.axis_1">
+    <g id="fs9_d0_xtick_1">
+     <g id="fs9_d0_line2d_1">
+      <defs>
+       <path id="fs9_d0_m457167813d" d="M 0 0  L 0 3.5  " style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#fs9_d0_m457167813d" x="46.146336" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_d0_text_1">
+      <text style="font: 6px 'Arial'" transform="translate(37.969768 112.411686) rotate(-40)">cue</text>
+     </g>
+    </g>
+    <g id="fs9_d0_xtick_2">
+     <g id="fs9_d0_line2d_2">
+      <g>
+       <use xlink:href="#fs9_d0_m457167813d" x="65.288703" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_d0_text_2">
+      <text style="font: 6px 'Arial'" transform="translate(52.258047 116.48475) rotate(-40)">v1–v4</text>
+     </g>
+    </g>
+    <g id="fs9_d0_xtick_3">
+     <g id="fs9_d0_line2d_3">
+      <g>
+       <use xlink:href="#fs9_d0_m457167813d" x="84.43107" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_d0_text_3">
+      <text style="font: 6px 'Arial'" transform="translate(69.73714 117.880403) rotate(-40)">−3–0 s</text>
+     </g>
+    </g>
+    <g id="fs9_d0_xtick_4">
+     <g id="fs9_d0_line2d_4">
+      <g>
+       <use xlink:href="#fs9_d0_m457167813d" x="103.573438" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_d0_text_4">
+      <text style="font: 6px 'Arial'" transform="translate(86.195 120.132972) rotate(-40)">−2–−1 s</text>
+     </g>
+    </g>
+    <g id="fs9_d0_xtick_5">
+     <g id="fs9_d0_line2d_5">
+      <g>
+       <use xlink:href="#fs9_d0_m457167813d" x="122.715805" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_d0_text_5">
+      <text style="font: 6px 'Arial'" transform="translate(103.513991 121.57118) rotate(-40)">pre-entry</text>
+     </g>
+    </g>
+    <g id="fs9_d0_xtick_6">
+     <g id="fs9_d0_line2d_6">
+      <g>
+       <use xlink:href="#fs9_d0_m457167813d" x="141.858172" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_d0_text_6">
+      <text style="font: 6px 'Arial'" transform="translate(127.164241 117.880403) rotate(-40)">−1–0 s</text>
+     </g>
+    </g>
+    <g id="fs9_d0_xtick_7">
+     <g id="fs9_d0_line2d_7">
+      <g>
+       <use xlink:href="#fs9_d0_m457167813d" x="161.000539" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_d0_text_7">
+      <text style="font: 6px 'Arial'" transform="translate(146.306608 117.880403) rotate(-40)">0–+1 s</text>
+     </g>
+    </g>
+   </g>
+   <g id="fs9_d0_matplotlib.axis_2">
+    <g id="fs9_d0_ytick_1">
+     <g id="fs9_d0_line2d_8">
+      <defs>
+       <path id="fs9_d0_m64b9af7d42" d="M 0 0  L -3.5 0  " style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#fs9_d0_m64b9af7d42" x="36.613438" y="91.235368" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_d0_text_8">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="29.613438" y="93.382712" transform="rotate(-0 29.613438 93.382712)">−0.5</text>
+     </g>
+    </g>
+    <g id="fs9_d0_ytick_2">
+     <g id="fs9_d0_line2d_9">
+      <g>
+       <use xlink:href="#fs9_d0_m64b9af7d42" x="36.613438" y="67.892211" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_d0_text_9">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="29.613438" y="70.039554" transform="rotate(-0 29.613438 70.039554)">0.0</text>
+     </g>
+    </g>
+    <g id="fs9_d0_ytick_3">
+     <g id="fs9_d0_line2d_10">
+      <g>
+       <use xlink:href="#fs9_d0_m64b9af7d42" x="36.613438" y="44.549053" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_d0_text_10">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="29.613438" y="46.696396" transform="rotate(-0 29.613438 46.696396)">0.5</text>
+     </g>
+    </g>
+    <g id="fs9_d0_ytick_4">
+     <g id="fs9_d0_line2d_11">
+      <g>
+       <use xlink:href="#fs9_d0_m64b9af7d42" x="36.613438" y="21.205895" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_d0_text_11">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="29.613438" y="23.353238" transform="rotate(-0 29.613438 23.353238)">1.0</text>
+     </g>
+    </g>
+    <g id="fs9_d0_text_12">
+     <text style="font: 7px 'Arial'; text-anchor: middle" x="12.295781" y="51.552" transform="rotate(-90 12.295781 51.552)">(across − .5) / (within − .5)</text>
+    </g>
+   </g>
+   <g id="fs9_d0_LineCollection_1">
+    <path d="M 42.70071 61.947651  L 42.70071 54.896109  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_2">
+    <path d="M 46.146336 42.939132  L 46.146336 38.023896  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_3">
+    <path d="M 49.591962 32.421129  L 49.591962 28.136061  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_4">
+    <path d="M 61.843077 57.474116  L 61.843077 51.482764  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_5">
+    <path d="M 65.288703 29.839912  L 65.288703 27.693276  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_6">
+    <path d="M 68.734329 24.996722  L 68.734329 23.475868  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_7">
+    <path d="M 80.985444 64.085974  L 80.985444 57.221596  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_8">
+    <path d="M 84.43107 31.305087  L 84.43107 28.869419  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_9">
+    <path d="M 87.876697 24.810026  L 87.876697 23.32237  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_10">
+    <path d="M 100.127811 67.268483  L 100.127811 60.382444  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_11">
+    <path d="M 103.573438 35.903395  L 103.573438 32.843883  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_12">
+    <path d="M 107.019064 26.578778  L 107.019064 24.918305  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_13">
+    <path d="M 119.270178 65.067308  L 119.270178 57.171017  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_14">
+    <path d="M 122.715805 35.933603  L 122.715805 32.788076  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_15">
+    <path d="M 126.161431 26.257963  L 126.161431 24.690513  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_16">
+    <path d="M 138.412546 61.434758  L 138.412546 55.410166  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_17">
+    <path d="M 141.858172 28.359115  L 141.858172 26.392276  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_18">
+    <path d="M 145.303798 24.446987  L 145.303798 23.110722  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_19">
+    <path d="M 157.554913 53.106213  L 157.554913 48.163883  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_20">
+    <path d="M 161.000539 26.831122  L 161.000539 24.995318  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_LineCollection_21">
+    <path d="M 164.446165 24.156962  L 164.446165 22.853745  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8"/>
+   </g>
+   <g id="fs9_d0_line2d_12">
+    <path d="M 36.613438 67.892211  L 170.533437 67.892211  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke-dasharray: 2.22,0.96; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.6"/>
+   </g>
+   <g id="fs9_d0_line2d_13">
+    <path d="M 36.613438 21.205895  L 170.533437 21.205895  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke-dasharray: 0.6,0.99; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.6"/>
+   </g>
+   <g id="fs9_d0_line2d_14">
+    <path d="M 42.70071 58.42188  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <defs>
+     <path id="fs9_d0_m216df4b0da" d="M 0 1.5  C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066  C 1.341951 0.77937 1.5 0.397805 1.5 0  C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066  C 0.77937 -1.341951 0.397805 -1.5 0 -1.5  C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066  C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0  C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066  C -0.77937 1.341951 -0.397805 1.5 0 1.5  z " style="stroke: #111111"/>
+    </defs>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m216df4b0da" x="42.70071" y="58.42188" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_15">
+    <path d="M 46.146336 40.481514  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <defs>
+     <path id="fs9_d0_m94a96e9dc2" d="M 0 1.5  C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066  C 1.341951 0.77937 1.5 0.397805 1.5 0  C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066  C 0.77937 -1.341951 0.397805 -1.5 0 -1.5  C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066  C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0  C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066  C -0.77937 1.341951 -0.397805 1.5 0 1.5  z " style="stroke: #d9b449"/>
+    </defs>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m94a96e9dc2" x="46.146336" y="40.481514" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_16">
+    <path d="M 49.591962 30.278595  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <defs>
+     <path id="fs9_d0_m8b75aff3b8" d="M 0 1.5  C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066  C 1.341951 0.77937 1.5 0.397805 1.5 0  C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066  C 0.77937 -1.341951 0.397805 -1.5 0 -1.5  C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066  C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0  C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066  C -0.77937 1.341951 -0.397805 1.5 0 1.5  z " style="stroke: #1e86b5"/>
+    </defs>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m8b75aff3b8" x="49.591962" y="30.278595" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_17">
+    <path d="M 61.843077 54.47844  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m216df4b0da" x="61.843077" y="54.47844" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_18">
+    <path d="M 65.288703 28.766594  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m94a96e9dc2" x="65.288703" y="28.766594" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_19">
+    <path d="M 68.734329 24.236295  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m8b75aff3b8" x="68.734329" y="24.236295" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_20">
+    <path d="M 80.985444 60.653785  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m216df4b0da" x="80.985444" y="60.653785" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_21">
+    <path d="M 84.43107 30.087253  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m94a96e9dc2" x="84.43107" y="30.087253" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_22">
+    <path d="M 87.876697 24.066198  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m8b75aff3b8" x="87.876697" y="24.066198" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_23">
+    <path d="M 100.127811 63.825464  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m216df4b0da" x="100.127811" y="63.825464" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_24">
+    <path d="M 103.573438 34.373639  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m94a96e9dc2" x="103.573438" y="34.373639" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_25">
+    <path d="M 107.019064 25.748541  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m8b75aff3b8" x="107.019064" y="25.748541" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_26">
+    <path d="M 119.270178 61.119162  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m216df4b0da" x="119.270178" y="61.119162" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_27">
+    <path d="M 122.715805 34.360839  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m94a96e9dc2" x="122.715805" y="34.360839" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_28">
+    <path d="M 126.161431 25.474238  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m8b75aff3b8" x="126.161431" y="25.474238" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_29">
+    <path d="M 138.412546 58.422462  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m216df4b0da" x="138.412546" y="58.422462" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_30">
+    <path d="M 141.858172 27.375695  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m94a96e9dc2" x="141.858172" y="27.375695" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_31">
+    <path d="M 145.303798 23.778854  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m8b75aff3b8" x="145.303798" y="23.778854" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_32">
+    <path d="M 157.554913 50.635048  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #111111; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m216df4b0da" x="157.554913" y="50.635048" style="fill: #111111; stroke: #111111"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_33">
+    <path d="M 161.000539 25.91322  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #d9b449; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m94a96e9dc2" x="161.000539" y="25.91322" style="fill: #d9b449; stroke: #d9b449"/>
+    </g>
+   </g>
+   <g id="fs9_d0_line2d_34">
+    <path d="M 164.446165 23.505354  " clip-path="url(#fs9_d0_p222c291d43)" style="fill: none; stroke: #1e86b5; stroke-width: 0.8; stroke-linecap: square"/>
+    <g clip-path="url(#fs9_d0_p222c291d43)">
+     <use xlink:href="#fs9_d0_m8b75aff3b8" x="164.446165" y="23.505354" style="fill: #1e86b5; stroke: #1e86b5"/>
+    </g>
+   </g>
+   <g id="fs9_d0_patch_4">
+    <path d="M 36.613438 95.904  L 36.613438 7.2  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="fs9_d0_patch_5">
+    <path d="M 36.613438 95.904  L 170.533437 95.904  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="fs9_d0_p222c291d43">
+   <rect x="36.613438" y="7.2" width="133.92" height="88.704"/>
+  </clipPath>
+ </defs>
+</svg></g><g id="panel_e"><svg id="fs9_e0_root" x="60.000" y="440.000" width="200.056" height="129.739" viewBox="0 0 200.056 129.739" overflow="visible"><defs>
+  <style type="text/css"> #fs9_e0_root * {stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="fs9_e0_figure_1">
+  <g id="fs9_e0_patch_1">
+   <path d="M 0 129.73855  L 200.056094 129.73855  L 200.056094 0  L 0 0  z " style="fill: none"/>
+  </g>
+  <g id="fs9_e0_axes_1">
+   <g id="fs9_e0_patch_2">
+    <path d="M 33.109063 95.904  L 167.029062 95.904  L 167.029062 7.2  L 33.109063 7.2  z " style="fill: #ffffff"/>
+   </g>
+   <g id="fs9_e0_patch_3">
+    <path d="M 39.196335 95.904  L 45.374463 95.904  L 45.374463 68.466051  L 39.196335 68.466051  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #111111"/>
+   </g>
+   <g id="fs9_e0_patch_4">
+    <path d="M 57.367299 95.904  L 63.545426 95.904  L 63.545426 60.832938  L 57.367299 60.832938  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #111111"/>
+   </g>
+   <g id="fs9_e0_patch_5">
+    <path d="M 75.538262 95.904  L 81.71639 95.904  L 81.71639 44.174183  L 75.538262 44.174183  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #111111"/>
+   </g>
+   <g id="fs9_e0_patch_6">
+    <path d="M 93.709225 95.904  L 99.887353 95.904  L 99.887353 11.424  L 93.709225 11.424  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #111111"/>
+   </g>
+   <g id="fs9_e0_patch_7">
+    <path d="M 111.880189 95.904  L 118.058316 95.904  L 118.058316 45.566711  L 111.880189 45.566711  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #111111"/>
+   </g>
+   <g id="fs9_e0_patch_8">
+    <path d="M 130.051152 95.904  L 136.22928 95.904  L 136.22928 64.133744  L 130.051152 64.133744  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #111111"/>
+   </g>
+   <g id="fs9_e0_patch_9">
+    <path d="M 148.222115 95.904  L 154.400243 95.904  L 154.400243 75.583414  L 148.222115 75.583414  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #111111"/>
+   </g>
+   <g id="fs9_e0_patch_10">
+    <path d="M 45.737882 95.904  L 51.91601 95.904  L 51.91601 63.308542  L 45.737882 63.308542  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #1e86b5"/>
+   </g>
+   <g id="fs9_e0_patch_11">
+    <path d="M 63.908845 95.904  L 70.086973 95.904  L 70.086973 54.437626  L 63.908845 54.437626  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #1e86b5"/>
+   </g>
+   <g id="fs9_e0_patch_12">
+    <path d="M 82.079809 95.904  L 88.257936 95.904  L 88.257936 35.664293  L 82.079809 35.664293  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #1e86b5"/>
+   </g>
+   <g id="fs9_e0_patch_13">
+    <path d="M 100.250772 95.904  L 106.4289 95.904  L 106.4289 11.424  L 100.250772 11.424  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #1e86b5"/>
+   </g>
+   <g id="fs9_e0_patch_14">
+    <path d="M 118.421735 95.904  L 124.599863 95.904  L 124.599863 35.354842  L 118.421735 35.354842  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #1e86b5"/>
+   </g>
+   <g id="fs9_e0_patch_15">
+    <path d="M 136.592699 95.904  L 142.770826 95.904  L 142.770826 55.520703  L 136.592699 55.520703  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #1e86b5"/>
+   </g>
+   <g id="fs9_e0_patch_16">
+    <path d="M 154.763662 95.904  L 160.94179 95.904  L 160.94179 75.841289  L 154.763662 75.841289  z " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: #1e86b5"/>
+   </g>
+   <g id="fs9_e0_matplotlib.axis_1">
+    <g id="fs9_e0_xtick_1">
+     <g id="fs9_e0_line2d_1">
+      <defs>
+       <path id="fs9_e0_m44f100aebe" d="M 0 0  L 0 3.5  " style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#fs9_e0_m44f100aebe" x="45.556172" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_1">
+      <text style="font: 6px 'Arial'" transform="translate(37.379605 112.411686) rotate(-40)">cue</text>
+     </g>
+    </g>
+    <g id="fs9_e0_xtick_2">
+     <g id="fs9_e0_line2d_2">
+      <g>
+       <use xlink:href="#fs9_e0_m44f100aebe" x="63.727136" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_2">
+      <text style="font: 6px 'Arial'" transform="translate(50.696479 116.48475) rotate(-40)">v1–v4</text>
+     </g>
+    </g>
+    <g id="fs9_e0_xtick_3">
+     <g id="fs9_e0_line2d_3">
+      <g>
+       <use xlink:href="#fs9_e0_m44f100aebe" x="81.898099" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_3">
+      <text style="font: 6px 'Arial'" transform="translate(67.204169 117.880403) rotate(-40)">−3–0 s</text>
+     </g>
+    </g>
+    <g id="fs9_e0_xtick_4">
+     <g id="fs9_e0_line2d_4">
+      <g>
+       <use xlink:href="#fs9_e0_m44f100aebe" x="100.069063" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_4">
+      <text style="font: 6px 'Arial'" transform="translate(82.690625 120.132972) rotate(-40)">−2–−1 s</text>
+     </g>
+    </g>
+    <g id="fs9_e0_xtick_5">
+     <g id="fs9_e0_line2d_5">
+      <g>
+       <use xlink:href="#fs9_e0_m44f100aebe" x="118.240026" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_5">
+      <text style="font: 6px 'Arial'" transform="translate(99.038212 121.57118) rotate(-40)">pre-entry</text>
+     </g>
+    </g>
+    <g id="fs9_e0_xtick_6">
+     <g id="fs9_e0_line2d_6">
+      <g>
+       <use xlink:href="#fs9_e0_m44f100aebe" x="136.410989" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_6">
+      <text style="font: 6px 'Arial'" transform="translate(121.717059 117.880403) rotate(-40)">−1–0 s</text>
+     </g>
+    </g>
+    <g id="fs9_e0_xtick_7">
+     <g id="fs9_e0_line2d_7">
+      <g>
+       <use xlink:href="#fs9_e0_m44f100aebe" x="154.581953" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_7">
+      <text style="font: 6px 'Arial'" transform="translate(139.888022 117.880403) rotate(-40)">0–+1 s</text>
+     </g>
+    </g>
+   </g>
+   <g id="fs9_e0_matplotlib.axis_2">
+    <g id="fs9_e0_ytick_1">
+     <g id="fs9_e0_line2d_8">
+      <defs>
+       <path id="fs9_e0_m597912fa53" d="M 0 0  L -3.5 0  " style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#fs9_e0_m597912fa53" x="33.109063" y="95.904" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_8">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="26.109063" y="98.051344" transform="rotate(-0 26.109063 98.051344)">0.0</text>
+     </g>
+    </g>
+    <g id="fs9_e0_ytick_2">
+     <g id="fs9_e0_line2d_9">
+      <g>
+       <use xlink:href="#fs9_e0_m597912fa53" x="33.109063" y="79.008" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_9">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="26.109063" y="81.155344" transform="rotate(-0 26.109063 81.155344)">0.2</text>
+     </g>
+    </g>
+    <g id="fs9_e0_ytick_3">
+     <g id="fs9_e0_line2d_10">
+      <g>
+       <use xlink:href="#fs9_e0_m597912fa53" x="33.109063" y="62.112" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_10">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="26.109063" y="64.259344" transform="rotate(-0 26.109063 64.259344)">0.4</text>
+     </g>
+    </g>
+    <g id="fs9_e0_ytick_4">
+     <g id="fs9_e0_line2d_11">
+      <g>
+       <use xlink:href="#fs9_e0_m597912fa53" x="33.109063" y="45.216" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_11">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="26.109063" y="47.363344" transform="rotate(-0 26.109063 47.363344)">0.6</text>
+     </g>
+    </g>
+    <g id="fs9_e0_ytick_5">
+     <g id="fs9_e0_line2d_12">
+      <g>
+       <use xlink:href="#fs9_e0_m597912fa53" x="33.109063" y="28.32" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_12">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="26.109063" y="30.467344" transform="rotate(-0 26.109063 30.467344)">0.8</text>
+     </g>
+    </g>
+    <g id="fs9_e0_ytick_6">
+     <g id="fs9_e0_line2d_13">
+      <g>
+       <use xlink:href="#fs9_e0_m597912fa53" x="33.109063" y="11.424" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_13">
+      <text style="font: 6px 'Arial'; text-anchor: end" x="26.109063" y="13.571344" transform="rotate(-0 26.109063 13.571344)">1.0</text>
+     </g>
+    </g>
+    <g id="fs9_e0_text_14">
+     <text style="font: 7px 'Arial'; text-anchor: middle" x="12.295781" y="51.552" transform="rotate(-90 12.295781 51.552)">Share keeping its label</text>
+    </g>
+   </g>
+   <g id="fs9_e0_line2d_14">
+    <path d="M 33.109063 79.008  L 167.029062 79.008  " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: none; stroke-dasharray: 0.6,0.99; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.6"/>
+   </g>
+   <g id="fs9_e0_patch_17">
+    <path d="M 33.109063 95.904  L 33.109063 7.2  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="fs9_e0_patch_18">
+    <path d="M 33.109063 95.904  L 167.029063 95.904  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="fs9_e0_legend_1">
+    <g id="fs9_e0_line2d_15">
+     <defs>
+      <path id="fs9_e0_m991f0e474b" d="M -2 2  L 2 2  L 2 -2  L -2 -2  z " style="stroke: #111111; stroke-linejoin: miter"/>
+     </defs>
+     <g>
+      <use xlink:href="#fs9_e0_m991f0e474b" x="42.609063" y="13.528906" style="fill: #111111; stroke: #111111; stroke-linejoin: miter"/>
+     </g>
+    </g>
+    <g id="fs9_e0_text_15">
+     <text style="font: 5px 'Arial'; text-anchor: start" x="48.109063" y="15.278906" transform="rotate(-0 48.109063 15.278906)">TD</text>
+    </g>
+    <g id="fs9_e0_line2d_16">
+     <defs>
+      <path id="fs9_e0_mf14d907daf" d="M -2 2  L 2 2  L 2 -2  L -2 -2  z " style="stroke: #1e86b5; stroke-linejoin: miter"/>
+     </defs>
+     <g>
+      <use xlink:href="#fs9_e0_mf14d907daf" x="69.773906" y="13.528906" style="fill: #1e86b5; stroke: #1e86b5; stroke-linejoin: miter"/>
+     </g>
+    </g>
+    <g id="fs9_e0_text_16">
+     <text style="font: 5px 'Arial'; text-anchor: start" x="75.273906" y="15.278906" transform="rotate(-0 75.273906 15.278906)">TI</text>
+    </g>
+   </g>
+  </g>
+  <g id="fs9_e0_axes_2">
+   <g id="fs9_e0_matplotlib.axis_3">
+    <g id="fs9_e0_ytick_7">
+     <g id="fs9_e0_line2d_17">
+      <defs>
+       <path id="fs9_e0_mfd21138947" d="M 0 0  L 3.5 0  " style="stroke: #777777; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#fs9_e0_mfd21138947" x="167.029062" y="95.904" style="fill: #777777; stroke: #777777; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_17">
+      <text style="fill: #777777; font: 6px 'Arial'; text-anchor: start" x="174.029062" y="98.051344" transform="rotate(-0 174.029062 98.051344)">0.0</text>
+     </g>
+    </g>
+    <g id="fs9_e0_ytick_8">
+     <g id="fs9_e0_line2d_18">
+      <g>
+       <use xlink:href="#fs9_e0_mfd21138947" x="167.029062" y="79.008" style="fill: #777777; stroke: #777777; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_18">
+      <text style="fill: #777777; font: 6px 'Arial'; text-anchor: start" x="174.029062" y="81.155344" transform="rotate(-0 174.029062 81.155344)">0.2</text>
+     </g>
+    </g>
+    <g id="fs9_e0_ytick_9">
+     <g id="fs9_e0_line2d_19">
+      <g>
+       <use xlink:href="#fs9_e0_mfd21138947" x="167.029062" y="62.112" style="fill: #777777; stroke: #777777; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_19">
+      <text style="fill: #777777; font: 6px 'Arial'; text-anchor: start" x="174.029062" y="64.259344" transform="rotate(-0 174.029062 64.259344)">0.4</text>
+     </g>
+    </g>
+    <g id="fs9_e0_ytick_10">
+     <g id="fs9_e0_line2d_20">
+      <g>
+       <use xlink:href="#fs9_e0_mfd21138947" x="167.029062" y="45.216" style="fill: #777777; stroke: #777777; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_20">
+      <text style="fill: #777777; font: 6px 'Arial'; text-anchor: start" x="174.029062" y="47.363344" transform="rotate(-0 174.029062 47.363344)">0.6</text>
+     </g>
+    </g>
+    <g id="fs9_e0_ytick_11">
+     <g id="fs9_e0_line2d_21">
+      <g>
+       <use xlink:href="#fs9_e0_mfd21138947" x="167.029062" y="28.32" style="fill: #777777; stroke: #777777; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_21">
+      <text style="fill: #777777; font: 6px 'Arial'; text-anchor: start" x="174.029062" y="30.467344" transform="rotate(-0 174.029062 30.467344)">0.8</text>
+     </g>
+    </g>
+    <g id="fs9_e0_ytick_12">
+     <g id="fs9_e0_line2d_22">
+      <g>
+       <use xlink:href="#fs9_e0_mfd21138947" x="167.029062" y="11.424" style="fill: #777777; stroke: #777777; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="fs9_e0_text_22">
+      <text style="fill: #777777; font: 6px 'Arial'; text-anchor: start" x="174.029062" y="13.571344" transform="rotate(-0 174.029062 13.571344)">1.0</text>
+     </g>
+    </g>
+    <g id="fs9_e0_text_23">
+     <text style="fill: #777777; font: 7px 'Arial'; text-anchor: middle" x="191.464844" y="51.552" transform="rotate(-90 191.464844 51.552)">Index split-half ρ</text>
+    </g>
+   </g>
+   <g id="fs9_e0_line2d_23">
+    <path d="M 45.556172 79.046007  L 63.727136 50.071765  L 81.898099 46.614645  L 100.069063 52.013648  L 118.240026 58.165952  L 136.410989 39.125074  L 154.581953 35.353542  " clip-path="url(#fs9_e0_p94b1b3c36c)" style="fill: none; stroke: #777777; stroke-width: 0.8; stroke-linecap: square"/>
+    <defs>
+     <path id="fs9_e0_mdbc845ae2f" d="M 0 1.5  C 0.397805 1.5 0.77937 1.341951 1.06066 1.06066  C 1.341951 0.77937 1.5 0.397805 1.5 0  C 1.5 -0.397805 1.341951 -0.77937 1.06066 -1.06066  C 0.77937 -1.341951 0.397805 -1.5 0 -1.5  C -0.397805 -1.5 -0.77937 -1.341951 -1.06066 -1.06066  C -1.341951 -0.77937 -1.5 -0.397805 -1.5 0  C -1.5 0.397805 -1.341951 0.77937 -1.06066 1.06066  C -0.77937 1.341951 -0.397805 1.5 0 1.5  z " style="stroke: #777777"/>
+    </defs>
+    <g clip-path="url(#fs9_e0_p94b1b3c36c)">
+     <use xlink:href="#fs9_e0_mdbc845ae2f" x="45.556172" y="79.046007" style="fill: #777777; stroke: #777777"/>
+     <use xlink:href="#fs9_e0_mdbc845ae2f" x="63.727136" y="50.071765" style="fill: #777777; stroke: #777777"/>
+     <use xlink:href="#fs9_e0_mdbc845ae2f" x="81.898099" y="46.614645" style="fill: #777777; stroke: #777777"/>
+     <use xlink:href="#fs9_e0_mdbc845ae2f" x="100.069063" y="52.013648" style="fill: #777777; stroke: #777777"/>
+     <use xlink:href="#fs9_e0_mdbc845ae2f" x="118.240026" y="58.165952" style="fill: #777777; stroke: #777777"/>
+     <use xlink:href="#fs9_e0_mdbc845ae2f" x="136.410989" y="39.125074" style="fill: #777777; stroke: #777777"/>
+     <use xlink:href="#fs9_e0_mdbc845ae2f" x="154.581953" y="35.353542" style="fill: #777777; stroke: #777777"/>
+    </g>
+   </g>
+   <g id="fs9_e0_patch_19">
+    <path d="M 33.109063 95.904  L 33.109063 7.2  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="fs9_e0_patch_20">
+    <path d="M 167.029062 95.904  L 167.029062 7.2  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="fs9_e0_patch_21">
+    <path d="M 33.109063 95.904  L 167.029063 95.904  " style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="fs9_e0_p94b1b3c36c">
+   <rect x="33.109063" y="7.2" width="133.92" height="88.704"/>
+  </clipPath>
+ </defs>
+</svg></g></g><g id="page_extras"/><g id="panel_letters"><text x="46.000" y="85.000" font-size="11.450" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-weight="bold" fill="#231f20">a</text><text x="306.000" y="85.000" font-size="11.450" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-weight="bold" fill="#231f20">b</text><text x="46.000" y="265.000" font-size="11.450" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-weight="bold" fill="#231f20">c</text><text x="306.000" y="265.000" font-size="11.450" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-weight="bold" fill="#231f20">d</text><text x="46.000" y="445.000" font-size="11.450" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif" font-weight="bold" fill="#231f20">e</text></g></svg>
