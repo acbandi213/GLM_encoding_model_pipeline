@@ -37,7 +37,33 @@ Figure S9 (new) shows the mouse result in seven windows; Figure S8 g is re-targe
 612 × 792 pt page laid out like the v4 .ai page (`layouts/<figure>.json`, extracted once by `layouts/extract_layouts.py` and editable by
 hand), draws the panel letters and section dividers, and leaves a dashed box where an Illustrator schematic goes (or embeds
 `<schematic_dir>/<letter>.svg`). Output: `figures/<figure>/<figure>_full.svg`, text kept as text. A panel is drawn at the .ai's scale
-unless that is within ±12 % of 1.0; Figures 4 and S4 come out at ~0.85 because their .ai slots are narrower than the notebook panels.
+unless that is within ±12 % of 1.0 (Figure S4 comes out at ~0.85 because its .ai slots are narrower than the notebook panels); panels
+drawn at their .ai size (below) are always placed 1:1.
+
+**Panels at their .ai size (2026-10-26).** A converted figure draws every panel at its printed size. `layouts/extract_layouts.py --axes
+<figure>` finds each panel's plot areas on the .ai page and writes them, with a canvas (plot areas + 34 / 10 / 16 / 24 pt left / right / top /
+bottom; Figure 4 used 30 / 8 / 8 / 22; per-panel `"margins"` in the JSON or `CANVAS_MARGINS` override it), into the layout JSON. Run it on
+the *old* panel SVGs: it maps the notebook's axes onto the page with the old placement and lets the .ai win wherever the .ai shows a plot area
+(a left and a bottom axis line meeting in a corner), carrying a changed height / width to the other axes of the same row / column. Already
+converted panels are left alone (delete their `"axes"` to redo one). In the notebook, either build the figure with
+`fig, ax = panel_fig('<figure>', '<letter>')` (Figure 4), or keep the existing subplot code and call `fit_panel(fig, '<figure>', '<letter>')`
+just before `savefig` (every other figure): it resizes the figure to the canvas and moves the axes onto the .ai plot areas (matched in reading
+order; figure-level text and lines move with them). Either way, save **without** `bbox_inches='tight'`; `assemble` places these `"fixed"`
+parts at scale 1.0. Text sizes come from the type scale in `paper_style.py` (`FS_TICK` 5, `FS_LABEL` 6, `FS_TITLE` 6, `FS_LEGEND` 5,
+`FS_ANNOT` 5 pt; nothing below `FS_MIN` = 5 pt, math-text subscripts included), ticks 2.5 pt × 0.6 pt, axis lines 0.6 pt, math text in Arial;
+every setup cell calls `apply_style()` after its setup script (the setups set their own rcParams). `python check_figures.py <figure>
+[--render]` checks a figure's panels: scale, canvas size, plot areas vs the .ai (± 1 pt), text size and font, tick / spine widths, text
+running into a neighbouring panel or a panel letter; `--render` writes `figures/<figure>/check/<figure>_vs_ai.png` (.ai page | assembled page).
+
+A panel made of several SVGs (Figure 5 b, S7 e) has a slot per part (`"axes"` / `"canvas"` on the part): `fit_panel(fig, figure, letter,
+part=<index or piece of the file name>)`. Plot areas the corner finder cannot see (pies, axes without spines, hidden backgrounds) are set
+by hand with `extract_layouts.set_axes(figure, letter, rects, part=None, margins=None)`; Figure 3 c, Figure 5 c, S3 and S7 e were set that
+way. S3 a, f (the GLM schematic) are drawn straight in page pt over their .ai content box (`panel_fig` + one axes with 1 unit = 1 pt).
+
+Converted: every figure with an .ai page (Figures 2–5, S1–S7) except Figure 5 b's example column, which keeps its tight bbox (no axes to
+place). Type scale only (layout unchanged): S8 (one whole-page SVG, already 1:1 with the .ai), S9 and S10 (no .ai page yet).
+Matched to the .ai page on 2026-10-26 (the .ai had dropped them): no threshold line / % correct text in Figure 2 d, h; no section
+headers in S8; no title on S3 e, j; S3 c, h laid out tasks × neurons; S7 e has Train / Test titles.
 
 **v3 → v4 (2026-10-22).** v3 Figures 4 and 5 merged into `figure_4` (v3 5 g, k lesions → `figure_s5`); `figure_rnn` → `figure_5`;
 v3 Figure 6 → `figure_s6`; v3 S5 → `figure_s7`; `figure_s_rnn_multitask` → `figure_s8`; S1, S3 and S4 relettered; S4 c, i are new.

@@ -12,8 +12,12 @@
       "content": [135.7, 179.5, 103.3, 90.8],
       "n_elements": 130,
       "parts": [
-        {"file": "figs4_a_*.svg", "box": [128.51, 171.33, 121.95, 106.72], "how": ".ai frame with the same aspect ratio, 0.841 x this SVG"}
-      ]
+        {"file": "figs4_a_*.svg", "box": [128.0, 162.5, 121.4, 109.2], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [162.0, 178.5, 77.4, 69.2]
+      ],
+      "canvas": [128.0, 162.5, 121.4, 109.2]
     },
     "b": {
       "label": {"text": "b", "x": 249.97, "y": 166.97, "origin": [249.97, 179.09], "size": 11.45},
@@ -21,8 +25,12 @@
       "content": [239.7, 179.4, 124.8, 90.9],
       "n_elements": 130,
       "parts": [
-        {"file": "figs4_b_*.svg", "box": [254.01, 171.33, 121.95, 106.72], "how": ".ai frame with the same aspect ratio, 0.841 x this SVG"}
-      ]
+        {"file": "figs4_b_*.svg", "box": [253.5, 162.5, 121.4, 109.2], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [287.5, 178.5, 77.4, 69.2]
+      ],
+      "canvas": [253.5, 162.5, 121.4, 109.2]
     },
     "c": {
       "label": {"text": "c", "x": 374.73, "y": 166.96, "origin": [374.73, 179.08], "size": 11.45},
@@ -30,8 +38,12 @@
       "content": [365.2, 178.1, 118.5, 93.0],
       "n_elements": 111,
       "parts": [
-        {"file": "figs4_c_*.svg", "box": [377.21, 170.9, 118.03, 108.23], "how": ".ai frame with the same aspect ratio, 0.836 x this SVG"}
-      ]
+        {"file": "figs4_c_*.svg", "box": [377.6, 164.6, 124.9, 107.5], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [411.6, 180.6, 80.9, 67.5]
+      ],
+      "canvas": [377.6, 164.6, 124.9, 107.5]
     },
     "d": {
       "label": {"text": "d", "x": 124.91, "y": 279.97, "origin": [124.91, 292.09], "size": 11.45},
@@ -39,8 +51,12 @@
       "content": [135.7, 293.0, 104.9, 92.3],
       "n_elements": 160,
       "parts": [
-        {"file": "figs4_d_*.svg", "box": [128.5, 285.79, 121.27, 107.83], "how": ".ai frame with the same aspect ratio, 0.859 x this SVG"}
-      ]
+        {"file": "figs4_d_*.svg", "box": [128.0, 277.8, 125.3, 110.6], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [162.0, 293.8, 81.3, 70.6]
+      ],
+      "canvas": [128.0, 277.8, 125.3, 110.6]
     },
     "e": {
       "label": {"text": "e", "x": 250.26, "y": 279.97, "origin": [250.26, 292.09], "size": 11.45},
@@ -48,8 +64,12 @@
       "content": [240.0, 293.0, 125.0, 92.4],
       "n_elements": 146,
       "parts": [
-        {"file": "figs4_e_*.svg", "box": [253.55, 285.81, 121.79, 107.79], "how": ".ai frame with the same aspect ratio, 0.855 x this SVG"}
-      ]
+        {"file": "figs4_e_*.svg", "box": [253.0, 277.6, 124.0, 109.9], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [287.0, 293.6, 80.0, 69.9]
+      ],
+      "canvas": [253.0, 277.6, 124.0, 109.9]
     },
     "f": {
       "label": {"text": "f", "x": 374.85, "y": 279.97, "origin": [374.85, 292.09], "size": 11.45},
@@ -57,8 +77,12 @@
       "content": [365.6, 293.0, 126.8, 92.4],
       "n_elements": 146,
       "parts": [
-        {"file": "figs4_f_*.svg", "box": [377.01, 285.81, 121.79, 107.79], "how": ".ai frame with the same aspect ratio, 0.855 x this SVG"}
-      ]
+        {"file": "figs4_f_*.svg", "box": [376.5, 277.6, 124.0, 109.9], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [410.5, 293.6, 80.0, 69.9]
+      ],
+      "canvas": [376.5, 277.6, 124.0, 109.9]
     },
     "g": {
       "label": {"text": "g", "x": 125.75, "y": 404.02, "origin": [125.75, 416.14], "size": 11.45},
@@ -66,8 +90,12 @@
       "content": [135.7, 416.5, 103.3, 90.8],
       "n_elements": 127,
       "parts": [
-        {"file": "figs4_g_*.svg", "box": [128.51, 408.38, 121.95, 106.72], "how": ".ai frame with the same aspect ratio, 0.841 x this SVG"}
-      ]
+        {"file": "figs4_g_*.svg", "box": [128.0, 399.6, 121.4, 109.2], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [162.0, 415.6, 77.4, 69.2]
+      ],
+      "canvas": [128.0, 399.6, 121.4, 109.2]
     },
     "h": {
       "label": {"text": "h", "x": 250.81, "y": 404.02, "origin": [250.81, 416.14], "size": 11.45},
@@ -75,8 +103,12 @@
       "content": [239.7, 416.5, 124.8, 90.8],
       "n_elements": 117,
       "parts": [
-        {"file": "figs4_h_*.svg", "box": [254.01, 408.38, 121.95, 106.72], "how": ".ai frame with the same aspect ratio, 0.841 x this SVG"}
-      ]
+        {"file": "figs4_h_*.svg", "box": [253.5, 399.6, 121.4, 109.2], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [287.5, 415.6, 77.4, 69.2]
+      ],
+      "canvas": [253.5, 399.6, 121.4, 109.2]
     },
     "i": {
       "label": {"text": "i", "x": 376.0, "y": 404.01, "origin": [376.0, 416.13], "size": 11.45},
@@ -84,8 +116,12 @@
       "content": [365.2, 415.1, 128.8, 92.2],
       "n_elements": 98,
       "parts": [
-        {"file": "figs4_i_*.svg", "box": [377.21, 407.94, 118.03, 108.23], "how": ".ai frame with the same aspect ratio, 0.836 x this SVG"}
-      ]
+        {"file": "figs4_i_*.svg", "box": [377.6, 401.6, 124.9, 107.5], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [411.6, 417.6, 80.9, 67.5]
+      ],
+      "canvas": [377.6, 401.6, 124.9, 107.5]
     },
     "j": {
       "label": {"text": "j", "x": 127.56, "y": 515.54, "origin": [127.56, 527.66], "size": 11.45},
@@ -93,8 +129,12 @@
       "content": [135.7, 530.9, 104.9, 92.3],
       "n_elements": 142,
       "parts": [
-        {"file": "figs4_j_*.svg", "box": [128.5, 523.68, 121.27, 107.83], "how": ".ai frame with the same aspect ratio, 0.859 x this SVG"}
-      ]
+        {"file": "figs4_j_*.svg", "box": [128.0, 515.7, 125.3, 110.6], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [162.0, 531.7, 81.3, 70.6]
+      ],
+      "canvas": [128.0, 515.7, 125.3, 110.6]
     },
     "k": {
       "label": {"text": "k", "x": 251.1, "y": 515.54, "origin": [251.1, 527.66], "size": 11.45},
@@ -102,8 +142,12 @@
       "content": [240.0, 530.9, 125.0, 92.4],
       "n_elements": 133,
       "parts": [
-        {"file": "figs4_k_*.svg", "box": [253.55, 523.69, 121.79, 107.79], "how": ".ai frame with the same aspect ratio, 0.855 x this SVG"}
-      ]
+        {"file": "figs4_k_*.svg", "box": [253.0, 515.5, 124.0, 109.9], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [287.0, 531.5, 80.0, 69.9]
+      ],
+      "canvas": [253.0, 515.5, 124.0, 109.9]
     },
     "l": {
       "label": {"text": "l", "x": 376.0, "y": 515.54, "origin": [376.0, 527.66], "size": 11.45},
@@ -111,8 +155,12 @@
       "content": [365.6, 530.9, 126.8, 92.4],
       "n_elements": 130,
       "parts": [
-        {"file": "figs4_l_*.svg", "box": [377.01, 523.69, 121.79, 107.79], "how": ".ai frame with the same aspect ratio, 0.855 x this SVG"}
-      ]
+        {"file": "figs4_l_*.svg", "box": [376.5, 515.5, 124.0, 109.9], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [410.5, 531.5, 80.0, 69.9]
+      ],
+      "canvas": [376.5, 515.5, 124.0, 109.9]
     }
   },
   "extras": {

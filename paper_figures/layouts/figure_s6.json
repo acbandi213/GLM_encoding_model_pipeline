@@ -12,8 +12,13 @@
       "content": [182.9, 277.7, 249.2, 113.6],
       "n_elements": 500,
       "parts": [
-        {"file": "figs6_a_*.svg", "box": [165.57, 278.2, 273.6, 129.6], "how": "axes (2 of 2 matched)"}
-      ]
+        {"file": "figs6_a_*.svg", "box": [178.1, 280.3, 267.0, 116.5], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [212.1, 296.3, 105.2, 76.5],
+        [329.9, 296.3, 105.2, 76.5]
+      ],
+      "canvas": [178.1, 280.3, 267.0, 116.5]
     },
     "b": {
       "label": {"text": "b", "x": 179.25, "y": 405.14, "origin": [179.25, 417.26], "size": 11.45},
@@ -21,8 +26,13 @@
       "content": [182.9, 411.2, 249.2, 109.5],
       "n_elements": 289,
       "parts": [
-        {"file": "figs6_b_*.svg", "box": [165.57, 407.5, 273.6, 129.6], "how": "axes (2 of 2 matched)"}
-      ]
+        {"file": "figs6_b_*.svg", "box": [178.1, 409.6, 267.0, 116.5], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [212.1, 425.6, 105.2, 76.5],
+        [329.9, 425.6, 105.2, 76.5]
+      ],
+      "canvas": [178.1, 409.6, 267.0, 116.5]
     }
   },
   "extras": {

@@ -18,8 +18,14 @@
       "content": [229.3, 336.8, 172.3, 92.8],
       "n_elements": 391,
       "parts": [
-        {"file": "figs5_b_*.svg", "box": [222.1, 329.6, 196.72, 107.36], "how": "content + tight pad (width ratio 0.95, height ratio 1.00)"}
-      ]
+        {"file": "figs5_b_*.svg", "box": [225.0, 336.8, 188.0, 96.2], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [259.0, 352.8, 37.8, 56.2],
+        [312.1, 352.8, 37.8, 56.2],
+        [365.2, 352.8, 37.8, 56.2]
+      ],
+      "canvas": [225.0, 336.8, 188.0, 96.2]
     },
     "c": {
       "label": {"text": "c", "x": 219.88, "y": 443.08, "origin": [219.88, 455.2], "size": 11.45},
@@ -27,8 +33,14 @@
       "content": [230.8, 448.6, 168.9, 98.5],
       "n_elements": 241,
       "parts": [
-        {"file": "figs5_c_*.svg", "box": [223.6, 441.4, 196.72, 107.36], "how": "content + tight pad (width ratio 0.93, height ratio 1.06)"}
-      ]
+        {"file": "figs5_c_*.svg", "box": [226.5, 452.4, 188.0, 96.2], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [260.5, 468.4, 37.8, 56.2],
+        [313.6, 468.4, 37.8, 56.2],
+        [366.7, 468.4, 37.8, 56.2]
+      ],
+      "canvas": [226.5, 452.4, 188.0, 96.2]
     }
   },
   "extras": {

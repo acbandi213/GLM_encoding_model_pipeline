@@ -3,6 +3,8 @@
     python layouts/extract_layouts.py            # writes the JSONs that do not exist yet
     python layouts/extract_layouts.py --force    # overwrites them (hand edits are lost, HAND_FIXES below are re-applied)
     python layouts/extract_layouts.py --dry-run  # print the assignment, write nothing
+    python layouts/extract_layouts.py --axes figure_4   # add the .ai plot areas + a fixed canvas per panel to the
+                                                        # existing JSON (panels then drawn with paper_style.panel_fig)
 
 What it does, per page (612 x 792 pt):
 1. panel letters = single lowercase Arial-Bold spans >= 11 pt (their top-left and baseline are stored);
@@ -227,6 +229,207 @@ def match_svg(path, whites, content):
     return None, 'unmatched'
 
 
+# ── plot areas (for panels drawn at their .ai size) ────────────────────────────────────────────────────────────────
+# canvas = union of the panel's plot areas padded by these margins (pt): room for tick labels and axis labels on the left
+# and bottom.  Per-panel overrides in CANVAS_MARGINS[figure][letter].
+MARGINS = dict(left=34, right=10, top=16, bottom=24)          # Figure 4 was converted with 30 / 8 / 8 / 22
+CANVAS_MARGINS = {
+    # Figure 4 e, k: the x label is wider than the 85-pt plot area
+    'figure_4': {'e': dict(right=16), 'k': dict(right=16)},
+}
+
+
+def spine_segments(page):
+    """Solid straight axis-like lines on the page: vertical (x, y0, y1) and horizontal (x0, x1, y), longer than 15 pt."""
+    V, H = [], []
+    for d in page.get_drawings():
+        if d['type'] not in ('s', 'fs') or str(d.get('dashes')) not in ('None', '[] 0'):
+            continue
+        for it in d['items']:
+            if it[0] != 'l':
+                continue
+            p, q = it[1], it[2]
+            if abs(p.x - q.x) < 0.3 and abs(p.y - q.y) > 15:
+                V.append((p.x, min(p.y, q.y), max(p.y, q.y)))
+            elif abs(p.y - q.y) < 0.3 and abs(p.x - q.x) > 15:
+                H.append((min(p.x, q.x), max(p.x, q.x), p.y))
+    return V, H
+
+
+def page_corners(V, H, tol=0.6, gap=6.0):
+    """Plot areas of open-spine axes: a left spine and a bottom spine that meet in a corner (or nearly, for offset spines).
+    Returns [[x, y, w, h], ...] in page pt."""
+    out = set()
+    for vx, vy0, vy1 in V:
+        for hx0, hx1, hy in H:
+            if -tol <= hx0 - vx <= gap and -tol <= hy - vy1 <= gap:
+                out.add((round(hx0, 1), round(vy0, 1), round(hx1 - hx0, 1), round(vy1 - vy0, 1)))
+    return [list(r) for r in out]
+
+
+def plot_areas(page, content, tol=0.6):
+    """Plot areas whose corner lies inside a panel's content box (± 8 pt), sorted top to bottom, left to right."""
+    x, y, w, h = content
+    C = fitz.Rect(x - 8, y - 8, x + w + 8, y + h + 8)
+    rects = [r for r in page_corners(*spine_segments(page), tol=tol) if C.contains(fitz.Point(r[0], r[1] + r[3]))]
+    return sorted(rects, key=lambda r: (round(r[1] / 10), r[0]))
+
+
+def _iou(a, b):
+    ix = max(0, min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]))
+    iy = max(0, min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]))
+    i = ix * iy
+    return i / (a[2] * a[3] + b[2] * b[3] - i) if i else 0.0
+
+
+def derive_axes(page, P, panel_dir):
+    """The panel's plot areas on the .ai page, in the order the notebook SVG draws its axes.
+
+    The notebook's axes (white axes patches of the current panel SVG) are mapped onto the page with the part's current
+    placement box (which was matched to the .ai paste).  Then the .ai wins wherever it shows something:
+      1. a .ai plot area (spine corner) overlapping a mapped axes replaces it;
+      2. axes without a corner on the .ai are shifted by the median offset of the replaced ones, and take the new
+         y / height (x / width) of a replaced axes that shared their row (column) in the notebook;
+      3. a .ai left spine at an axes' left edge sets its y / height (axes without a bottom spine).
+    Returns (rects, how) or (None, reason)."""
+    mapped = []
+    for part in P.get('parts', []):
+        hits = sorted(glob.glob(os.path.join(panel_dir, part['file'])))
+        if not hits:
+            continue
+        root = FL.read_svg(hits[0])
+        vb, (W, H) = FL.svg_geometry(root)
+        k = W / vb[2]
+        box = part['box']
+        s = box[2] / W if box[2] else 1.0
+        if part.get('fixed') or abs(s - 1) <= FL.SNAP:
+            s = 1.0
+        mapped += [[box[0] + r[0] * k * s, box[1] + r[1] * k * s, (r[2] - r[0]) * k * s, (r[3] - r[1]) * k * s]
+                   for kind, r in FL.white_rects(root) if kind == 'axes']
+    if not mapped:
+        return None, 'no axes in the notebook SVG'
+    Vs, Hs = spine_segments(page)
+    ai = page_corners(Vs, Hs)
+    new, src = [None] * len(mapped), [''] * len(mapped)
+    for i, m in enumerate(mapped):
+        best = max(ai, key=lambda r: _iou(r, m), default=None)
+        if best is not None and _iou(best, m) > 0.3:
+            new[i], src[i] = list(best), 'ai'
+    rep = [i for i in range(len(mapped)) if new[i]]
+    dx = sorted(new[i][0] - mapped[i][0] for i in rep)[len(rep) // 2] if rep else 0.0
+    dy = sorted(new[i][1] - mapped[i][1] for i in rep)[len(rep) // 2] if rep else 0.0
+    for i, m in enumerate(mapped):
+        if new[i]:
+            continue
+        r = [m[0] + dx, m[1] + dy, m[2], m[3]]
+        row = [j for j in rep if abs(mapped[j][1] - m[1]) < 1.5 and abs(mapped[j][3] - m[3]) < 1.5]
+        col = [j for j in rep if abs(mapped[j][0] - m[0]) < 1.5 and abs(mapped[j][2] - m[2]) < 1.5]
+        how = 'shifted'
+        if row:
+            r[1], r[3] = new[row[0]][1], new[row[0]][3]
+            how += '+row'
+        if col:
+            r[0], r[2] = new[col[0]][0], new[col[0]][2]
+            how += '+col'
+        if not row:
+            v = [s_ for s_ in Vs if abs(s_[0] - r[0]) < 4 and min(s_[2], r[1] + r[3]) - max(s_[1], r[1]) > 0.5 * r[3]]
+            if v:
+                r[1], r[3] = v[0][1], v[0][2] - v[0][1]
+                how += '+left spine'
+        # an unused .ai plot area in the same row (same top and height), nearest in x: the axes was moved / widened
+        used = [new[j] for j in range(len(new)) if new[j] and src[j] == 'ai']
+        cand = [a for a in ai if a not in used and abs(a[1] - r[1]) < 1.5 and abs(a[3] - r[3]) < 1.5
+                and abs((a[0] + a[2] / 2) - (r[0] + r[2] / 2)) < 1.5 * max(a[2], r[2])]
+        if cand:
+            r = list(min(cand, key=lambda a: abs((a[0] + a[2] / 2) - (r[0] + r[2] / 2))))
+            how = 'ai (same row, nearest)'
+        new[i], src[i] = r, how
+    return [_r(r, 1) for r in new], src
+
+
+def _canvas(rects, m):
+    """Union of the plot areas padded by margins m (left / right / top / bottom), [x, y, w, h]."""
+    x0 = min(r[0] for r in rects) - m['left']
+    y0 = min(r[1] for r in rects) - m['top']
+    x1 = max(r[0] + r[2] for r in rects) + m['right']
+    y1 = max(r[1] + r[3] for r in rects) + m['bottom']
+    return _r([x0, y0, x1 - x0, y1 - y0], 1)
+
+
+def set_axes(figure, letter, rects, part=None, margins=None, how='hand'):
+    """Set a panel's (or one part's) plot areas by hand, page pt, in reading order, and make it a fixed canvas."""
+    out = os.path.join(HERE, figure + '.json')
+    with open(out) as f:
+        L = json.load(f)
+    P = L['panels'][letter]
+    tgt = P if part is None else P['parts'][part]
+    if margins:
+        tgt['margins'] = dict(tgt.get('margins', {}), **margins)
+    m = dict(MARGINS, **CANVAS_MARGINS.get(figure, {}).get(letter, {}), **tgt.get('margins', {}))
+    tgt['axes'] = [_r(r, 1) for r in rects]
+    tgt['canvas'] = _canvas(rects, m)
+    for p in (P['parts'] if part is None else [tgt]):
+        p.update(box=tgt['canvas'], how='fixed canvas (%s plot areas + margins)' % how, fixed=True)
+    with open(out, 'w') as f:
+        f.write(dumps(L))
+    print('   %s %s%s: canvas %s' % (figure, letter, '' if part is None else ' part %d' % part, tgt['canvas']))
+
+
+def add_axes(figure, letters=None, verbose=True, write=True):
+    """Add 'axes' (the .ai plot areas, in the notebook SVG's axes order) and 'canvas' to the panels of an existing layout
+    JSON and point their parts at the canvas with 'fixed': true (placed 1:1).  Other fields and hand edits are kept;
+    a panel's own "margins" ({left, right, top, bottom}) override MARGINS / CANVAS_MARGINS."""
+    pdf, pno, _, _ = FIGURES[figure]
+    page = fitz.open(pdf)[pno]
+    out = os.path.join(HERE, figure + '.json')
+    with open(out) as f:
+        L = json.load(f)
+    panel_dir = os.path.join(FL.FIG_DIR, figure)
+    for t, P in sorted(L['panels'].items()):
+        if P.get('kind') != 'svg' or (letters and t not in letters) or not P.get('content'):
+            continue
+        if len(P.get('parts', [])) > 1:                      # several SVGs in one panel: one slot per part
+            for k, part in enumerate(P['parts']):
+                if part.get('fixed'):
+                    print('   %s part %d: already converted, left as it is' % (t, k))
+                    continue
+                rects, src = derive_axes(page, dict(P, parts=[part]), panel_dir)
+                if not rects:
+                    print('   %s part %d (%s): %s, left as it is' % (t, k, part['file'], src))
+                    continue
+                m = dict(MARGINS, **CANVAS_MARGINS.get(figure, {}).get(t, {}), **part.get('margins', {}))
+                part.update(axes=rects, canvas=_canvas(rects, m))
+                part.update(box=part['canvas'], how='fixed canvas (.ai plot areas + margins)', fixed=True)
+                if verbose:
+                    print('   %s part %d (%s): canvas %s' % (t, k, part['file'], part['canvas']))
+                    for r, s_ in zip(rects, src):
+                        print('        %s  %s' % (r, s_))
+            continue
+        if 'axes' in P and P['parts'][0].get('fixed'):
+            print('   %s: already converted, left as it is (delete its "axes" to redo)' % t)
+            continue
+        rects, src = derive_axes(page, P, panel_dir)
+        if not rects and P.get('parts'):                      # axes with a hidden background: the .ai corners in the panel
+            rects = plot_areas(page, P['content']) or None
+            src = ['ai (content box)'] * len(rects or []) if rects else src
+        if not rects:
+            print('   %s: %s, left as it is' % (t, src))
+            continue
+        m = dict(MARGINS, **CANVAS_MARGINS.get(figure, {}).get(t, {}), **P.get('margins', {}))
+        P['axes'] = rects
+        P['canvas'] = _canvas(rects, m)
+        for part in P.get('parts', []):
+            part.update(box=P['canvas'], how='fixed canvas (.ai plot areas + margins)', fixed=True)
+        if verbose:
+            print('   %s: %d plot area(s), canvas %s' % (t, len(rects), P['canvas']))
+            for r, s_ in zip(rects, src):
+                print('        %s  %s' % (r, s_))
+    if write:
+        with open(out, 'w') as f:
+            f.write(dumps(L))
+        print('   wrote', out)
+
+
 def refit(path, content, scale):
     """Box from the visible .ai content padded by the tight-bbox margin at a given scale ('fit' = largest scale
     that keeps the SVG inside the content box)."""
@@ -349,7 +552,13 @@ def main():
     ap.add_argument('figures', nargs='*')
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--axes', action='store_true', help='add .ai plot areas + fixed canvases to the existing JSONs')
     a = ap.parse_args()
+    if a.axes:
+        for fig in a.figures:
+            print(fig)
+            add_axes(fig, write=not a.dry_run)
+        return
     for fig in a.figures or FIGURES:
         print(fig)
         L = extract(fig)

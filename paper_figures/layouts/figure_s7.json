@@ -18,8 +18,12 @@
       "content": [249.7, 295.9, 139.9, 92.0],
       "n_elements": 110,
       "parts": [
-        {"file": "figs7_b_*.svg", "box": [242.47, 288.68, 157.73, 107.5], "how": "figure patch"}
-      ]
+        {"file": "figs7_b_*.svg", "box": [240.6, 282.0, 155.4, 112.1], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [274.6, 298.0, 111.4, 72.1]
+      ],
+      "canvas": [240.6, 282.0, 155.4, 112.1]
     },
     "c": {
       "label": {"text": "c", "x": 398.76, "y": 275.89, "origin": [398.76, 288.01], "size": 11.45},
@@ -27,8 +31,12 @@
       "content": [388.0, 291.4, 123.8, 100.1],
       "n_elements": 88,
       "parts": [
-        {"file": "figs7_c_*.svg", "box": [400.67, 284.23, 118.57, 114.5], "how": "axes (1 of 1 matched)"}
-      ]
+        {"file": "figs7_c_*.svg", "box": [397.5, 277.2, 121.1, 117.1], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [431.5, 293.2, 77.1, 77.1]
+      ],
+      "canvas": [397.5, 277.2, 121.1, 117.1]
     },
     "d": {
       "label": {"text": "d", "x": 111.0, "y": 396.9, "origin": [111.0, 409.02], "size": 11.45},
@@ -36,8 +44,12 @@
       "content": [121.4, 420.0, 110.5, 104.7],
       "n_elements": 125,
       "parts": [
-        {"file": "figs7_d_*.svg", "box": [114.23, 407.34, 128.95, 114.67], "how": "figure patch"}
-      ]
+        {"file": "figs7_d_*.svg", "box": [112.3, 398.5, 133.7, 121.4], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [146.3, 414.5, 89.7, 81.4]
+      ],
+      "canvas": [112.3, 398.5, 133.7, 121.4]
     },
     "e": {
       "label": {"text": "e", "x": 242.08, "y": 396.9, "origin": [242.08, 409.02], "size": 11.45},
@@ -45,8 +57,8 @@
       "content": [249.7, 413.0, 263.3, 101.8],
       "n_elements": 296,
       "parts": [
-        {"file": "figs7_e_switch_timecourse.svg", "box": [242.47, 413.61, 157.73, 107.5], "how": "figure patch"},
-        {"file": "figs7_e_before_after_bars.svg", "box": [395.36, 407.36, 128.95, 114.63], "how": "figure patch"}
+        {"file": "figs7_e_switch_timecourse.svg", "box": [240.6, 407.0, 155.4, 112.1], "how": "fixed canvas (.ai plot areas + margins)", "axes": [ [274.6, 423.0, 111.4, 72.1] ], "canvas": [240.6, 407.0, 155.4, 112.1], "fixed": true},
+        {"file": "figs7_e_before_after_bars.svg", "box": [393.5, 398.6, 133.7, 121.2], "how": "fixed canvas (.ai plot areas + margins)", "axes": [ [427.5, 414.6, 89.7, 81.2] ], "canvas": [393.5, 398.6, 133.7, 121.2], "fixed": true}
       ]
     }
   },

@@ -16,6 +16,10 @@ The page geometry lives in ``paper_figures/layouts/<figure>.json`` (written once
                whose notebook draws the whole figure including its own 8-pt letters).
     "keep_background": true (optional, per part) keeps the SVG's white figure background; by default it is made
                transparent so a panel wider than its slot does not paint over its neighbour.
+    "fixed": true (optional, per part) the SVG was drawn at its .ai size by ``paper_style.panel_fig``: always placed
+               at scale 1.0 at box[:2], with a warning when its size is not the box size.
+    "axes", "canvas" (optional, per panel) the .ai plot areas and the panel's canvas in page pt, written by
+               ``layouts/extract_layouts.py --axes``; read by ``paper_style.panel_fig`` and ``check_figures.py``.
 
 ``extras`` holds page text and rules outside every panel (the 'Mouse' / 'Macaque' section dividers).
 
@@ -247,11 +251,20 @@ def assemble(figure, panel_dir=None, out=None, schematic_dir=None, layout=None, 
             if len(hits) > 1:
                 print('WARNING %s %s: %d files match %s, using %s' % (figure, letter, len(hits), part['file'],
                                                                       os.path.basename(hits[0])))
-            el, s = embed(read_svg(hits[0]), part['box'], '%s_%s%d_' % (figure.replace('figure_', 'f'), letter, i),
+            root = read_svg(hits[0])
+            note = ''
+            if part.get('fixed'):                       # drawn at the .ai size by paper_style.panel_fig: always 1:1
+                _, (w, h) = svg_geometry(root)
+                bw, bh = part['box'][2], part['box'][3]
+                if abs(w - bw) > 0.5 or abs(h - bh) > 0.5:
+                    note = 'SIZE %.1f x %.1f pt, canvas %.1f x %.1f (saved with a tight bbox?)' % (w, h, bw, bh)
+                    print('WARNING %s %s: %s' % (figure, letter, note))
+            el, s = embed(root, part['box'], '%s_%s%d_' % (figure.replace('figure_', 'f'), letter, i),
+                          snap=float('inf') if part.get('fixed') else SNAP,
                           drop_labels=part.get('drop_labels', False), keep_background=part.get('keep_background', False))
             g.append(el)
             n_embedded += 1
-            report.append((letter, os.path.basename(hits[0]), s, ''))
+            report.append((letter, os.path.basename(hits[0]), s, note or ('fixed canvas' if part.get('fixed') else '')))
 
     # extras (section dividers) and panel letters on top
     xg = _sub(svg, 'g', id='page_extras')
