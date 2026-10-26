@@ -1,0 +1,169 @@
+{
+ "figure": "extra_analysis_windows",
+ "source": "hand layout, v5 (2026-10-22); no .ai page yet",
+ "page": {
+  "width": 612.0,
+  "height": 792.0
+ },
+ "panels": {
+  "a": {
+   "label": {
+    "text": "a",
+    "x": 46,
+    "y": 76,
+    "origin": [
+     46,
+     85
+    ],
+    "size": 11.45
+   },
+   "kind": "svg",
+   "content": [
+    60,
+    80,
+    230,
+    165
+   ],
+   "parts": [
+    {
+     "file": "extra_win_a_*.svg",
+     "box": [
+      60,
+      80,
+      190.5,
+      150
+     ],
+     "how": "hand layout (no .ai page yet): two columns; edit freely"
+    }
+   ]
+  },
+  "b": {
+   "label": {
+    "text": "b",
+    "x": 306,
+    "y": 76,
+    "origin": [
+     306,
+     85
+    ],
+    "size": 11.45
+   },
+   "kind": "svg",
+   "content": [
+    320,
+    80,
+    230,
+    165
+   ],
+   "parts": [
+    {
+     "file": "extra_win_b_*.svg",
+     "box": [
+      320,
+      80,
+      174.2,
+      150
+     ],
+     "how": "hand layout (no .ai page yet): two columns; edit freely"
+    }
+   ]
+  },
+  "c": {
+   "label": {
+    "text": "c",
+    "x": 46,
+    "y": 256,
+    "origin": [
+     46,
+     265
+    ],
+    "size": 11.45
+   },
+   "kind": "svg",
+   "content": [
+    60,
+    260,
+    230,
+    165
+   ],
+   "parts": [
+    {
+     "file": "extra_win_c_*.svg",
+     "box": [
+      60,
+      260,
+      210.0,
+      150
+     ],
+     "how": "hand layout (no .ai page yet): two columns; edit freely"
+    }
+   ]
+  },
+  "d": {
+   "label": {
+    "text": "d",
+    "x": 306,
+    "y": 256,
+    "origin": [
+     306,
+     265
+    ],
+    "size": 11.45
+   },
+   "kind": "svg",
+   "content": [
+    320,
+    260,
+    230,
+    165
+   ],
+   "parts": [
+    {
+     "file": "extra_win_d_*.svg",
+     "box": [
+      320,
+      260,
+      177.7,
+      150
+     ],
+     "how": "hand layout (no .ai page yet): two columns; edit freely"
+    }
+   ]
+  },
+  "e": {
+   "label": {
+    "text": "e",
+    "x": 46,
+    "y": 436,
+    "origin": [
+     46,
+     445
+    ],
+    "size": 11.45
+   },
+   "kind": "svg",
+   "content": [
+    60,
+    440,
+    230,
+    165
+   ],
+   "parts": [
+    {
+     "file": "extra_win_e_*.svg",
+     "box": [
+      60,
+      440,
+      200.1,
+      150
+     ],
+     "how": "hand layout (no .ai page yet): two columns; edit freely"
+    }
+   ]
+  }
+ },
+ "extras": {
+  "rules": [],
+  "text": []
+ }
+}

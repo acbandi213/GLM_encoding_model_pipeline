@@ -292,7 +292,8 @@ def assemble(figure, panel_dir=None, out=None, schematic_dir=None, layout=None, 
 
 def assemble_all(figures=None, out_dir=None, **kw):
     """Assemble every figure that has a layout JSON; out_dir puts all outputs in one folder."""
-    figures = figures or sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(LAYOUT_DIR, 'figure_*.json')))
+    figures = figures or sorted(os.path.basename(f)[:-5] for pat in ('figure_*.json', 'extra_*.json')
+                                for f in glob.glob(os.path.join(LAYOUT_DIR, pat)))
     return [assemble(f, out=os.path.join(out_dir, f + '_full.svg') if out_dir else None, **kw) for f in figures]
 
 

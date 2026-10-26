@@ -18,11 +18,24 @@ versions of the same panel share one cell (the function is called once per speci
 | `figure_s3.ipynb` | a–j (mouse a–e, monkey f–j) | `setup_glm.py` | ~15 min |
 | `figure_s4.ipynb` | a–l (mouse a–f, monkey g–l) | same sandbox cache as Figure 4; c, i add `analysis/behavior_supp/metrics.py` | minutes |
 | `figure_s5.ipynb` | b, c (a is a schematic) | same sandbox cache as Figure 4 (lesions) | ~30 min first run |
-| `figure_s6.ipynb` | a, b | `setup_coupling.py` + `ti_td_noise_corr.py` (residuals of the stored GLMs, nothing fitted) | ~10 min first run |
-| `figure_s7.ipynb` | b–e (a is a schematic) | `setup_switch.py` (decoders cached in `_updated_figure5_v2_cache`) | ~2 min |
-| `figure_s8.ipynb` | a–n (supplement to Figure 5: robustness, what TI / TD units do) | `multitask_ti_td/ed_compute.py` → `multitask_ti_td/ed_cache/` (no training; ~15 min CPU + ~3 min GPU if the cache is missing) | ~1 min (cached) |
-| `figure_s9.ipynb` | a–e (new in v5: the mouse result in every analysis window) | sandbox on `setup_population.py`, one cache per window, **full** setting | ~1 h first run |
-| `figure_s10.ipynb` | b–g (a is a schematic; new: monkey forward- vs backward-step pursuit trials, monkey S) | `setup_step.py` on the sandbox, **full** setting; cached in `ProcessedData/_paper_step_cache/` | ~20 min first run |
+| `figure_s6.ipynb` | b–e (a is a schematic) | `setup_switch.py` (decoders cached in `_updated_figure5_v2_cache`) | ~2 min |
+| `figure_s7.ipynb` | a–h (RNN 1, supplement to Figure 5: robustness) | `multitask_ti_td/ed_compute.py` → `multitask_ti_td/ed_cache/` (no training; ~15 min CPU + ~3 min GPU if the cache is missing) | ~1 min (cached) |
+| `figure_s8.ipynb` | a–f (RNN 2: what TI / TD units do; a–f were i–n of the single-page v4 figure) | same cache as Figure S7 | ~1 min (cached) |
+
+**Extra figures** (not supplementary figures and not in Supplementary Table 1; each keeps its notebook, its `figures/<name>/` folder,
+its layout and its own `tables/<name>.csv`):
+
+| notebook | panels from code | data / setup | runtime (cached) |
+|---|---|---|---|
+| `extra_noise_correlations.ipynb` (v4 Figure S6) | a, b | `setup_coupling.py` + `ti_td_noise_corr.py` (residuals of the stored GLMs, nothing fitted) | ~10 min first run |
+| `extra_analysis_windows.ipynb` (v5 Figure S9) | a–e (new in v5: the mouse result in every analysis window) | sandbox on `setup_population.py`, one cache per window, **full** setting | ~1 h first run |
+| `extra_pursuit_step.ipynb` (Figure S10) | b–g (a is a schematic; new: monkey forward- vs backward-step pursuit trials, monkey S) | `setup_step.py` on the sandbox, **full** setting; cached in `ProcessedData/_paper_step_cache/` | ~20 min first run |
+
+**Numbering (2026-10-26).** Supplementary figures are S1 behaviour, S2 population decoding, S3 GLM, S4 within-task readouts,
+S5 lesion readouts, S6 conflict task (v4 S7), S7 RNN 1 and S8 RNN 2 (v4 S8 split: a–h robustness, i–n → a–f what the units do).
+v4 S6 (noise correlations), S9 and S10 are now the extra figures below. Panel names in Supplementary Table 1 follow the new numbering;
+`tables/build_supp_table.py` maps them back onto v1's numbering for its P-value cross-check. The v4 .ai and the legend .docx still use the
+old numbering until they are updated.
 
 **v4 → v5 (2026-10-22): one mouse window.** Until v4 the mouse index and every Figure 3/4/S4–S7 readout averaged `fig3f` (trial frames
 0–59 + the 2 s before turn onset + ~1 s after it), while Figure 2 and the text used −2 to −1 s before turn onset. From v5 every mouse
@@ -30,7 +43,7 @@ analysis uses **−2 to −1 s before turn onset** (`windows.PAPER_WINDOW = 'pre
 (`setup_population.py`, `setup_switch.py`, `ti_td_noise_corr.py`, the sandbox) take the window as a setting whose default is still the legacy
 `fig3f`, so old caches keep their names (sandbox full setting: labels `21d052f8` / readouts `447cc4c5` = v4; `066f0f72` / `ed8664c1` = v5).
 Figures 1, 2, S1–S3 and every monkey number are unchanged. The v4 outputs of the rerun figures are in `figures/old/v4_fig3f_window/`.
-Figure S9 (new) shows the mouse result in seven windows; Figure S8 g is re-targeted to the new data values without rerunning a network
+`extra_analysis_windows` (new) shows the mouse result in seven windows; Figure S7 g is re-targeted to the new data values without rerunning a network
 (`ed_compute.panel_g_retarget`).
 
 **Full-page figures.** The last cell of each notebook calls `figure_layout.assemble('<figure>')`, which places the panel SVGs on a
@@ -55,15 +68,16 @@ every setup cell calls `apply_style()` after its setup script (the setups set th
 [--render]` checks a figure's panels: scale, canvas size, plot areas vs the .ai (± 1 pt), text size and font, tick / spine widths, text
 running into a neighbouring panel or a panel letter; `--render` writes `figures/<figure>/check/<figure>_vs_ai.png` (.ai page | assembled page).
 
-A panel made of several SVGs (Figure 5 b, S7 e) has a slot per part (`"axes"` / `"canvas"` on the part): `fit_panel(fig, figure, letter,
+A panel made of several SVGs (Figure 5 b, S6 e) has a slot per part (`"axes"` / `"canvas"` on the part): `fit_panel(fig, figure, letter,
 part=<index or piece of the file name>)`. Plot areas the corner finder cannot see (pies, axes without spines, hidden backgrounds) are set
-by hand with `extract_layouts.set_axes(figure, letter, rects, part=None, margins=None)`; Figure 3 c, Figure 5 c, S3 and S7 e were set that
+by hand with `extract_layouts.set_axes(figure, letter, rects, part=None, margins=None)`; Figure 3 c, Figure 5 c, S3 and S6 e were set that
 way. S3 a, f (the GLM schematic) are drawn straight in page pt over their .ai content box (`panel_fig` + one axes with 1 unit = 1 pt).
 
-Converted: every figure with an .ai page (Figures 2–5, S1–S7) except Figure 5 b's example column, which keeps its tight bbox (no axes to
-place). Type scale only (layout unchanged): S8 (one whole-page SVG, already 1:1 with the .ai), S9 and S10 (no .ai page yet).
+Converted: every figure with an .ai page (Figures 2–5, S1–S6, extra_noise_correlations) except Figure 5 b's example column, which keeps its tight bbox (no axes to
+place). Type scale only (layout unchanged): S7 and S8 (each one whole-page SVG drawn by the notebook in mm, layout written by
+`extract_layouts.whole_layout`), extra_analysis_windows and extra_pursuit_step (no .ai page).
 Matched to the .ai page on 2026-10-26 (the .ai had dropped them): no threshold line / % correct text in Figure 2 d, h; no section
-headers in S8; no title on S3 e, j; S3 c, h laid out tasks × neurons; S7 e has Train / Test titles.
+headers in the RNN figures; no title on S3 e, j; S3 c, h laid out tasks × neurons; S6 e has Train / Test titles.
 
 **v3 → v4 (2026-10-22).** v3 Figures 4 and 5 merged into `figure_4` (v3 5 g, k lesions → `figure_s5`); `figure_rnn` → `figure_5`;
 v3 Figure 6 → `figure_s6`; v3 S5 → `figure_s7`; `figure_s_rnn_multitask` → `figure_s8`; S1, S3 and S4 relettered; S4 c, i are new.
@@ -94,8 +108,8 @@ back there as `#EB098D`, `#0E6938`, `#ED1C24`, `#2E3192`: those are CMYK round t
   (identical to `setup_population`'s `BEH`); % TI over every choice neuron with labels from all trials (`x_from='all'`). Mouse
   r = +0.41, p = 0.009 (n = 39); monkey r = +0.50, p = 0.009 (n = 26). The .ai values (+0.36 / +0.69) came from the old fast-mode
   fixed-size subsets; `x_from='half'` (the held-out neuron-half % TI of panels a / b) gives +0.39 / +0.65.
-* **Figures S6 and S7 use the 20 % tails** (bottom / top 20 % of the index), the same definition as Figures 4, S4 and S5. Figure S6
-  shows noise correlations for both species (`<species>_five_tails20.pkl`, no fitting). Figure S7 uses the switch decoders
+* **Figure S6 and extra_noise_correlations use the 20 % tails** (bottom / top 20 % of the index), the same definition as Figures 4, S4 and S5.
+  extra_noise_correlations shows noise correlations for both species (`<species>_five_tails20.pkl`, no fitting). Figure S6 uses the switch decoders
   recomputed into `_updated_figure5_v2_cache/tails20/`.
 * **Figure S5 b, c**: the lesion panel is drawn with only random / TI / TD and only within, across, XOR.
 * **Figure S3 b, g**: the FEF counts are the QC-passing units (11,878 fitted, 35 % responsive); the .ai still shows the pre-QC
@@ -103,4 +117,4 @@ back there as `#EB098D`, `#0E6938`, `#ED1C24`, `#2E3192`: those are CMYK round t
   responsive neurons per session, paired test over sessions; mouse p = 0.161 vs 0.163 in the .ai).
 * **Figure S3 a, f** schematics colour the audio / pursuit context green instead of blue.
 * **Figure 3 d, f**: the first column is titled "Neural activity"; **e, g** columns are titled "Neuron 1–4".
-* **Figure S7 c**: the legend is omitted (as in the .ai); the class counts are printed.
+* **Figure S6 c**: the legend is omitted (as in the .ai); the class counts are printed.

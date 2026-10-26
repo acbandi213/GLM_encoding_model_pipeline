@@ -1,50 +1,69 @@
 {
   "figure": "figure_s6",
-  "source": "Generalization_supp_figures_v4.pdf page 6",
+  "source": "Generalization_supp_figures_v4.pdf page 7",
   "page": {
     "width": 612.0,
     "height": 792.0
   },
   "panels": {
     "a": {
-      "label": {"text": "a", "x": 179.55, "y": 272.08, "origin": [179.55, 284.2], "size": 11.45},
-      "kind": "svg",
-      "content": [182.9, 277.7, 249.2, 113.6],
-      "n_elements": 500,
-      "parts": [
-        {"file": "figs6_a_*.svg", "box": [178.1, 280.3, 267.0, 116.5], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
-      ],
-      "axes": [
-        [212.1, 296.3, 105.2, 76.5],
-        [329.9, 296.3, 105.2, 76.5]
-      ],
-      "canvas": [178.1, 280.3, 267.0, 116.5]
+      "label": {"text": "a", "x": 110.39, "y": 275.89, "origin": [110.39, 288.01], "size": 11.45},
+      "kind": "schematic",
+      "content": [122.1, 288.7, 116.5, 100.9],
+      "n_elements": 21
     },
     "b": {
-      "label": {"text": "b", "x": 179.25, "y": 405.14, "origin": [179.25, 417.26], "size": 11.45},
+      "label": {"text": "b", "x": 241.78, "y": 275.89, "origin": [241.78, 288.01], "size": 11.45},
       "kind": "svg",
-      "content": [182.9, 411.2, 249.2, 109.5],
-      "n_elements": 289,
+      "content": [249.7, 295.9, 139.9, 92.0],
+      "n_elements": 110,
       "parts": [
-        {"file": "figs6_b_*.svg", "box": [178.1, 409.6, 267.0, 116.5], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+        {"file": "figs6_b_*.svg", "box": [240.6, 282.0, 155.4, 112.1], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
       ],
       "axes": [
-        [212.1, 425.6, 105.2, 76.5],
-        [329.9, 425.6, 105.2, 76.5]
+        [274.6, 298.0, 111.4, 72.1]
       ],
-      "canvas": [178.1, 409.6, 267.0, 116.5]
+      "canvas": [240.6, 282.0, 155.4, 112.1]
+    },
+    "c": {
+      "label": {"text": "c", "x": 398.76, "y": 275.89, "origin": [398.76, 288.01], "size": 11.45},
+      "kind": "svg",
+      "content": [388.0, 291.4, 123.8, 100.1],
+      "n_elements": 88,
+      "parts": [
+        {"file": "figs6_c_*.svg", "box": [397.5, 277.2, 121.1, 117.1], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [431.5, 293.2, 77.1, 77.1]
+      ],
+      "canvas": [397.5, 277.2, 121.1, 117.1]
+    },
+    "d": {
+      "label": {"text": "d", "x": 111.0, "y": 396.9, "origin": [111.0, 409.02], "size": 11.45},
+      "kind": "svg",
+      "content": [121.4, 420.0, 110.5, 104.7],
+      "n_elements": 125,
+      "parts": [
+        {"file": "figs6_d_*.svg", "box": [112.3, 398.5, 133.7, 121.4], "how": "fixed canvas (.ai plot areas + margins)", "fixed": true}
+      ],
+      "axes": [
+        [146.3, 414.5, 89.7, 81.4]
+      ],
+      "canvas": [112.3, 398.5, 133.7, 121.4]
+    },
+    "e": {
+      "label": {"text": "e", "x": 242.08, "y": 396.9, "origin": [242.08, 409.02], "size": 11.45},
+      "kind": "svg",
+      "content": [249.7, 413.0, 263.3, 101.8],
+      "n_elements": 296,
+      "parts": [
+        {"file": "figs6_e_switch_timecourse.svg", "box": [240.6, 407.0, 155.4, 112.1], "how": "fixed canvas (.ai plot areas + margins)", "axes": [ [274.6, 423.0, 111.4, 72.1] ], "canvas": [240.6, 407.0, 155.4, 112.1], "fixed": true},
+        {"file": "figs6_e_before_after_bars.svg", "box": [393.5, 398.6, 133.7, 121.2], "how": "fixed canvas (.ai plot areas + margins)", "axes": [ [427.5, 414.6, 89.7, 81.2] ], "canvas": [393.5, 398.6, 133.7, 121.2], "fixed": true}
+      ]
     }
   },
   "extras": {
-    "rules": [
-      {"x0": 180.0, "x1": 293.11, "y": 403.26, "width": 1.0, "color": "#030505"},
-      {"x0": 326.06, "x1": 439.17, "y": 403.26, "width": 1.0, "color": "#030505"},
-      {"x0": 180.0, "x1": 293.11, "y": 269.91, "width": 1.0, "color": "#030505"},
-      {"x0": 326.06, "x1": 439.17, "y": 269.91, "width": 1.0, "color": "#030505"}
-    ],
-    "text": [
-      {"text": "Monkey", "origin": [295.32, 405.45], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"},
-      {"text": "Mouse", "origin": [299.22, 272.1], "size": 7.0, "bold": false, "color": "#231f20", "font": "ArialMT"}
-    ]
+    "rules": [],
+    "text": []
   }
 }

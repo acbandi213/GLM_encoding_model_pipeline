@@ -16,7 +16,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from paper_stats import COLUMNS
 
-SHEETS = [(f'Fig. {k}', f'fig{k}.csv') for k in range(1, 6)] + [(f'ED Fig. {k}', f'ed_fig{k}.csv') for k in range(1, 11)]
+SHEETS = [(f'Fig. {k}', f'fig{k}.csv') for k in range(1, 6)] + [(f'ED Fig. {k}', f'ed_fig{k}.csv') for k in range(1, 9)]
+# The extra_* notebooks (noise correlations, analysis windows, pursuit step) write their own CSVs and are not in the table.
+# v1 numbered the supplement differently (v4 order: 6 coupling, 7 conflict, 8 one RNN figure a-n): sheet -> (v1 sheet, panel map)
+V1_SHEET = {'ED Fig. 6': ('ED Fig. 7', {}), 'ED Fig. 7': ('ED Fig. 8', {}),
+            'ED Fig. 8': ('ED Fig. 8', dict(a='i', b='j', c='k', d='l', e='m', f='n'))}
 V1 = os.path.join(HERE, '..', 'legend_dumps', 'Supplementary_Table_1_statistics_v1.xlsx')
 LEGEND = os.path.join(HERE, '..', 'legend_dumps', 'Figure_legends_v4_nature.docx')
 DATASET_V1 = {'Mouse': 'Mouse parietal cortex', 'Mouse PPC': 'Mouse parietal cortex', 'Monkey FEF': 'Macaque frontal cortex'}   # v1's own wording (matching only)
@@ -109,11 +113,12 @@ def v1_agrees(p, v):
 def cross_check(sheet, df, v1):
     """Match each comparison row to its most similar unused v1 row of the same panel (dataset, measure and comparison
     wording, same test family preferred) and compare P."""
-    cands, used, lines = v1.get(sheet, []), set(), []
+    v1_sheet, pmap = V1_SHEET.get(sheet, (sheet, {}))
+    cands, used, lines = v1.get(v1_sheet, []), set(), []
     for _, r in df[df.Test.notna()].iterrows():
         best, best_s = None, 0.0
         for k, c in enumerate(cands):
-            if k in used or str(c['Panel']) != r.Panel:
+            if k in used or str(c['Panel']) != pmap.get(r.Panel, r.Panel):
                 continue
             ds = max(jacc(r.Dataset, c['Dataset']), float(str(r.Dataset).lower() in str(c['Dataset']).lower()))
             if ds == 0:

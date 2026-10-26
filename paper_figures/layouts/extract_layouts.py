@@ -51,9 +51,11 @@ FIGURES = {
     'figure_s3': (SUPP, 2, 'figs3', ''),
     'figure_s4': (SUPP, 3, 'figs4', ''),
     'figure_s5': (SUPP, 4, 'figs5', 'a'),
-    'figure_s6': (SUPP, 5, 'figs6', ''),
-    'figure_s7': (SUPP, 6, 'figs7', 'a'),
-    'figure_s8': (SUPP, 7, 'figs8', ''),
+    'figure_s6': (SUPP, 6, 'figs6', 'a'),                   # conflict task: page 7 of the v4 supplement
+    'extra_noise_correlations': (SUPP, 5, 'extra_nc', ''),  # was Figure S6: page 6 of the v4 supplement
+    # Figures S7 and S8 (the two RNN supplements) were one page (page 8) in v4: their layouts are written from the
+    # notebook's own page SVG by whole_layout(), not extracted -- do not --force them. extra_analysis_windows and
+    # extra_pursuit_step have hand layouts (no .ai page).
 }
 
 # Assignment overrides after looking at the rendered pages: an element whose centre lies in one of these boxes
@@ -77,7 +79,7 @@ HAND_FIXES = {
     # placed 1:1 (its axes patches sit 37.5 / 67.35 pt from the SVG's).  The letters are redrawn at the .ai's 12 pt
     # at the SVG's own letter positions (the current SVG's lower rows sit lower than in the .ai), and the SVG's own
     # letters are dropped.
-    'figure_s8': {'whole': {'file': 'figs8.svg', 'drop_labels': True, 'labels_from_svg': True}},
+    # (v4 Figure S8, now S7 + S8, used {'whole': {'file': 'figs8.svg', 'drop_labels': True, 'labels_from_svg': True}}; see whole_layout)
 }
 
 
@@ -354,6 +356,46 @@ def _canvas(rects, m):
     x1 = max(r[0] + r[2] for r in rects) + m['right']
     y1 = max(r[1] + r[3] for r in rects) + m['bottom']
     return _r([x0, y0, x1 - x0, y1 - y0], 1)
+
+
+def whole_layout(figure, file, origin, title, label_size=12.0, source='notebook layout (no .ai page yet)'):
+    """Layout JSON for a figure whose notebook draws the whole page as one SVG (Figures S7, S8): the SVG placed 1:1 with
+    its top-left at `origin` (page pt), its own bold panel letters dropped and redrawn at `label_size` where the SVG has
+    them. Run it after the notebook has written the SVG."""
+    path = os.path.join(FL.FIG_DIR, figure, file)
+    root = FL.read_svg(path)
+    vb, (W, H) = FL.svg_geometry(root)
+    k = W / vb[2]
+    panels = {}
+    for el in root.iter('{%s}text' % FL.SVG_NS):
+        txt = ''.join(el.itertext()).strip()
+        if len(txt) == 1 and txt.islower() and re.search(r'\b(700|bold)\b', el.get('style') or ''):
+            M = FL_ctm(el)
+            ox, oy = origin[0] + (M[4] + float(el.get('x') or 0)) * k, origin[1] + (M[5] + float(el.get('y') or 0)) * k
+            panels[txt] = dict(label=dict(text=txt, x=round(ox, 2), y=round(oy - 0.905 * label_size, 2), origin=_r([ox, oy]),
+                                          size=label_size), kind='svg', content=None, parts=[])
+    first = sorted(panels)[0]
+    panels[first]['parts'] = [dict(file=file, box=_r([origin[0], origin[1], W, H]), how='whole figure, 1:1', drop_labels=True, fixed=True)]
+    for t in panels:
+        if t != first:
+            panels[t]['note'] = 'drawn by the whole-figure SVG attached to panel %s' % first
+    L = dict(figure=figure, title=title, source=source, page=dict(width=612.0, height=792.0), panels=dict(sorted(panels.items())),
+             extras=dict(rules=[], text=[]))
+    with open(os.path.join(HERE, figure + '.json'), 'w') as f:
+        f.write(dumps(L))
+    print('   %s: %s at %s, %d letters' % (figure, file, _r(origin), len(panels)))
+
+
+def FL_ctm(el):
+    """Translation part of the transforms on an SVG text element and its ancestors (matplotlib letters: translate only)."""
+    tx = ty = 0.0
+    while el is not None and el.tag != '{%s}svg' % FL.SVG_NS:
+        for name, args in re.findall(r'(\w+)\s*\(([^)]*)\)', el.get('transform') or ''):
+            v = [float(x) for x in re.split(r'[\s,]+', args.strip()) if x]
+            if name == 'translate':
+                tx += v[0]; ty += v[1] if len(v) > 1 else 0
+        el = el.getparent()
+    return (1, 0, 0, 1, tx, ty)
 
 
 def set_axes(figure, letter, rects, part=None, margins=None, how='hand'):

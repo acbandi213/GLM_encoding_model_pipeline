@@ -23,7 +23,10 @@ TEST_NAME = {'wilcoxon': 'Two-sided Wilcoxon signed-rank', 'ttest_rel': 'Two-sid
 
 
 def sheet_of(stem):
-    """figure_3 -> ('Fig. 3', 'fig3.csv'); figure_s3 -> ('ED Fig. 3', 'ed_fig3.csv')."""
+    """figure_3 -> ('Fig. 3', 'fig3.csv'); figure_s3 -> ('ED Fig. 3', 'ed_fig3.csv'); extra_noise_correlations ->
+    ('extra_noise_correlations', 'extra_noise_correlations.csv') (extra figures: own table, not in Supplementary Table 1)."""
+    if re.fullmatch(r'extra_\w+', stem):
+        return stem, stem + '.csv'
     m = re.fullmatch(r'figure_(s?)(\d+)', stem)
     if not m:
         raise ValueError(f'not a figure notebook stem: {stem}')
