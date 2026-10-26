@@ -1,0 +1,6 @@
+pattern,TD,Int,TI
+consistent in both,0,0,94
+"fwd TD, bwd TI",3,8,14
+other,74,509,53
+reversed in both,74,0,0
+"target-side (fwd TI, bwd TD)",48,14,47

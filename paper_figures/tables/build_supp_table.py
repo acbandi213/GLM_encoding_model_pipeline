@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from paper_stats import COLUMNS
 
-SHEETS = [(f'Fig. {k}', f'fig{k}.csv') for k in range(1, 6)] + [(f'ED Fig. {k}', f'ed_fig{k}.csv') for k in range(1, 10)]
+SHEETS = [(f'Fig. {k}', f'fig{k}.csv') for k in range(1, 6)] + [(f'ED Fig. {k}', f'ed_fig{k}.csv') for k in range(1, 11)]
 V1 = os.path.join(HERE, '..', 'legend_dumps', 'Supplementary_Table_1_statistics_v1.xlsx')
 LEGEND = os.path.join(HERE, '..', 'legend_dumps', 'Figure_legends_v4_nature.docx')
 DATASET_V1 = {'Mouse': 'Mouse parietal cortex', 'Mouse PPC': 'Mouse parietal cortex', 'Macaque FEF': 'Macaque frontal cortex'}

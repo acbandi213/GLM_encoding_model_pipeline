@@ -23,8 +23,16 @@ import analysis.sn_ccgp as sn
 MIN_UNITS, MIN_PER = 6, 8                 # as in setup_population.py (redefined there after init(); same values)
 
 def make_halves(y, ctx, seed=7, mode='interleaved'):
-    """setup_population.make_halves: two disjoint trial halves, random and balanced within every (task x label) cell."""
-    A = np.zeros(len(y), bool); rng = np.random.default_rng(seed)
+    """setup_population.make_halves: two disjoint trial halves.
+    interleaved: random, balanced within every (task x label) cell (the paper)
+    blocked:     within each task, the first half of that task's trials in time -> A, the second half -> B (seed ignored)"""
+    A = np.zeros(len(y), bool)
+    if mode == 'blocked':
+        for c in (1, 2):
+            idx = np.flatnonzero(ctx == c); A[idx[: len(idx) // 2]] = True
+        return A, ~A
+    if mode != 'interleaved': raise ValueError(mode)
+    rng = np.random.default_rng(seed)
     for c in (1, 2):
         for k in (0, 1):
             idx = np.flatnonzero((ctx == c) & (y == k)); rng.shuffle(idx); A[idx[: len(idx) // 2]] = True
@@ -84,10 +92,14 @@ DEFAULTS = dict(
     n_bins={'Mouse PPC — choice': 10, 'Macaque FEF — hemifield': 5},           # equal-count bins of the index per species (pooled over sessions, per split and half); sections 3 and 9
     n_shuffle=200,                      # permutations for the shuffle gate
     # ── population sizes (sections 4-9) ──
+    halves='interleaved',               # trial halves for labels vs readout: 'interleaved' (the paper) | 'blocked' (first / second half of each task in time)
+    metric='plain',                     # readout score: 'plain' accuracy (the paper) | 'balanced' (mean of the two choices' recalls)
+    match=None,                         # section 5 only: None | 'wmax5' also draws random populations matched, neuron for neuron, to the quintile
+                                        # (within session and label half) of best-task accuracy of each TI and TD draw: pops 'random_mTI', 'random_mTD'
     min_units=6,                        # smallest size-matched population; sessions with fewer TI or TD neurons than this drop out of sections 5, 7 (and the lesion floor in 8)
     n_per_bin={'Mouse PPC — choice': 10, 'Macaque FEF — hemifield': 6},        # neurons drawn from each index bin in section 9 (and for its random reference)
     # ── sections 2, 4-8: the population decoder ──
-    norm='zctx',                        # 'zctx' (per-task z-score, the paper) | 'raw'
+    norm='zctx',                        # 'zctx' (per-task z-score, the paper) | 'raw' | 'zsrc' (mean / SD from the source task's training trials only, target not recentred)
     axis='meandiff',                    # coding direction: 'meandiff' (difference of class means) | 'dprime' (divided by sqrt of the summed variances)
 )
 MODES = dict(fast=dict(splits=2, draws_cls=3, draws_fixed=5, draws_lesion=10, align_reps=20, nc_splits=3),
@@ -100,17 +112,22 @@ def settings(**over):
     S.update(MODES[S['mode']])
     return S
 
+LEGACY_DEFAULTS = {'window': 'fig3f', 'match': None, 'halves': 'interleaved', 'metric': 'plain'}   # settings added later: at these values they are left out of the hash / settings.json
+
+def _hashed(S, keys):
+    return {k: S[k] for k in keys if not (k in LEGACY_DEFAULTS and S[k] == LEGACY_DEFAULTS[k])}
+
 def shash(S, keys=None):
     """Short hash of the settings that matter for a cached table. The legacy window is left out of the hash, so every cache built before
     the window setting existed keeps its name."""
-    d = {k: S[k] for k in (keys or DEFAULTS) if not (k == 'window' and S[k] == 'fig3f')}; return hashlib.md5(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:8]
+    d = _hashed(S, keys or DEFAULTS); return hashlib.md5(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:8]
 
-LABEL_KEYS = ('mode', 'window', 'sn_method', 'sn_weights', 'gate', 'index', 'rule', 'n_bins', 'n_shuffle')      # what the label table depends on
-DEC_KEYS = LABEL_KEYS + ('norm', 'axis', 'min_units')                                                        # what every decoding table depends on
+LABEL_KEYS = ('mode', 'window', 'halves', 'sn_method', 'sn_weights', 'gate', 'index', 'rule', 'n_bins', 'n_shuffle')      # what the label table depends on
+DEC_KEYS = LABEL_KEYS + ('norm', 'axis', 'min_units', 'match', 'metric')                                                        # what every decoding table depends on
 
 def cache_path(S, name, keys=DEC_KEYS):
     d = os.path.join(CACHE_ROOT, shash(S, keys)); os.makedirs(d, exist_ok=True)
-    with open(os.path.join(d, 'settings.json'), 'w') as f: json.dump({k: S[k] for k in keys if not (k == 'window' and S[k] == 'fig3f')}, f, indent=1, default=str)
+    with open(os.path.join(d, 'settings.json'), 'w') as f: json.dump(_hashed(S, keys), f, indent=1, default=str)
     return os.path.join(d, name + '.csv')
 
 def describe(S):
@@ -122,7 +139,7 @@ def describe(S):
     print('classes: ' + (f'TD = bottom {100 * r[1]:.0f} %, TI = top {100 * r[2]:.0f} % of the index (pooled over sessions, per split and half)' if r[0] == 'quartiles' else
                         f'TD <= {r[1]}, TI >= {r[2]}' if r[0] == 'fixed' else ', '.join(f'{SHORT[n]}: TD = lowest {r[1][n]} of {S["n_bins"][n]} bins, TI = highest {r[1][n]}' for n in r[1])))
     print(f"population floor {S['min_units']} neurons; neurons per index bin " + ', '.join(f'{SHORT[n]} {k}' for n, k in S['n_per_bin'].items()))
-    print(f"decoder: coding direction ({S['axis']}), {'per-task z-score' if S['norm'] == 'zctx' else 'raw activity'}, midpoint threshold, 5-fold within task")
+    print(f"decoder: coding direction ({S['axis']}), {dict(zctx='per-task z-score', raw='raw activity', zsrc='z-score from the source-task training trials only (frozen)')[S['norm']]}, midpoint threshold, 5-fold within task")
     print('cache:', os.path.join(CACHE_ROOT, shash(S, DEC_KEYS)))
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -165,7 +182,7 @@ def neuron_index(X, y, ctx, stim, S, rng):
 def _index_job(name, sid, seed, e, six, S):
     g = np.asarray(e['group'], int); rows = []
     rng = np.random.default_rng([17, seed + 1, six])
-    halves = [('all', np.ones(len(e['y']), bool))] if seed < 0 else list(zip(('A', 'B'), make_halves(e['y'], e['ctx'], seed=seed)))
+    halves = [('all', np.ones(len(e['y']), bool))] if seed < 0 else list(zip(('A', 'B'), make_halves(e['y'], e['ctx'], seed=seed, mode=S['halves'])))
     for h, m in halves:
         r = neuron_index(e['X'][m][:, g], e['y'][m], e['ctx'][m], None if e['stim'] is None else e['stim'][m], S, rng)
         rows.append(pd.DataFrame(dict(dataset=name, sid=sid, seed=seed, half=h, col=g, **r)))
@@ -231,8 +248,13 @@ def label_reliability(L, S):
 # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 # 4. the population decoder  (Fig4 `cd_decode`, with the Fig2 axis option and per-task / per-direction outputs)
 # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-def cd_fit(Xt, yt, axis):
-    """Coding direction (unit norm) + midpoint threshold from training trials. None if the two classes coincide."""
+def cd_fit(Xt, yt, axis, scale=None):
+    """Coding direction (unit norm) + midpoint threshold from training trials. None if the two classes coincide.
+    scale='train' (norm 'zsrc'): z-score every neuron with the mean and SD of these training trials only, fit there, and return the
+    rule in the units of Xt (weights w / sd, threshold shifted by (mu / sd) . w), so it applies unchanged to any later trials."""
+    if scale == 'train':
+        mu, sd = Xt.mean(0), Xt.std(0); sd = np.where(sd > 0, sd, 1.0); r = cd_fit((Xt - mu) / sd, yt, axis)
+        return None if r is None else (r[0] / sd, r[1] + (mu / sd) @ r[0])
     A0, A1 = Xt[yt == 0], Xt[yt == 1]; w = A1.mean(0) - A0.mean(0)
     if axis == 'dprime':
         with np.errstate(divide='ignore', invalid='ignore'): w = w / np.sqrt(A0.var(0) + A1.var(0))
@@ -246,18 +268,22 @@ def cd_decode(X, y, ctx, S, seed=42, min_per=None, proj=False):
     Returns within_1, within_2, within_cd (mean), across_12, across_21, across_cd (mean), cos_cd; with proj=True also the
     threshold-centred projections (within: held-out folds; across: frozen rule of the other task), in train-SD units."""
     min_per = MIN_PER if min_per is None else min_per; axis = S['axis']; Xs, ys = {}, {}
+    sc_ = 'train' if S['norm'] == 'zsrc' else None          # zsrc: X arrives raw; every rule standardises on its own training trials
     for c in (1, 2):
         m = ctx == c; yy = y[m]
         if len(np.unique(yy)) < 2 or np.bincount(yy).min() < min_per: return None
         Xs[c], ys[c] = X[m], yy
-    score = lambda mdl, Xe, ye: float(((Xe @ mdl[0] > mdl[1]).astype(int) == ye).mean())
+    if S['metric'] == 'balanced':
+        score = lambda mdl, Xe, ye: float(np.mean([((Xe[ye == k] @ mdl[0] > mdl[1]).astype(int) == k).mean() for k in (0, 1)]))
+    else:
+        score = lambda mdl, Xe, ye: float(((Xe @ mdl[0] > mdl[1]).astype(int) == ye).mean())
     out, P = {}, {'within': ([], []), 'across': ([], [])}
-    full = {c: cd_fit(Xs[c], ys[c], axis) for c in (1, 2)}
+    full = {c: cd_fit(Xs[c], ys[c], axis, sc_) for c in (1, 2)}
     if full[1] is None or full[2] is None: return None
     for c in (1, 2):
         acc, pin = [], np.full(len(ys[c]), np.nan)
         for tr, te in StratifiedKFold(5, shuffle=True, random_state=seed).split(Xs[c], ys[c]):
-            mdl = cd_fit(Xs[c][tr], ys[c][tr], axis)
+            mdl = cd_fit(Xs[c][tr], ys[c][tr], axis, sc_)
             if mdl is None: continue
             acc.append(score(mdl, Xs[c][te], ys[c][te])); pin[te] = Xs[c][te] @ mdl[0] - mdl[1]
         if not acc: return None
@@ -267,11 +293,13 @@ def cd_decode(X, y, ctx, S, seed=42, min_per=None, proj=False):
             P['within'][0].append(pin / sc); P['within'][1].append(ys[c])
             P['across'][0].append((Xs[o] @ full[c][0] - full[c][1]) / sc); P['across'][1].append(ys[o])
     out['across_12'], out['across_21'] = score(full[1], Xs[2], ys[2]), score(full[2], Xs[1], ys[1])
-    out['within_cd'] = .5 * (out['within_1'] + out['within_2']); out['across_cd'] = .5 * (out['across_12'] + out['across_21']); out['cos_cd'] = float(full[1][0] @ full[2][0])
+    out['within_cd'] = .5 * (out['within_1'] + out['within_2']); out['across_cd'] = .5 * (out['across_12'] + out['across_21']); out['cos_cd'] = float(full[1][0] @ full[2][0]) if sc_ is None else float(full[1][0] @ full[2][0] / (np.linalg.norm(full[1][0]) * np.linalg.norm(full[2][0])))
     if proj: out['proj'] = {k: (np.concatenate(v[0]), np.concatenate(v[1])) for k, v in P.items()}
     return out
 
 def prep_X(e, m, S):
+    # 'zctx': z-score each task with its own mean / SD (all trials of that task in the decoding half); 'raw' and 'zsrc': activity as
+    # stored ('zsrc' standardises inside cd_fit with the training trials of the source task only, and never recentres the target task)
     X = e['X'][m]; return zctx(X, e['ctx'][m]) if S['norm'] == 'zctx' else np.asarray(X, float)
 
 def mean_res(accs):
@@ -292,11 +320,14 @@ def run_cached(job, name, S, L, keys=DEC_KEYS, verbose=True):
 
 def split_setup(e, seed, Ls, S):
     """For both directions of one split: (dir, ti, td, group, X_decode, y_decode, ctx_decode, X_raw_decode). Labels from one half, trials of the other.
-    `group` = the neurons that passed the gate (what 'random' draws from)."""
-    A, B = make_halves(e['y'], e['ctx'], seed=seed)
+    `group` = the neurons that passed the gate (what 'random' draws from).
+    Optional e['decode_mask'] (bool per trial): the readout half keeps only these trials (the halves themselves, and so the labels, are
+    unchanged) -- e.g. one pursuit step direction (reviewer checks, Stage 3). Absent = every trial, as in the paper."""
+    A, B = make_halves(e['y'], e['ctx'], seed=seed, mode=S['halves'])
     for lh, dh in (('A', 'B'), ('B', 'A')):
         cl = Ls[Ls.half == lh].set_index('col').cls; g = np.array([c for c in e['group'] if cl.get(c, 'out') != 'out'], int)
         ti = np.array([c for c in g if cl.get(c) == 'TI'], int); td = np.array([c for c in g if cl.get(c) == 'TD'], int); m = A if dh == 'A' else B
+        if 'decode_mask' in e: m = m & e['decode_mask']
         yield f'{lh}>{dh}', ti, td, g, prep_X(e, m, S), e['y'][m], e['ctx'][m], e['X'][m]
 
 def add_animal(T):
@@ -366,9 +397,17 @@ def _three_job(name, sid, seed, e, six, Ls, S):
         rng = np.random.default_rng([1, seed, six])
         pops = {'TI': [ti if len(ti) == n else rng.choice(ti, n, replace=False) for _ in range(S['draws_cls'])], 'TD': [td if len(td) == n else rng.choice(td, n, replace=False) for _ in range(S['draws_cls'])],
                 'random': [rng.choice(g, n, replace=False) for _ in range(S['draws_cls'])]}
+        if S['match'] == 'wmax5':          # strength-matched random: same quintile histogram of best-task accuracy as each TI / TD draw (own rng: the draws above are unchanged)
+            rng2 = np.random.default_rng([8, seed, six]); w = Ls[Ls.half == d[0]].set_index('col').wmax.reindex(g)
+            q = pd.Series(pd.qcut(w.rank(method='first'), 5, labels=False).to_numpy(), index=g)
+            match = lambda draw: np.concatenate([rng2.choice(g[q.to_numpy() == k], int((q[draw] == k).sum()), replace=False) for k in range(5)])
+            pops['random_mTI'] = [match(c) for c in pops['TI']]; pops['random_mTD'] = [match(c) for c in pops['TD']]
         for pop, draws in pops.items():
             res = mean_res([cd_decode(Xd[:, c], yd, cd, S, seed=42 + i) for i, c in enumerate(draws)])
-            if res: rows.append(dict(dataset=name, sid=sid, seed=seed, dir=d, pop=pop, n_units=n, **res))
+            if res:
+                r = dict(dataset=name, sid=sid, seed=seed, dir=d, pop=pop, n_units=n, **res)
+                if S['match'] == 'wmax5': r['wmax_mean'] = float(Ls[Ls.half == d[0]].set_index('col').wmax.reindex(np.concatenate(draws)).mean())
+                rows.append(r)
     return rows
 
 def three_point(L, S):
@@ -473,7 +512,7 @@ def lesion_sets(cls, rng, n_draws, min_units=MIN_UNITS):
     return sets
 
 def _lesion_job(name, sid, seed, e, six, Ls, S):
-    rows = []; A, B = make_halves(e['y'], e['ctx'], seed=seed)
+    rows = []; A, B = make_halves(e['y'], e['ctx'], seed=seed, mode=S['halves'])
     for di, (lh, dh) in enumerate((('A', 'B'), ('B', 'A'))):
         cl = Ls[Ls.half == lh].set_index('col').cls; g = np.array([c for c in e['group'] if cl.get(c, 'out') != 'out'], int)
         if len(g) < 2 * S['min_units']: continue
@@ -531,7 +570,7 @@ def lesion_stats(St):
 # ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
 def _bin_job(name, sid, seed, e, six, Ls, S):
-    rows = []; A, B = make_halves(e['y'], e['ctx'], seed=seed); k = S['n_per_bin'][name]; nb = S['n_bins'][name]
+    rows = []; A, B = make_halves(e['y'], e['ctx'], seed=seed, mode=S['halves']); k = S['n_per_bin'][name]; nb = S['n_bins'][name]
     for lh, dh in (('A', 'B'), ('B', 'A')):
         lab = Ls[Ls.half == lh].set_index('col'); g = np.array([c for c in e['group'] if lab.cls.get(c, 'out') != 'out'], int)
         m = A if dh == 'A' else B; y, ctx = e['y'][m], e['ctx'][m]; cond = 2 * (ctx - 1) + y; n_min = int(np.bincount(cond, minlength=4).min())

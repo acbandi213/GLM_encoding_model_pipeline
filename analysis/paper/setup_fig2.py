@@ -53,7 +53,12 @@ CONVENTION = dict(
     recenter=True,          # label-free recentring of the window features per context (removes any residual offset)
     rule='corrected',       # 'corrected'   | 'literal'  corrected = train-side threshold + sign, 5-fold CV within
 )
-CONV_TAG = lambda cv: f"{cv['center']}-{cv['axis']}-{'rc' if cv['recenter'] else 'norc'}-{cv['rule']}"
+CONV_TAG = lambda cv: f"{cv['center']}-{cv['axis']}-{'rc' if cv['recenter'] else 'norc'}-{cv['rule']}" + ('-trainscale' if cv.get('scale') == 'train' else '') + ('-balanced' if cv.get('metric') == 'balanced' else '')
+# frozen preprocessing (reviewer check): no per-context statistics at all; 'zsrc' standardises every neuron with the mean / SD of the
+# training trials only (inside each fold within context; the source context for across) and applies the rule to the target context
+# unchanged; 'raw' uses the window means as they are (source-context threshold, no scaling)
+FROZEN_CONVENTIONS = {'zsrc': dict(CONVENTION, center='none', recenter=False, scale='train'),
+                      'raw':  dict(CONVENTION, center='none', recenter=False)}
 SUPP_CONVENTIONS = {                          # each one switch away from the primary
     'pooled':  dict(CONVENTION, center='pooled', recenter=False),
     'dprime':  dict(CONVENTION, axis='dprime'),
@@ -257,7 +262,7 @@ def pg_normalize(u, conv, window, keep_X=True):
     mu_p, sd_p = _zstats(np.concatenate([u['raw'][c] for c in ctx]))
     for c in ctx:
         R = u['raw'][c]
-        mu, sd = (mu_p, sd_p) if conv['center'] == 'pooled' else _zstats(R)
+        mu, sd = (mu_p, sd_p) if conv['center'] == 'pooled' else (0.0, 1.0) if conv['center'] == 'none' else _zstats(R)
         X = (R - mu) / sd
         W = X[:, a:b, :].mean(1)
         if conv['recenter']:
@@ -288,32 +293,39 @@ def pg_axis(Xw, lab, weight):
     s = np.abs(w).sum()
     return w / s if s > 1e-12 else w
 
-def pg_rule(Xw, lab, weight):
-    '''Axis + midpoint threshold + sign, all from the training data.'''
+def pg_rule(Xw, lab, weight, scale=None):
+    '''Axis + midpoint threshold + sign, all from the training data. scale='train': z-score every neuron with the training trials'
+    own mean / SD first and return the rule in the units of Xw (weights / sd, threshold shifted), so it applies unchanged elsewhere.'''
+    if scale == 'train':
+        mu, sd = Xw.mean(0), Xw.std(0); sd = np.where(sd > 0, sd, 1.0)
+        w, thr, sign = pg_rule((Xw - mu) / sd, lab, weight)
+        return w / sd, thr + (mu / sd) @ w, sign
     w = pg_axis(Xw, lab, weight)
     p = Xw @ w
     m0, m1 = p[lab == 0].mean(), p[lab == 1].mean()
     return w, 0.5 * (m0 + m1), (1.0 if m1 >= m0 else -1.0)
 
-def pg_score(Xw, lab, w, thr, sign):
-    return float(((sign * (Xw @ w) > sign * thr).astype(int) == lab).mean())
+def pg_score(Xw, lab, w, thr, sign, metric=None):
+    '''Accuracy of a frozen rule; metric='balanced' = mean of the two classes' recalls (reviewer check), default plain accuracy.'''
+    hit = (sign * (Xw @ w) > sign * thr).astype(int) == lab
+    return float(np.mean([hit[lab == k].mean() for k in (0, 1)])) if metric == 'balanced' else float(hit.mean())
 
 def pg_folds(lab, n_splits, seed):
     if len(np.unique(lab)) < 2 or lab.size < 2 * n_splits:
         return None
     return list(StratifiedKFold(n_splits, shuffle=True, random_state=seed).split(np.zeros(lab.size), lab))
 
-def pg_within(Xw, lab, weight, folds):
+def pg_within(Xw, lab, weight, folds, scale=None, metric=None):
     '''Stratified CV within one context: axis, threshold and sign from the training folds only.'''
     if folds is None:
         return np.nan
-    return float(np.mean([pg_score(Xw[te], lab[te], *pg_rule(Xw[tr], lab[tr], weight)) for tr, te in folds]))
+    return float(np.mean([pg_score(Xw[te], lab[te], *pg_rule(Xw[tr], lab[tr], weight, scale), metric=metric) for tr, te in folds]))
 
-def pg_across(Xtr, ltr, Xte, lte, weight):
+def pg_across(Xtr, ltr, Xte, lte, weight, scale=None, metric=None):
     '''Axis, threshold and sign frozen from the train data; scored on the test data.'''
     if len(np.unique(ltr)) < 2 or len(np.unique(lte)) < 2:
         return np.nan
-    return pg_score(Xte, lte, *pg_rule(Xtr, ltr, weight))
+    return pg_score(Xte, lte, *pg_rule(Xtr, ltr, weight, scale), metric=metric)
 
 def pg_across_cv(Xtr, ltr, Xte, lte, weight, folds):
     '''Across-context accuracy with the SAME fold-wise rules pg_within uses: for each fold the rule fit on
@@ -598,8 +610,9 @@ def pg_core(units, n_splits=N_SPLITS):
             a12 = pg_literal(Xw[c1], L[c1], Xw[c2], L[c2], wt); a21 = pg_literal(Xw[c2], L[c2], Xw[c1], L[c1], wt)
         else:
             f1, f2 = pg_folds(L[c1], n_splits, cfg['seed']), pg_folds(L[c2], n_splits, cfg['seed'])
-            w1, w2 = pg_within(Xw[c1], L[c1], wt, f1), pg_within(Xw[c2], L[c2], wt, f2)
-            a12, a21 = pg_across(Xw[c1], L[c1], Xw[c2], L[c2], wt), pg_across(Xw[c2], L[c2], Xw[c1], L[c1], wt)
+            sc, mt = conv.get('scale'), conv.get('metric')
+            w1, w2 = pg_within(Xw[c1], L[c1], wt, f1, sc, mt), pg_within(Xw[c2], L[c2], wt, f2, sc, mt)
+            a12, a21 = pg_across(Xw[c1], L[c1], Xw[c2], L[c2], wt, sc, mt), pg_across(Xw[c2], L[c2], Xw[c1], L[c1], wt, sc, mt)
         rows.append(dict(**pg_meta(u), within_1=w1, within_2=w2, across_12=a12, across_21=a21,
                          n_neurons=Xw[c1].shape[1], n_trials_1=L[c1].size, n_trials_2=L[c2].size))
     df = pd.DataFrame(rows)
