@@ -1,7 +1,7 @@
 # paper_figures
 
 One standalone notebook per figure of the current draft (`Generalization_main_figures_v4.ai`, `Generalization_supp_figures_v4.ai`,
-2026-10-21), one cell per panel, the plotting function defined inside the cell so a panel can be changed on its own. Mouse and macaque
+2026-10-21), one cell per panel, the plotting function defined inside the cell so a panel can be changed on its own. Mouse and monkey
 versions of the same panel share one cell (the function is called once per species). Nothing in `analysis/notebooks/` or
 `analysis/paper/` was changed: every notebook `%run`s the existing setup script for its data and keeps only the plotting code here.
 
@@ -15,21 +15,21 @@ versions of the same panel share one cell (the function is called once per speci
 | `figure_5.ipynb` | b–g (multitask RNN; a is a schematic) | stored multitask-RNN results in `multitask_ti_td/results/q1/q1_relu_shared/` (no training) | ~15 s |
 | `figure_s1.ipynb` | a–h | `analysis/behavior_supp/metrics.py` | ~1 min |
 | `figure_s2.ipynb` | a–h | `setup_fig2.py` (time-resolved, population-size, error-trial and task-axis decoders recomputed) | ~15 min |
-| `figure_s3.ipynb` | a–j (mouse a–e, macaque f–j) | `setup_glm.py` | ~15 min |
-| `figure_s4.ipynb` | a–l (mouse a–f, macaque g–l) | same sandbox cache as Figure 4; c, i add `analysis/behavior_supp/metrics.py` | minutes |
+| `figure_s3.ipynb` | a–j (mouse a–e, monkey f–j) | `setup_glm.py` | ~15 min |
+| `figure_s4.ipynb` | a–l (mouse a–f, monkey g–l) | same sandbox cache as Figure 4; c, i add `analysis/behavior_supp/metrics.py` | minutes |
 | `figure_s5.ipynb` | b, c (a is a schematic) | same sandbox cache as Figure 4 (lesions) | ~30 min first run |
 | `figure_s6.ipynb` | a, b | `setup_coupling.py` + `ti_td_noise_corr.py` (residuals of the stored GLMs, nothing fitted) | ~10 min first run |
 | `figure_s7.ipynb` | b–e (a is a schematic) | `setup_switch.py` (decoders cached in `_updated_figure5_v2_cache`) | ~2 min |
 | `figure_s8.ipynb` | a–n (supplement to Figure 5: robustness, what TI / TD units do) | `multitask_ti_td/ed_compute.py` → `multitask_ti_td/ed_cache/` (no training; ~15 min CPU + ~3 min GPU if the cache is missing) | ~1 min (cached) |
 | `figure_s9.ipynb` | a–e (new in v5: the mouse result in every analysis window) | sandbox on `setup_population.py`, one cache per window, **full** setting | ~1 h first run |
-| `figure_s10.ipynb` | b–g (a is a schematic; new: macaque forward- vs backward-step pursuit trials, monkey S) | `setup_step.py` on the sandbox, **full** setting; cached in `ProcessedData/_paper_step_cache/` | ~20 min first run |
+| `figure_s10.ipynb` | b–g (a is a schematic; new: monkey forward- vs backward-step pursuit trials, monkey S) | `setup_step.py` on the sandbox, **full** setting; cached in `ProcessedData/_paper_step_cache/` | ~20 min first run |
 
 **v4 → v5 (2026-10-22): one mouse window.** Until v4 the mouse index and every Figure 3/4/S4–S7 readout averaged `fig3f` (trial frames
 0–59 + the 2 s before turn onset + ~1 s after it), while Figure 2 and the text used −2 to −1 s before turn onset. From v5 every mouse
 analysis uses **−2 to −1 s before turn onset** (`windows.PAPER_WINDOW = 'pre_2_1'`), built once by `00_data_build.ipynb`. The setup scripts
 (`setup_population.py`, `setup_switch.py`, `ti_td_noise_corr.py`, the sandbox) take the window as a setting whose default is still the legacy
 `fig3f`, so old caches keep their names (sandbox full setting: labels `21d052f8` / readouts `447cc4c5` = v4; `066f0f72` / `ed8664c1` = v5).
-Figures 1, 2, S1–S3 and every macaque number are unchanged. The v4 outputs of the rerun figures are in `figures/old/v4_fig3f_window/`.
+Figures 1, 2, S1–S3 and every monkey number are unchanged. The v4 outputs of the rerun figures are in `figures/old/v4_fig3f_window/`.
 Figure S9 (new) shows the mouse result in seven windows; Figure S8 g is re-targeted to the new data values without rerunning a network
 (`ed_compute.panel_g_retarget`).
 
@@ -76,7 +76,7 @@ Outputs: `figures/figure_<n>/fig<n>_<panel>_<content>_<species>.svg`, SVG only, 
 
 ## Colours (`paper_style.py`)
 
-`from paper_style import *` after the setup script. Task 1 (mouse visual, macaque saccade) is pink `TASK1 = #EC008C`, task 2
+`from paper_style import *` after the setup script. Task 1 (mouse visual, monkey saccade) is pink `TASK1 = #EC008C`, task 2
 (audio, pursuit) green `TASK2 = #006838`, everywhere including the Figure S3 schematics (the old code had audio in blue).
 Left / Right choices are matplotlib `blue` / `red` (`C_LEFT`, `C_RIGHT`); TI / TD / Int `#1E86B5` / `#111111` / `#BBBBBB`
 (`CLS_COL`); random draws `#D9B449`; the conflict task `#F26522`. The .ai files are CMYK documents, so the same colours read
@@ -87,12 +87,12 @@ back there as `#EB098D`, `#0E6938`, `#ED1C24`, `#2E3192`: those are CMYK round t
 * **Figures 4, S4, S5 run at the full setting** (10 trial splits, 5 / 10 draws per population, 50 per random lesion; sandbox
   settings hash `447cc4c5`). The .ai panels were drawn from the sandbox's fast mode (2 splits, hash `188d546b`), so the printed
   slopes, r and p values shift slightly (e.g. Figure 4 f: slope −0.137, r = −0.61 instead of −0.123, −0.55). Class sizes are the
-  same (TD / TI = bottom / top 20 %: 1,638 / 1,638 mouse, 225 / 225 macaque).
+  same (TD / TI = bottom / top 20 %: 1,638 / 1,638 mouse, 225 / 225 monkey).
 * **Figure S4 a, g**: at the full setting the mouse % TD vs within-task slope is −0.085 (r = −0.46, p = 0.005; .ai −0.068, −0.36,
-  0.028) and the macaque one +0.033 (r = 0.30, p = 0.18; .ai +0.041, 0.36, 0.11); the other S4 panels move by ≤ 0.005.
+  0.028) and the monkey one +0.033 (r = 0.30, p = 0.18; .ai +0.041, 0.36, 0.11); the other S4 panels move by ≤ 0.005.
 * **Figure S4 c, i** (new): behavioural accuracy = % correct averaged over the two tasks from `analysis/behavior_supp/metrics.py`
   (identical to `setup_population`'s `BEH`); % TI over every choice neuron with labels from all trials (`x_from='all'`). Mouse
-  r = +0.41, p = 0.009 (n = 39); macaque r = +0.50, p = 0.009 (n = 26). The .ai values (+0.36 / +0.69) came from the old fast-mode
+  r = +0.41, p = 0.009 (n = 39); monkey r = +0.50, p = 0.009 (n = 26). The .ai values (+0.36 / +0.69) came from the old fast-mode
   fixed-size subsets; `x_from='half'` (the held-out neuron-half % TI of panels a / b) gives +0.39 / +0.65.
 * **Figures S6 and S7 use the 20 % tails** (bottom / top 20 % of the index), the same definition as Figures 4, S4 and S5. Figure S6
   shows noise correlations for both species (`<species>_five_tails20.pkl`, no fitting). Figure S7 uses the switch decoders

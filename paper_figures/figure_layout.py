@@ -21,7 +21,7 @@ The page geometry lives in ``paper_figures/layouts/<figure>.json`` (written once
     "axes", "canvas" (optional, per panel) the .ai plot areas and the panel's canvas in page pt, written by
                ``layouts/extract_layouts.py --axes``; read by ``paper_style.panel_fig`` and ``check_figures.py``.
 
-``extras`` holds page text and rules outside every panel (the 'Mouse' / 'Macaque' section dividers).
+``extras`` holds page text and rules outside every panel (the 'Mouse' / 'Monkey' section dividers).
 
 Only the standard library and lxml are needed.  Text stays text; every id inside an embedded SVG is prefixed so
 clip paths and markers of different panels cannot collide.

@@ -8,7 +8,7 @@
 
 What it does, per page (612 x 792 pt):
 1. panel letters = single lowercase Arial-Bold spans >= 11 pt (their top-left and baseline are stored);
-2. figure-wide extras = long horizontal rules (> 150 pt) and the short text sitting on them ('Mouse', 'Macaque');
+2. figure-wide extras = long horizontal rules (> 150 pt) and the short text sitting on them ('Mouse', 'Monkey');
 3. every other drawing / text span / image is given to the nearest letter that sits above-left of it
    (score = dy + 0.5 dx), and the union of a letter's elements is its visible 'content' box (white fills are ignored:
    they are invisible on the page);
@@ -122,7 +122,7 @@ def read_page(page):
 
 
 def split_headers(texts, rules, draws):
-    """Section dividers: a short word ('Mouse', 'Macaque') between two horizontal rules at its height, one ending
+    """Section dividers: a short word ('Mouse', 'Monkey') between two horizontal rules at its height, one ending
     just before it and one starting just after it, each > 70 pt long.  Returns (extra text, extra rules, other text);
     rules that are not part of a divider go back to the panel drawings."""
     head, used, rest = [], set(), []

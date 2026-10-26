@@ -77,7 +77,7 @@ paired two-sided Wilcoxon signed-rank tests, exact p (smallest possible with n =
 -    σ = 5.07: within 0.742; TD 0.499, random 0.555, TI 0.611
 -    best-matching σ = 2.21 (interpolated; residual sum of squares 0.0263); nearest computed level 2.03
 -    at σ = 2.35, where TI-only equals the data (0.803), the model gives TD-only 0.475 (data 0.318) and random 0.641 (data 0.597)
-- macaque: added noise cannot produce strong transfer and strong reversal together; the FEF values lie off the model curve. Report as a mismatch.
+- monkey: added noise cannot produce strong transfer and strong reversal together; the FEF values lie off the model curve. Report as a mismatch.
 - mouse: without noise the mouse-like pair's TD-only readout is 0.17 (TD units reverse); noise pulls it toward chance, so the mouse's near-chance TD-only value (0.50) is consistent with reversing TD units diluted by noise
 
 ## h · training trajectory
@@ -123,7 +123,7 @@ paired two-sided Wilcoxon signed-rank tests, exact p (smallest possible with n =
 
 ## k · task identity over time
 
-- noise σ = 2.21 (best macaque match in g); 40 pairs ({'same operation': 10, 'different operation': 10, 'spatial vs abstract': 10, 'reversed mapping': 10}), 10 networks; 100 subsets of 5 units, 5-fold CV
+- noise σ = 2.21 (best monkey match in g); 40 pairs ({'same operation': 10, 'different operation': 10, 'spatial vs abstract': 10, 'reversed mapping': 10}), 10 networks; 100 subsets of 5 units, 5-fold CV
 - mean over all bins: TI 0.595 ± 0.002, TD 0.633 ± 0.002; TD − TI +0.038, Wilcoxon over networks p = 0.002
 - before go: TI 0.595, TD 0.650; p = 0.002
 - after go: TI 0.591, TD 0.595; p = 0.064
@@ -168,7 +168,7 @@ paired two-sided Wilcoxon signed-rank tests, exact p (smallest possible with n =
 - a: with the 0.90 exclusion, 12 ReLU and 6 Softplus network-task combinations are dropped, almost all DNMS; DNMS pairs keep only 1 ReLU network (net 7). Applied per network (as in Yang et al. 2019) the rule would leave 1 ReLU network. Every result below is unchanged in sign and significance from the 0.80 version.
 - b: the anti-diagonal arm is 1.2 % of unit-pairs; their task-1 preference flips between halves in 55 % of cases (5 % elsewhere) and they are weakly selective. Only 0.56 % of unit-pairs are TI in one half and TD in the other. Requiring a consistent preference sign in both tasks keeps 88 % of unit-pairs (81 % of TD), removes the arm (r 0.88 → 0.98) and leaves the category pattern intact (TD > TI where the response changes, p = 0.002).
 - f: refitted inside each network; all 40 network x category slopes are positive (p = 0.002 per category, the floor with 10 networks). The old MixedLM p-values are withdrawn.
-- g: no noise level reproduces the macaque three-point. Where TI-only matches the FEF value (0.80, σ ≈ 2.35) the model gives TD-only 0.48 (data 0.32) and random 0.64 (data 0.60): noise moves the model along one curve and the FEF values lie off it. The mouse values (−2 to −1 s window) lie near the curve (where TI-only matches, σ ≈ 2.2: TD 0.49 vs 0.50, random 0.67 vs 0.74); without noise the mouse-like TD-only readout is 0.17, so near-chance TD-only in the mouse is consistent with reversing TD units diluted by noise.
+- g: no noise level reproduces the monkey three-point. Where TI-only matches the FEF value (0.80, σ ≈ 2.35) the model gives TD-only 0.48 (data 0.32) and random 0.64 (data 0.60): noise moves the model along one curve and the FEF values lie off it. The mouse values (−2 to −1 s window) lie near the curve (where TI-only matches, σ ≈ 2.2: TD 0.49 vs 0.50, random 0.67 vs 0.74); without noise the mouse-like TD-only readout is 0.17, so near-chance TD-only in the mouse is consistent with reversing TD units diluted by noise.
 - h: the thresholds are fixed from the final networks, so the categories average 20 % only at the end. Between categories the spread narrows over training (% TD 30 → 22 points, % TI 22 → 12) while the ordering is present from the first checkpoint.
 - i: silencing TD units hurts performance no more than silencing Int units or random choice units, in every category and in either task of the changed-response pairs (anti task: −TD −0.14 vs −Int −0.18; yes/no task: −0.07 vs −0.19), and no more on the other 25 tasks (−0.073 vs −0.071). TD units are not needed for behaviour in these networks. Silencing TI units hurts most everywhere except the anti task of reversed pairs, where all four sets do equal damage.
 - j: the XOR cost of removing TD units is carried by the same- and different-family pairs (−0.015 / −0.018, p = 0.002), where XOR is not a stimulus variable; it is small and not significant in spatial vs abstract (p = 0.064) and small in reversed-mapping pairs (p = 0.027).

@@ -11,7 +11,7 @@ import os, sys
 import matplotlib.pyplot as plt
 from matplotlib import rcParams
 
-# ── tasks: task 1 (mouse visual / macaque saccade) pink, task 2 (mouse audio / macaque pursuit) green ───────────
+# ── tasks: task 1 (mouse visual / monkey saccade) pink, task 2 (mouse audio / monkey pursuit) green ───────────
 TASK1, TASK2 = '#EC008C', '#006838'
 TASK1_LIGHT, TASK2_LIGHT = '#F27DBF', '#8FCFAF'
 TASK_COLORS = {'Visual': TASK1, 'Audio': TASK2, 'Saccade': TASK1, 'Pursuit': TASK2,
@@ -187,7 +187,7 @@ def fit_panel(fig, figure, letter, part=None):
 
 
 def save(fig, fig_dir, name, tight=True):
-    """SVG only, white background; tight=False keeps a fixed canvas (matched mouse / macaque panels)."""
+    """SVG only, white background; tight=False keeps a fixed canvas (matched mouse / monkey panels)."""
     kw = dict(dpi=800, facecolor='white', edgecolor='none')
     if tight: kw['bbox_inches'] = 'tight'
     fig.savefig(fig_dir + name + '.svg', **kw)
