@@ -1,0 +1,32 @@
+# Metadata shared by every NWB file. Lines marked TODO still need a value before the real upload.
+
+experimenter: ["Bandi, Akhil"]
+lab: Runyan Lab                        # TODO confirm (inferred from the lab file server name)
+institution: University of Pittsburgh  # TODO confirm (inferred from runyan-fs-02.bns.pitt.edu)
+timezone: America/New_York             # Bruker clock times are local; TODO confirm
+related_publications: []               # TODO paper / preprint DOI, e.g. "doi:10.1101/..."
+protocol: null                         # TODO IACUC protocol number
+keywords: [posterior parietal cortex, two-photon imaging, virtual reality, multisensory, context, decision making, mouse]
+
+experiment_description: >-
+  Head-fixed mice ran through a virtual T-maze (ViRMEn maze 'aud_vis_cong_500') and turned left or
+  right according to a visual cue (Gabor patch, 0 or 90 deg orientation), an auditory cue (sound
+  from the left or right speaker), or both cues together (congruent), in blocks of a single context. Neurons in posterior parietal cortex (PPC) were imaged with a two-photon
+  microscope at 150-350 um below the brain surface.
+
+virmen_maze: aud_vis_cong_500
+
+subject:
+  species: Mus musculus
+  genotype: CaMKII-tTA x GCaMP6s (tTA+, GCaMP6s Tg+)   # breeding sheet genotyping; TODO exact JAX stock names
+  age_at_training_start_days: 56       # 8 weeks at the start of training; used only when the sheet has no DOB
+  description: Transgenic mouse expressing GCaMP6s in CaMKII-positive (excitatory) neurons.
+
+imaging:
+  indicator: GCaMP6s
+  location: PTLp                        # Allen CCF 'Posterior parietal association areas' = PPC
+  depth_um: [150, 350]                 # per-session depth not recorded; range for all sessions
+  emission_lambda: 510.0               # TODO emission filter centre; 510 nm = GCaMP6s emission peak
+  device_name: Bruker two-photon microscope
+  device_manufacturer: Bruker
+  device_description: Bruker two-photon microscope (Prairie View acquisition), InSight tunable laser.  # TODO model name
