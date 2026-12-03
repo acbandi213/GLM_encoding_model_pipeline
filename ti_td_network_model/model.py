@@ -18,7 +18,7 @@ import torch.nn.functional as F
 
 class RateRNN(nn.Module):
     def __init__(self, n_inputs, n_outputs, n_units=200, tau_ms=100.0, dt_ms=20.0, nonlin='relu', noise_sd=0.1,
-                 rec_gain=1.0, seed=0, f_ti=None, graded=None):
+                 rec_gain=1.0, seed=0, f_ti=None, graded=None, modal_bias=0.0, modal_channels=None):
         super().__init__()
         self.n_inputs, self.n_outputs, self.N = int(n_inputs), int(n_outputs), int(n_units)
         self.alpha = float(dt_ms) / float(tau_ms)
@@ -62,6 +62,18 @@ class RateRNN(nn.Module):
             idx = np.flatnonzero(pool == p); perm = torch.randperm(len(idx), generator=g).numpy()
             pref[idx[perm[: len(idx) // 2]]] = -1
         self.register_buffer('pref', torch.as_tensor(pref, dtype=torch.long))
+        # modality-biased input (2026-10-19): every unit is assigned one modality (balanced, its own generator so the rest of the
+        # initialisation is unchanged); its weights from the OTHER modality's cue channels are scaled by (1 - modal_bias).
+        # modal_bias 0 = the original network; 1 = each unit receives only its own modality's cue directly.
+        in_mask = np.ones((N, self.n_inputs), np.float32); modality = -np.ones(N, int)
+        if modal_bias and modal_channels:
+            mg = torch.Generator().manual_seed(int(seed) + 31337)
+            modality = np.zeros(N, int); modality[torch.randperm(N, generator=mg).numpy()[: N // 2]] = 1
+            for m, chans in enumerate(modal_channels):
+                other = [c for k, ch in enumerate(modal_channels) if k != m for c in ch]
+                in_mask[np.ix_(modality == m, other)] = 1.0 - float(modal_bias)
+        self.register_buffer('in_mask', torch.as_tensor(in_mask))
+        self.register_buffer('modality', torch.as_tensor(modality, dtype=torch.long))
 
     def f(self, x):
         return F.relu(x) if self.nonlin == 'relu' else F.softplus(x)
@@ -75,7 +87,7 @@ class RateRNN(nn.Module):
             if silence.ndim == 1:
                 silence = silence[None, :]
         a = self.alpha
-        inp = u @ self.W_in.T + self.b                                        # (B, T, N)
+        inp = u @ (self.W_in * self.in_mask).T + self.b                       # (B, T, N)
         rates = []
         r = self.f(x)
         if silence is not None:
@@ -102,7 +114,8 @@ def build_model(cfg, n_inputs, n_outputs):
     return RateRNN(n_inputs, n_outputs, n_units=cfg['n_units'], tau_ms=cfg.get('tau_ms', 100.0),
                    dt_ms=cfg.get('dt_ms', 20.0), nonlin=cfg.get('nonlin', 'relu'), noise_sd=cfg.get('noise_sd', 0.1),
                    rec_gain=cfg.get('rec_gain', 1.0), seed=cfg['seed'],
-                   f_ti=None if cfg.get('composition') == 'unconstrained' else cfg['f_ti'], graded=cfg.get('graded'))
+                   f_ti=None if cfg.get('composition') == 'unconstrained' else cfg['f_ti'], graded=cfg.get('graded'),
+                   modal_bias=cfg.get('modal_bias', 0.0), modal_channels=cfg.get('modal_channels'))
 
 
 class BatchedRateRNN(nn.Module):
@@ -111,19 +124,22 @@ class BatchedRateRNN(nn.Module):
     weights and pool. Networks never interact: the loss is a sum over k and Adam is element-wise."""
 
     def __init__(self, n_inputs, n_outputs, seeds, n_units=200, tau_ms=100.0, dt_ms=20.0, nonlin='relu', noise_sd=0.1,
-                 rec_gain=1.0, f_ti=None, graded=None):
+                 rec_gain=1.0, f_ti=None, graded=None, modal_bias=0.0, modal_channels=None):
         super().__init__()
-        nets = [RateRNN(n_inputs, n_outputs, n_units, tau_ms, dt_ms, nonlin, noise_sd, rec_gain, s, f_ti, graded) for s in seeds]
+        nets = [RateRNN(n_inputs, n_outputs, n_units, tau_ms, dt_ms, nonlin, noise_sd, rec_gain, s, f_ti, graded, modal_bias, modal_channels) for s in seeds]
         self.K, self.N = len(nets), int(n_units)
         self.n_inputs, self.n_outputs = int(n_inputs), int(n_outputs)
         self.alpha, self.nonlin, self.noise_sd = nets[0].alpha, nonlin, float(noise_sd)
-        self.kw = dict(n_units=n_units, tau_ms=tau_ms, dt_ms=dt_ms, nonlin=nonlin, noise_sd=noise_sd, rec_gain=rec_gain, f_ti=f_ti, graded=graded)
+        self.kw = dict(n_units=n_units, tau_ms=tau_ms, dt_ms=dt_ms, nonlin=nonlin, noise_sd=noise_sd, rec_gain=rec_gain, f_ti=f_ti, graded=graded,
+                       modal_bias=modal_bias, modal_channels=modal_channels)
         self.seeds = list(seeds)
         for name in ('W_in', 'W_rec', 'b', 'W_out', 'b_out'):
             setattr(self, name, nn.Parameter(torch.stack([getattr(n, name).detach() for n in nets])))
         self.register_buffer('pool', torch.stack([n.pool for n in nets]))                    # (K, N)
         self.register_buffer('pref', torch.stack([n.pref for n in nets]))                    # (K, N)
         self.register_buffer('gmul', torch.stack([n.gmul for n in nets]))                    # (K, N)
+        self.register_buffer('in_mask', torch.stack([n.in_mask for n in nets]))              # (K, N, I)
+        self.register_buffer('modality', torch.stack([n.modality for n in nets]))            # (K, N)
 
     f = RateRNN.f
 
@@ -134,7 +150,7 @@ class BatchedRateRNN(nn.Module):
         if silence is not None:
             silence = torch.as_tensor(silence, dtype=u.dtype, device=u.device).reshape(K, 1, self.N)
         a = self.alpha
-        inp = torch.einsum('kbti,kni->kbtn', u, self.W_in) + self.b[:, None, None, :]
+        inp = torch.einsum('kbti,kni->kbtn', u, self.W_in * self.in_mask) + self.b[:, None, None, :]
         WrT = self.W_rec.transpose(1, 2)
         r = self.f(x)
         if silence is not None:
@@ -172,4 +188,5 @@ class BatchedRateRNN(nn.Module):
             for name in ('W_in', 'W_rec', 'b', 'W_out', 'b_out'):
                 getattr(net, name).copy_(getattr(self, name)[k])
             net.pool.copy_(self.pool[k]); net.pref.copy_(self.pref[k]); net.gmul.copy_(self.gmul[k])
+            net.in_mask.copy_(self.in_mask[k]); net.modality.copy_(self.modality[k])
         return net

@@ -22,12 +22,18 @@ class EnrichedRNNSessionExporter(RNNSessionExporter):
     @torch.no_grad()
     def build_glm_data_dict(self, n_streams: int = 8, n_trials: int = 44,
                             rng_seed: int = 0, obs_rng=None, warmup: int = 4,
-                            decision_win: int = 5) -> dict:
+                            decision_win: int = 5, force_random_choice: bool = False) -> dict:
+        """force_random_choice: impose random balanced L/R choices instead of the
+        network's argmax. Needed for a frozen/untrained baseline net, whose choices are
+        degenerate (always one side) so the readout's per-context L/R balance fails. The
+        untrained baseline only probes the h->|CPI| input geometry, not the net's
+        decisions, so imposed choices keep the |CPI| readout identical and comparable."""
         cfg = self.cfg
         task = self.task
         task.rng = np.random.default_rng(rng_seed)
         task.cfg.cue_gain = 0.0
         B = n_streams
+        choice_rng = np.random.default_rng(rng_seed + 777)
 
         torch.manual_seed(cfg.seed)
         task.reset(B)
@@ -41,7 +47,10 @@ class EnrichedRNNSessionExporter(RNNSessionExporter):
             hid_ap, log_ap, h = self.model(torch.tensor(x_ap, device=self.device),
                                            h0=h, noise=cfg.rollout_noise)
             pooled = log_ap[:, -decision_win:, :].mean(axis=1)
-            choice = pooled.argmax(dim=1).cpu().numpy()
+            if force_random_choice:
+                choice = choice_rng.integers(0, 2, size=B)
+            else:
+                choice = pooled.argmax(dim=1).cpu().numpy()
             x_pt, reward = task.postturn(choice, correct, 0.0)
             hid_pt, log_pt, h = self.model(torch.tensor(x_pt, device=self.device),
                                            h0=h, noise=cfg.rollout_noise)

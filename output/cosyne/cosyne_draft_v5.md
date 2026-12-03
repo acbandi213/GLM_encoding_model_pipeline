@@ -1,0 +1,30 @@
+# A neuronal substrate for cross-task generalization
+
+## Summary
+
+Flexible behavior depends on reusing information across tasks, yet changes in cortical activity can limit access to that information through a common readout. What neuronal organization supports this reuse? We tested whether individual-neuron invariance predicts population generalization across two distinct forms of task change: sensory modality in mice and eye-movement behavior in macaques. We imaged posterior parietal cortex in seven mice performing visual and auditory decisions and recorded frontal eye field activity in two macaques performing memory-guided saccades and smooth pursuit. Readouts trained in one task transferred choice or movement-direction information to the other without changing their coding axis or decision threshold, but transfer was weaker than decoding within tasks. Encoding models identified neurons preferentially representing choice or direction; these neurons varied continuously in how well their signals generalized. Across sessions, the fraction of high-invariance neurons correlated with population transfer (mice: r = 0.68; macaques: r = 0.65) and with behavioral accuracy in each species. To test how ensemble composition relates to generalization, we compared equally sized populations using independent trials for neuron classification and decoder evaluation. High-invariance ensembles supported stronger transfer than random or low-invariance ensembles. In macaques, low-invariance ensembles decoded direction within tasks but transferred below chance. Increasing the proportion of high-invariance neurons improved transfer, whereas increasing the proportion of low-invariance neurons reduced it; computational removal of high-invariance neurons also impaired transfer relative to matched random removal. This relationship between ensemble composition and transfer held across species and distinct cortical systems. In a further mouse audiovisual conflict task, readouts from rule-invariant neurons, defined anew within this paradigm, retained choice information across covert rule switches despite reduced behavioral accuracy. Together, these findings identify a shared neuronal organization through which reusable action information coexists with task-dependent activity, linking single-neuron coding properties to population generalization across species.
+
+## Additional details
+
+**Can a common readout recover information across different tasks?**
+
+We compared two forms of task change (Fig. 1). Mice reported visual orientation or sound location through a left/right turn in a virtual maze, with sensory modality switching between blocks. Macaques made memory-guided saccades or tracked a moving target in eight directions. We imaged mouse posterior parietal cortex (PPC; 39 sessions) and recorded macaque frontal eye fields (FEF; 26 sessions). In mice, the task change alters sensory evidence for a shared choice; in macaques, it alters movement behavior for a shared direction. We trained a coding axis and decision threshold in one task and applied both unchanged to the other [1].
+
+Choice and direction remained decodable across tasks, but transfer was weaker than within-task decoding in both species (p < 0.001; Fig. 2). The macaque comparison shown here decodes left versus right hemifield. This partial transfer motivates identifying which neurons make the shared information accessible to a common readout.
+
+**Which neurons carry transferable information?** To relate population transfer to individual-neuron coding, we fit generalized linear models incorporating sensory, movement, context and outcome variables. Models identified neurons preferentially encoding choice in mouse PPC or movement direction in macaque FEF. Choice-coding ensembles generalized better than kinematics-, outcome- or mixed-coding ensembles in mice (Fig. 3). In macaques, direction-coding ensembles exceeded context- and mixed-coding ensembles; their comparison with movement-coding ensembles did not reach significance (p = 0.053). These findings identify action-related signals as a locus of transferable information. However, neurons representing the same variable need not preserve that representation equally across tasks. We therefore measured cross-task generalization in individual choice/direction neurons and asked how their transfer properties relate to ensemble performance. This links the cellular distribution of invariance to population readout, building on prior studies of task-general signals and shared population subspaces [2-4].
+
+**How does neuronal invariance relate to ensemble generalization?** Single-neuron generalization varied continuously; upper and lower quartiles defined task-invariant (TI) and task-dependent (TD) groups. Independent trials separated classification from decoder evaluation. TI fraction predicted population transfer in both species (Fig. 4A). Equal-count TI ensembles outperformed random and TD ensembles (Fig. 4B). Macaque TD ensembles supported within-task decoding despite below-chance transfer. Increasing TI or TD fractions in ten-neuron ensembles respectively improved or reduced transfer (Fig. 4C).
+
+Computational TI removal reduced transfer relative to matched random removal. TI fraction also correlated with behavioral accuracy (mice: r = 0.36; pooled macaque sessions: r = 0.69). In the mouse conflict task, newly defined rule-invariant ensembles retained choice decoding across eight covert rule switches despite reduced behavioral accuracy; rule-dependent readouts deteriorated. Thus, reusable action information can persist during behavioral errors.
+
+## Figure selection
+
+Figures 1-4 retain the panel selection and embedded layout from version 4. Figure 5 is described briefly in the text, without a plot. Figure 4 has the greatest figure space.
+
+## References
+
+1. Bernardi et al. Cell 183, 954-967.e21 (2020). doi:10.1016/j.cell.2020.09.031.
+2. Fu et al. Science 376, eabm9922 (2022). doi:10.1126/science.abm9922.
+3. Tafazoli et al. Nature 650, 164-172 (2026). doi:10.1038/s41586-025-09805-2.
+4. Osako et al. Nature Neuroscience (2026). doi:10.1038/s41593-026-02410-0.

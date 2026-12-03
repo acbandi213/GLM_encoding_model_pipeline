@@ -73,15 +73,15 @@ Fig4,sweep_TI_across_cd_fef.svg,figures/ti_td_snccgp_dial/sweep_TI_across_cd_fef
 Fig4,sweep_TI_across_cd_mouse.svg,figures/ti_td_snccgp_dial/sweep_TI_across_cd_mouse.svg,identical,"11 text items, 84 paths"
 Fig4,sweep_TI_within_cd_fef.svg,figures/ti_td_snccgp_dial/sweep_TI_within_cd_fef.svg,identical,"11 text items, 67 paths"
 Fig4,sweep_TI_within_cd_mouse.svg,figures/ti_td_snccgp_dial/sweep_TI_within_cd_mouse.svg,identical,"11 text items, 84 paths"
-Fig5,b_behavior_covert_switch_curve.svg,figures/updated_figure_5/b_behavior_covert_switch_curve.svg,identical,"15 text items, 59 paths"
-Fig5,p3_before_vs_after_TI_TD.svg,figures/updated_figure_5/p3_before_vs_after_TI_TD.svg,differs,"new text: ['(n = 7)', '(n = 7)', '*', 'p=0.58']; reference had: ['(n = 8)', '(n = 8)', '**', 'p=0.40']"
-Fig5,p3_before_vs_after_primingcls.svg,,no reference,
-Fig5,p3_code_vs_behavior_timecourse.svg,figures/updated_figure_5/p3_code_vs_behavior_timecourse.svg,identical,"15 text items, 101 paths"
-Fig5,p3_code_vs_behavior_timecourse_RI_RD.svg,figures/updated_figure_5/p3_code_vs_behavior_timecourse_RI_RD.svg,identical,"18 text items, 116 paths"
-Fig5,pairs_table.csv,figures/updated_figure_5/pairs_table.csv,identical,
-Fig5,snccgp_hist_conflict_colored_by_conflict_cls.svg,figures/updated_figure_5/snccgp_hist_conflict_colored_by_conflict_cls.svg,identical,"16 text items, 103 paths"
-Fig5,uni_vs_icg_fde_scatter.csv,figures/updated_figure_5/uni_vs_icg_fde_scatter.csv,identical,
-Fig5,uni_vs_icg_fde_scatter.svg,figures/updated_figure_5/uni_vs_icg_fde_scatter.svg,identical,"12 text items, 27 paths"
+Fig6,b_behavior_covert_switch_curve.svg,figures/updated_figure_5/b_behavior_covert_switch_curve.svg,identical,"15 text items, 59 paths"
+Fig6,p3_before_vs_after_TI_TD.svg,figures/updated_figure_5/p3_before_vs_after_TI_TD.svg,differs,"new text: ['(n = 7)', '(n = 7)', '*', 'p=0.58']; reference had: ['(n = 8)', '(n = 8)', '**', 'p=0.40']"
+Fig6,p3_before_vs_after_primingcls.svg,,no reference,
+Fig6,p3_code_vs_behavior_timecourse.svg,figures/updated_figure_5/p3_code_vs_behavior_timecourse.svg,identical,"15 text items, 101 paths"
+Fig6,p3_code_vs_behavior_timecourse_RI_RD.svg,figures/updated_figure_5/p3_code_vs_behavior_timecourse_RI_RD.svg,identical,"18 text items, 116 paths"
+Fig6,pairs_table.csv,figures/updated_figure_5/pairs_table.csv,identical,
+Fig6,snccgp_hist_conflict_colored_by_conflict_cls.svg,figures/updated_figure_5/snccgp_hist_conflict_colored_by_conflict_cls.svg,identical,"16 text items, 103 paths"
+Fig6,uni_vs_icg_fde_scatter.csv,figures/updated_figure_5/uni_vs_icg_fde_scatter.csv,identical,
+Fig6,uni_vs_icg_fde_scatter.svg,figures/updated_figure_5/uni_vs_icg_fde_scatter.svg,identical,"12 text items, 27 paths"
 FigS1,decoding_both.svg,figures/updated_figure_2/fig2_c_both.svg,identical,"44 text items, 82 paths"
 FigS1,decoding_fef.svg,figures/updated_figure_2/fig2_c_fef.svg,identical,"24 text items, 57 paths"
 FigS1,decoding_mouse.svg,figures/updated_figure_2/fig2_c_mouse.svg,identical,"29 text items, 69 paths"

@@ -1,0 +1,802 @@
+
+######## CELL 0 [markdown] ########
+# Figure S3 — The GLM encoding model and its predictor classes (supplement to Figure 3)
+
+One cell per panel; the plotting function is defined inside the cell. Task 1 (visual / saccade) is pink and task 2 (audio /
+pursuit) green throughout, including the schematics.
+
+| panel | content | output |
+|---|---|---|
+| a, b | encoding-model schematic: behavioural variables, basis functions, weights, observed vs model traces | `figs3_a_glm_schematic_mouse.svg`, `figs3_b_glm_schematic_fef.svg` |
+| c, d | held-out FDE of every neuron, per-session FDE in task 1 vs task 2, % task-responsive per animal | `figs3_c_responsiveness_mouse.svg`, `figs3_d_responsiveness_fef.svg` |
+| e, f | example choice / direction neurons, observed vs model, by task | `figs3_e_example_fits_mouse.svg`, `figs3_f_example_fits_fef.svg` |
+| g | unique ΔFDE by predictor class, responsive neurons, both species | `figs3_g_lesion_heatmap_mouse.svg`, `figs3_g_lesion_heatmap_fef.svg` |
+| h, i | across-task decoding from each GLM-identified class | `figs3_h_class_decoding_mouse.svg`, `figs3_i_class_decoding_fef.svg` |
+
+`setup_glm.py` (unchanged) supplies the per-neuron tables `NEUR` / `POP` (well-isolated units; the FEF counts are the
+QC-passing units) and the species config `SP`.
+
+
+######## CELL 1 [code] ########
+# ── setup: output folder, the GLM per-neuron tables and lesion classes (setup_glm.py: NEUR, POP, SP), paper colours ──
+import os, sys
+ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'
+sys.path.insert(0, ROOT + '/paper_figures')
+from paper_style import figure_dir
+fig_dir = figure_dir('figure_s3')
+%run -i "{ROOT}/analysis/paper/setup_glm.py"
+from paper_style import *                       # colours + rcParams (after the setup so they take precedence)
+for _tag, _cols in (('mouse', {'V': TASK1, 'A': TASK2}), ('fef', {'S': TASK1, 'P': TASK2})):
+    SP[_tag]['ctx_col'] = _cols                 # task 1 pink, task 2 green everywhere (the setup had audio / pursuit in blue)
+
+---- OUTPUT (stream:stdout) ----
+figures -> /Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model/paper_figures/figures/figure_s3/
+mouse data -> /Volumes/Akhil Data/Akhil/ProcessedData
+FEF results -> /Volumes/Akhil Data/Akhil/FEF_Data/model_results_v2
+responsiveness thresholds {'mouse': 0.1, 'fef': 0.05} | mixed margin 0.9
+  FEF: 48 probes, 37,331 neurons, 11,878 pass QC
+── Mouse PPC: 39 sessions (39 sessions), 7 animals, 60,495 neurons; responsive (FDE > 0.1): 25,114 (41.5%)
+   classes among responsive: Choice 8,187 (33%), Kinematics 6,986 (28%), Outcome 5,296 (21%), Mixed 2,087 (8%), Visual 1,636 (7%), Audio 922 (4%)
+   groups lesioned: ['position_only', 'velocity', 'audio_context', 'audio_stim', 'visual_context', 'visual_stim', 'choice_spatial', 'turn_onset', 'outcome']
+── Macaque FEF: 26 sessions (48 probes), 2 animals, 37,331 neurons; responsive (FDE > 0.05): 10,846 (29.1%)
+   classes among responsive: Context 4,541 (42%), Direction 2,931 (27%), Movement 1,624 (15%), Mixed 907 (8%), Kinematics 682 (6%), Target 141 (1%), Reward 20 (0%)
+   groups lesioned: ['direction_shared', 'direction_diff', 'sustained_direction', 'catchup_direction', 'movement', 'go', 'sustained', 'delay', 'eye_position', 'eye_velocity', 'catchup_saccade', 'target', 'stim_offset', 'jump', 'context', 'reward']
+── Mouse PPC · analysed population: 60,495 well-isolated units of 60,495 (ROI curation at segmentation (every fitted ROI passes)); responsive 25,114 (41.5%)
+   classes among responsive: Choice 8,187 (33%), Kinematics 6,986 (28%), Outcome 5,296 (21%), Mixed 2,087 (8%), Visual 1,636 (7%), Audio 922 (4%)
+── Macaque FEF · analysed population: 11,878 well-isolated units of 37,331 (spike-sorting QC: rate >= 0.1 Hz, amplitude cutoff <= 0.1, ISI-violation ratio <= 0.1); responsive 4,151 (34.9%)
+   classes among responsive: Context 1,894 (46%), Direction 1,123 (27%), Movement 540 (13%), Mixed 322 (8%), Kinematics 215 (5%), Target 42 (1%), Reward 15 (0%)
+[load: 3.5 s]
+
+
+######## CELL 2 [markdown] ########
+### Shared by a, b, e, f: the example neurons and the observed / predicted activity loaders
+
+Main examples = choice / direction neurons at the top percentiles of held-out R² within the class (`EXAMPLE_R2_PCTLS`), the class supplying at least `EXAMPLE_MIN_CLASS_FRAC` of the unique ΔFDE.
+
+
+######## CELL 3 [code] ########
+from core.session_pipeline import add_coupling_predictor
+EX_CLASSES = {'mouse': ['Choice', 'Kinematics', 'Visual', 'Audio', 'Outcome'], 'fef': ['Direction', 'Movement', 'Kinematics', 'Context']}
+RIGHT_ANG, LEFT_ANG = {315.0, 0.0, 45.0}, {135.0, 180.0, 225.0}
+FEF_BIN_MS, FEF_T_EDGES = 40.0, np.arange(-200, 401, 40)
+
+def _example_pool(df, tag, c, animal=None, min_frac=0.0):
+    pool = df[df.is_responsive & (df.neuron_class == c) & df.pass_qc.astype(bool) & np.isfinite(df.test_r2)]
+    if min_frac > 0:
+        dc = pool[[k for k in pool.columns if k.startswith('dc_')]]
+        pool = pool[pool[f'dc_{c}'] / dc.sum(1).replace(0, np.nan) >= min_frac]
+    if animal is not None:
+        pool = pool[pool.animal == animal]
+    if tag == 'mouse':
+        pool = pool[[os.path.exists(os.path.join(BASE_DATA_PATH, *s.split('_', 1), 'glm_data_stacked.pkl')) for s in pool.session]]
+    return pool
+
+def _row(r, c, target, n_pool, pool):
+    return dict(cls=c, unit_key=r.unit_key, neuron_idx=int(r.neuron_idx), fde=r.test_frac_dev, fde_ctx1=r.fde_ctx1, fde_ctx2=r.fde_ctx2,
+                r2=r.test_r2, r2_pctl_in_class=100 * (pool.test_r2 < r.test_r2).mean(), target=target, n_pool=n_pool)
+
+def pick_examples(df, tag, classes=None, rule='r2', pctls=EXAMPLE_R2_PCTLS, pctl=EXAMPLE_PCTL, animal=None):
+    '''rule='r2' : for each class, the neurons whose held-out trial-averaged R² is closest to each percentile in `pctls`
+       rule='fde': for each class, the neuron whose FDE is closest to percentile `pctl` (the supplement's "typical" neuron)'''
+    classes = [SP[tag]['choice_class']] if classes is None else classes
+    rows = []
+    for c in classes:
+        pool = _example_pool(df, tag, c, animal, EXAMPLE_MIN_CLASS_FRAC if rule == 'r2' else 0.0)
+        if pool.empty:
+            print(f'  {c}: no candidate'); continue
+        if rule == 'r2':
+            used = set()
+            for q in pctls:
+                target = np.percentile(pool.test_r2, q)
+                order = (pool.test_r2 - target).abs().argsort()
+                for k in order:
+                    r = pool.iloc[k]
+                    if (r.unit_key, int(r.neuron_idx)) not in used:
+                        used.add((r.unit_key, int(r.neuron_idx))); rows.append(_row(r, c, target, len(pool), pool)); break
+        else:
+            target = np.percentile(pool.test_frac_dev, pctl)
+            r = pool.iloc[(pool.test_frac_dev - target).abs().argsort().iloc[0]]; rows.append(_row(r, c, target, len(pool), pool))
+    ex = pd.DataFrame(rows)
+    what = f'R² at the {pctls} percentiles of the class, class fraction of ΔFDE ≥ {EXAMPLE_MIN_CLASS_FRAC}' if rule == 'r2' else f'FDE closest to the {pctl}th percentile of the class'
+    print(f"  {SP[tag]['title']} examples ({what}{'' if animal is None else f', animal {animal}'}):")
+    for _, r in ex.iterrows():
+        print(f"    {r.cls:11s} {r.unit_key} n{r.neuron_idx}: R² {r.r2:.2f} ({r.r2_pctl_in_class:.0f}th pct of {r.n_pool:,}), FDE {r.fde:.3f}, ctx FDE {r.fde_ctx1:.2f} / {r.fde_ctx2:.2f}")
+    return ex
+
+# ── mouse: trialised observed + predicted activity on the Figure-2 axis ─────
+_MOUSE_CACHE = {}
+def mouse_session_pred(unit_key):
+    '''(Y, Ypred, meta) for one session: GLM target (scaled, smoothed) and prediction, contexts 1 & 2 only.'''
+    if unit_key in _MOUSE_CACHE:
+        return _MOUSE_CACHE[unit_key]
+    mouse, date = unit_key.split('_', 1)
+    with open(os.path.join(BASE_DATA_PATH, mouse, date, 'glm_data_stacked.pkl'), 'rb') as f:
+        g = pickle.load(f)
+    full = GC._load_pkl(os.path.join(BASE_DATA_PATH, mouse, date, 'GLM_uni_results'), 'glm_uni_full.pkl')
+    X, Y, meta = g['X'], g['Y'] * Y_SCALE, g['metadata']
+    if Y_SMOOTH_SIGMA > 0:
+        Y = np.clip(gaussian_filter1d(Y, sigma=Y_SMOOTH_SIGMA, axis=0), 0, None)
+    W, w0 = full['weights'], full['w0'].flatten()
+    if W.shape[0] != X.shape[1]:
+        X, _, _ = add_coupling_predictor(X.copy(), Y, g['predictor_info'], n_pcs=5, n_lag_bases=4, lag_frames=8)
+        assert W.shape[0] == X.shape[1], f'{unit_key}: design ({X.shape[1]}) and weights ({W.shape[0]}) disagree'
+    Yp = make_prediction(X, W, w0, activation='exp')
+    keep = np.isin(meta['context'], [1, 2])
+    meta = {k: np.asarray(v)[keep] for k, v in meta.items()}
+    _MOUSE_CACHE.clear(); _MOUSE_CACHE[unit_key] = (Y[keep], Yp[keep], meta, full['combined_test_mask'].astype(bool))
+    return _MOUSE_CACHE[unit_key]
+
+def mouse_trialise(v, meta):
+    '''v: (frames,) → (trials, 135) on the Figure-2 axis; also returns per-trial context and choice.'''
+    tid, fit, turn = meta['trial_id'], meta['frame_in_trial'], meta['turn_frame_in_trial']
+    trials = np.unique(tid); out = np.full((len(trials), 135), np.nan); ctx = np.zeros(len(trials), int); ch = np.zeros(len(trials), int)
+    for i, t in enumerate(trials):
+        m = np.flatnonzero(tid == t); f = fit[m]; T = turn[m][0]
+        segs = [(0, 45, 0), (T - 45, T, 45), (T, T + 45, 90)]
+        for a, b, off in segs:
+            sel = (f >= a) & (f < b)
+            out[i, off + (f[sel] - a)] = v[m[sel]]
+        ctx[i] = meta['context'][m][0]; ch[i] = meta['choice'][m][0]
+    return out, ctx, ch
+
+# ── FEF: movement-onset-aligned observed + predicted rate ────────────────────
+def fef_predict(st, R):
+    return np.exp(np.clip(st['X'] @ R['weights'] + R['w0'].flatten(), -30, 30))
+
+def fef_recover_onsets(st, grid=np.arange(-1, 48, 0.05)):
+    '''Time of each frame relative to movement onset (ms), recovered from the movement kernel columns (as in FEF_GLM_Figure_2).'''
+    X, meta, pinfo, prov = st['X'], st['metadata'], st['predictor_info'], st['provenance']
+    s, e = pinfo['movement']['start'], pinfo['movement']['end']
+    centers, widths = FEF_PRED._kernel_bank(prov['move_win'], e - s)
+    bin_ms = prov['bin_ms']; Xm = X[:, s:e]; tid, fit_ = meta['trial_id'], meta['frame_in_trial']
+    t_ms = np.full(len(tid), np.nan)
+    for t in np.unique(tid):
+        m = tid == t; rows = Xm[m]; fr = fit_[m]
+        if np.abs(rows).sum() == 0: continue
+        lag = (fr[None, :] - grid[:, None]) * bin_ms
+        K = FEF_PRED.create_cosine_bumps(lag.ravel(), centers, widths).reshape(len(grid), len(fr), -1)
+        Kc = K - K.mean(1, keepdims=True); Rc = rows - rows.mean(0)
+        a = (Kc * Rc[None]).sum(1) / np.maximum((Kc ** 2).sum(1), 1e-12)
+        err = ((a[:, None, :] * Kc - Rc[None]) ** 2).sum((1, 2))
+        t_ms[m] = (fr + 0.5 - grid[np.argmin(err)]) * bin_ms
+    return t_ms
+
+_FEF_CACHE = {}
+def fef_probe_aligned(unit_key):
+    '''Per trial (trials, n_bins, units) observed counts and predicted counts in 40 ms bins around movement onset, plus context and hemifield.'''
+    if unit_key in _FEF_CACHE:
+        return _FEF_CACHE[unit_key]
+    st = fef_stacking.load_probe_stack(unit_key)
+    R = GC._load_pkl(os.path.join(C.RESULTS_DIR, 'fits', unit_key, 'GLM_base_results'), 'glm_base_full.pkl')
+    P = fef_predict(st, R); meta = st['metadata']; t_ms = fef_recover_onsets(st)
+    tid = meta['trial_id']; trials = np.unique(tid); nb = len(FEF_T_EDGES) - 1
+    obs = np.full((len(trials), nb, st['Y'].shape[1]), np.nan); prd = np.full_like(obs, np.nan)
+    ctx = np.zeros(len(trials), int); hemi = np.full(len(trials), -1)
+    for i, t in enumerate(trials):
+        m = np.flatnonzero(tid == t); b = np.digitize(t_ms[m], FEF_T_EDGES) - 1
+        ok = (b >= 0) & (b < nb) & np.isfinite(t_ms[m])
+        obs[i, b[ok]] = st['Y'][m[ok]]; prd[i, b[ok]] = P[m[ok]]
+        ctx[i] = meta['context'][m][0]; a = meta['visual_stim'][m][0]
+        hemi[i] = 1 if a in RIGHT_ANG else (0 if a in LEFT_ANG else -1)
+    _FEF_CACHE.clear(); _FEF_CACHE[unit_key] = (obs, prd, ctx, hemi, (st, R, P))
+    return _FEF_CACHE[unit_key]
+
+
+EXAMPLES = {tag: pick_examples(NEUR[tag], tag, animal=EXAMPLE_ANIMAL[tag]) for tag in SP}                       # main figure: choice / direction neurons, top decile of R²
+EXAMPLES_TYPICAL = {tag: pick_examples(NEUR[tag], tag, classes=EX_CLASSES[tag], rule='fde') for tag in SP}   # supplement: one typical neuron per class
+
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC examples (R² at the (95, 90, 85) percentiles of the class, class fraction of ΔFDE ≥ 0.7):
+    Choice      IS-2-1L_2025-03-26 n1035: R² 0.81 (95th pct of 2,276), FDE 0.646, ctx FDE 0.73 / 0.59
+    Choice      IS-2-1L_2025-04-09 n1357: R² 0.77 (90th pct of 2,276), FDE 0.590, ctx FDE 0.50 / 0.68
+    Choice      IS-2-1L_2025-04-08 n445: R² 0.73 (85th pct of 2,276), FDE 0.612, ctx FDE 0.64 / 0.58
+  Macaque FEF examples (R² at the (95, 90, 85) percentiles of the class, class fraction of ΔFDE ≥ 0.7, animal S):
+    Direction   0136a_rFEF n61: R² 0.92 (94th pct of 93), FDE 0.389, ctx FDE 0.28 / 0.48
+    Direction   0143a_rFEF n196: R² 0.90 (89th pct of 93), FDE 0.225, ctx FDE 0.17 / 0.29
+    Direction   0158a_rFEF n1412: R² 0.88 (84th pct of 93), FDE 0.303, ctx FDE 0.48 / 0.06
+  Mouse PPC examples (FDE closest to the 75th percentile of the class):
+    Choice      IS-2-1L_2025-03-10 n1089: R² 0.43 (45th pct of 8,187), FDE 0.300, ctx FDE 0.21 / 0.32
+    Kinematics  KO-5-1L_2026-03-30 n282: R² 0.58 (80th pct of 6,986), FDE 0.263, ctx FDE 0.32 / 0.23
+    Visual      IS-2-1L_2025-04-09 n553: R² 0.77 (80th pct of 1,636), FDE 0.313, ctx FDE 0.44 / 0.15
+    Audio       JP-2-1L_2025-09-22 n426: R² 0.61 (66th pct of 922), FDE 0.281, ctx FDE 0.06 / 0.25
+    Outcome     JP-2-1L_2025-09-19 n1528: R² 0.53 (77th pct of 5,296), FDE 0.289, ctx FDE 0.27 / 0.32
+  Macaque FEF examples (FDE closest to the 75th percentile of the class):
+    Direction   Ya_250430_s386_lFEF n400: R² 0.84 (83th pct of 1,123), FDE 0.207, ctx FDE 0.18 / 0.23
+    Movement    0142a_rFEF n113: R² 0.73 (51th pct of 540), FDE 0.215, ctx FDE 0.32 / 0.10
+    Kinematics  0159a_rFEF n394: R² 0.59 (36th pct of 215), FDE 0.193, ctx FDE 0.03 / 0.20
+    Context     0159a_lFEF n394: R² 0.79 (64th pct of 1,894), FDE 0.196, ctx FDE 0.00 / 0.00
+
+
+######## CELL 4 [markdown] ########
+## Fig S3 a, b · encoding-model schematic
+
+Stylised behavioural variables (left), the basis functions each group is convolved with, the weighted sum, and 10 s of held-out observed (black) vs predicted activity of the example choice / direction neuron in each task.
+
+
+######## CELL 5 [code] ########
+PINK, BLUE, RED, GREEN, GREY, DARK = TASK1, TASK2, '#E8412C', '#2CA02C', '#7F7F7F', '#222222'   # BLUE = the task-2 colour (green)
+LPINK, LBLUE = TASK1_LIGHT, TASK2_LIGHT
+
+def _raised_cosines(x, n, lo, hi):
+    c = np.linspace(lo, hi, n); w = (hi - lo) / (n - 1) * 1.6
+    return np.stack([0.5 * (1 + np.cos(np.pi * np.clip((x - ci) / w, -1, 1))) for ci in c], 1)
+
+def _stylised_rows(tag, n_trials=6, n=600):
+    '''Stylised behavioural traces on a common axis of n_trials trials; returns list of (label, [(y, color, kind)], group).'''
+    rng = np.random.default_rng(4); t = np.linspace(0, n_trials, n); tr = np.minimum(np.floor(t).astype(int), n_trials - 1); ph = t - np.floor(t)
+    half = n_trials // 2; first, second = tr < half, tr >= half
+    def ticks(times, sign): return [(tt, sign) for tt in times]
+    if tag == 'mouse':
+        pos = ph                                                            # sawtooth: distance along the maze
+        vel = 0.6 + 0.25 * np.sin(2 * np.pi * ph * 2) + gaussian_filter1d(rng.normal(0, 0.25, n), 3)
+        vis_ctx, aud_ctx = first.astype(float), second.astype(float)
+        sgn = np.where(rng.random(n_trials) < 0.5, 1, -1)[tr]              # stimulus identity per trial
+        vis_stim = np.where(first & (ph > 0.15) & (ph < 0.55), sgn, 0.0); aud_stim = np.where(second & (ph > 0.15) & (ph < 0.55), sgn, 0.0)
+        choice = sgn * np.exp(-((ph - 0.7) / 0.12) ** 2)                    # choice place fields at the end of the maze
+        turn_t = [(k + 0.75, sgn[np.searchsorted(t, k + 0.75)]) for k in range(n_trials)]
+        out_t = [(k + 0.85, 1 if rng.random() < 0.8 else -1) for k in range(n_trials)]
+        return [('Maze position', [(pos, GREY, 'line')], 'position'),
+                ('Running velocity', [(vel, GREY, 'line')], 'position'),
+                ('Visual context', [(vis_ctx, PINK, 'box')], 'position'),
+                ('Visual stim. (0° vs 90°)', [(vis_stim, LPINK, 'step')], 'position'),
+                ('Audio context', [(aud_ctx, BLUE, 'box')], 'position'),
+                ('Audio stim. (−90° vs +90°)', [(aud_stim, LBLUE, 'step')], 'position'),
+                ('Choice place fields (left vs right)', [(choice, RED, 'line')], 'position'),
+                ('Turn onset (left, right)', [(turn_t, RED, 'ticks')], 'time'),
+                ('Outcome (correct, error)', [(out_t, GREEN, 'ticks')], 'time')], t
+    eye_h = np.where(first, np.where(ph > 0.4, 1.0, 0.0), np.clip((ph - 0.3) * 1.6, 0, 1)) * np.where(rng.random(n_trials) < 0.5, 1, -1)[tr]
+    eye_v = gaussian_filter1d(rng.normal(0, 0.05, n), 4)
+    vel = np.gradient(eye_h) * 25; vel = np.clip(vel, -1, 1)
+    sac_ctx, pur_ctx = first.astype(float), second.astype(float)
+    ang = rng.choice([0, 45, 90, 135, 180, 225, 270, 315], n_trials)
+    dir_pulse = np.where((ph > 0.05) & (ph < 0.12), np.cos(np.radians(ang))[tr], 0.0)
+    return [('Eye position (horiz., vert.)', [(eye_h, GREY, 'line'), (eye_v, '#B0B0B0', 'line')], 'lag'),
+            ('Eye velocity', [(vel, GREY, 'line')], 'lag'),
+            ('Saccade context', [(sac_ctx, PINK, 'box')], 'time'),
+            ('Pursuit context', [(pur_ctx, BLUE, 'box')], 'time'),
+            ('Target onset', [([(k + 0.05, 1) for k in range(n_trials)], DARK, 'ticks')], 'time'),
+            ('Movement onset', [([(k + 0.4, 1) for k in range(n_trials)], RED, 'ticks')], 'time'),
+            ('Go cue (saccade)', [([(k + 0.35, 1) for k in range(half)], '#E8A020', 'ticks')], 'time'),
+            ('Catch-up saccades', [([(k + o, 1) for k in range(half, n_trials) for o in (0.5, 0.65, 0.8)], GREY, 'ticks')], 'time'),
+            ('Reward', [([(k + 0.9, 1) for k in range(n_trials)], GREEN, 'ticks')], 'time'),
+            ('Movement direction (cos θ, sin θ)', [(dir_pulse, RED, 'step')], 'dir')], t
+
+def _best_window(y_obs, y_pred, frames, window, stride=10, min_mean=1e-3, contiguous=True):
+    '''Start of the held-out run of `window` consecutive frames with the highest observed-vs-model correlation.'''
+    idx = np.sort(frames); best, start = -np.inf, idx[0]
+    for k in range(0, max(1, len(idx) - window), stride):
+        w = idx[k:k + window]
+        if contiguous and w[-1] - w[0] > window * 3: continue
+        yo, yp = y_obs[w], y_pred[w]
+        if yo.mean() < min_mean or yo.std() < 1e-9 or yp.std() < 1e-9: continue
+        r = np.corrcoef(yo, yp)[0, 1]
+        if r > best: best, start = r, w[0]
+    return start, best
+
+def _example_traces(tag, ex):
+    '''10 s of held-out observed and predicted activity per context for the panel-c choice / direction example.'''
+    r = ex[ex.cls == SP[tag]['choice_class']].iloc[0]; u = int(r.neuron_idx); out = {}
+    if tag == 'mouse':
+        Y, Yp, meta, tmask = mouse_session_pred(r.unit_key); win = int(10 * SP['mouse']['fs'])
+        for code, cn in zip(SP['mouse']['ctx_codes'], SP['mouse']['ctx']):
+            fr = np.flatnonzero(tmask & (meta['context'] == code)); s, rr = _best_window(Y[:, u], Yp[:, u], fr, win)
+            out[cn] = (np.arange(win) / SP['mouse']['fs'], Y[s:s + win, u], Yp[s:s + win, u], rr)
+    else:
+        _, _, _, _, (st, R, P) = fef_probe_aligned(r.unit_key); meta = st['metadata']; tmask = R['combined_test_mask'].astype(bool)
+        win = int(10000 / FEF_BIN_MS); Y = st['Y']
+        for code, cn in zip(SP['fef']['ctx_codes'], SP['fef']['ctx']):
+            fr = np.sort(np.flatnonzero(tmask & (meta['context'] == code))); s, rr = _best_window(Y[:, u], P[:, u], fr, win, min_mean=0.02, contiguous=False)
+            w = fr[np.searchsorted(fr, s):][:win]                                   # held-out frames, trials concatenated (as in wp4_glm_schematic)
+            out[cn] = (np.arange(win) * FEF_BIN_MS / 1000, gaussian_filter1d(Y[w, u] * 1000 / FEF_BIN_MS, 2.0), P[w, u] * 1000 / FEF_BIN_MS, rr)
+    return r, out
+
+def plot_schematic(tag, ex, fname=None):
+    cfg = SP[tag]; rows, t = _stylised_rows(tag); r, traces = _example_traces(tag, ex)
+    fig = plt.figure(figsize=(7.0, 0.36 * len(rows) + 0.9), dpi=800)
+    gs = fig.add_gridspec(1, 4, width_ratios=[3.2, 1.1, 1.5, 2.6], left=0.16, right=0.98, top=0.86, bottom=0.05, wspace=0.25)
+    # ── column 1: behavioural variables ──
+    gsL = gs[0].subgridspec(len(rows), 1, hspace=0.35); axesL = []
+    for i, (label, sigs, grp) in enumerate(rows):
+        ax = fig.add_subplot(gsL[i]); axesL.append(ax)
+        for y, col, kind in sigs:
+            if kind == 'line': ax.plot(t, y, color=col, lw=0.8)
+            elif kind == 'box': ax.step(t, y, where='mid', color=col, lw=0.8); ax.set_ylim(-0.2, 1.3)
+            elif kind == 'step': ax.step(t, y, where='mid', color=col, lw=0.8); ax.set_ylim(-1.3, 1.3)
+            elif kind == 'ticks':
+                for tt, sgn in y: ax.plot([tt, tt], [0, 0.9 * sgn], color=col, lw=0.8)
+                ax.axhline(0, color=col, lw=0.5); ax.set_ylim(-1.1, 1.1)
+        ax.set_xlim(t[0], t[-1]); ax.axis('off')
+        ax.text(-0.02, 0.5, label, transform=ax.transAxes, ha='right', va='center', fontsize=5.5)
+    # dashed separators between basis groups + a bracket per basis group
+    groups = [g for _, _, g in rows]; bounds = [i for i in range(1, len(rows)) if groups[i] != groups[i - 1]]
+    for b in bounds:
+        y0 = axesL[b].get_position().y1 + 0.5 * (axesL[b - 1].get_position().y0 - axesL[b].get_position().y1)
+        fig.add_artist(plt.Line2D([0.02, 0.44], [y0, y0], color='0.6', ls='--', lw=0.6, transform=fig.transFigure))
+    fig.text(0.28, 0.93, 'Behavioral variables', fontsize=7, fontweight='bold', ha='center')
+    # ── column 2: basis functions, one per basis group, placed next to its rows ──
+    axB = fig.add_subplot(gs[1]); axB.axis('off'); axB.set_xlim(0, 1); axB.set_ylim(0, 1)
+    basis_names = {'position': 'position', 'time': 'time', 'lag': '± lag', 'dir': 'direction'}
+    x = np.linspace(0, 1, 120)
+    for g in dict.fromkeys(groups):
+        idx = [i for i, gg in enumerate(groups) if gg == g]
+        yc = 0.5 * (axesL[idx[0]].get_position().y1 + axesL[idx[-1]].get_position().y0)      # figure coords
+        y0, y1 = axesL[idx[-1]].get_position().y0, axesL[idx[0]].get_position().y1
+        fig.add_artist(plt.Line2D([0.445, 0.455, 0.455, 0.445], [y0, y0, y1, y1], color=DARK, lw=0.6, transform=fig.transFigure))
+        yb = (yc - gs[1].get_position(fig).y0) / gs[1].get_position(fig).height
+        axB.text(0.06, yb, r'$\circledast$', fontsize=7, ha='center', va='center')
+        B = np.cos(np.radians(x * 360)) if g == 'dir' else _raised_cosines(x, 5, 0.08, 0.92)
+        B = B[:, None] if B.ndim == 1 else B
+        for k in range(B.shape[1]):
+            axB.plot(0.18 + 0.78 * x, yb - 0.035 + 0.06 * B[:, k], color=plt.cm.Greys(0.45 + 0.1 * k), lw=0.7, clip_on=False)
+        axB.text(0.57, yb - 0.11, basis_names[g], fontsize=5.5, ha='center', va='top', clip_on=False)
+    fig.text(0.50, 0.93, 'Basis functions', fontsize=7, fontweight='bold', ha='center')
+    # ── column 3: weights → Σ ──
+    axW = fig.add_subplot(gs[2]); axW.axis('off'); axW.set_xlim(0, 1); axW.set_ylim(0, 1)
+    bb = axW.get_position(); ar = (bb.height * fig.get_figheight()) / (bb.width * fig.get_figwidth())
+    cx, ry = 0.66, 0.035; rx = ry * ar
+    for y in np.linspace(0.95, 0.05, 14):
+        axW.plot([0.02, cx - rx], [y, 0.5 + (y - 0.5) * 0.06], color=DARK, lw=0.5)
+    axW.text(0.0, 0.985, '$b_1$', fontsize=6); axW.text(0.0, 0.0, '$b_N$', fontsize=6)
+    axW.add_patch(mpl.patches.Ellipse((cx, 0.5), 2 * rx, 2 * ry, fill=False, lw=0.9, color=DARK, transform=axW.transAxes)); axW.text(cx, 0.5, r'$\Sigma$', fontsize=8, ha='center', va='center')
+    axW.annotate('', xy=(1.02, 0.5), xytext=(cx + rx + 0.02, 0.5), arrowprops=dict(arrowstyle='-|>', lw=1.4, color=DARK))
+    axW.text(cx, 0.5 + ry + 0.06, '3-fold\ncross-validation;\ngroup lasso\nregularization', fontsize=5.5, ha='center', va='bottom')
+    axW.text(0.89, 0.40, '$y = X\\,b$', fontsize=6.5, ha='center', va='top')
+    axW.text(0.84, 0.30, 'Predictors', fontsize=4.5, ha='center', va='top', rotation=90); axW.text(0.95, 0.30, 'Weights', fontsize=4.5, ha='center', va='top', rotation=90)
+    fig.text(0.68, 0.93, 'Weights', fontsize=7, fontweight='bold', ha='center')
+    # ── column 4: estimated activity ──
+    gsR = gs[3].subgridspec(2, 1, hspace=0.6)
+    for k, cn in enumerate(cfg['ctx']):
+        ax = fig.add_subplot(gsR[k]); tt, yo, yp, rr = traces[cn]; col = cfg['ctx_col'][cn]
+        ax.plot(tt, yo, color='k', lw=0.7, label='Observed'); ax.plot(tt, yp, color=col, lw=0.9, label='Model')
+        fde = r.fde_ctx1 if k == 0 else r.fde_ctx2
+        ax.text(0.0, 1.02, cfg['ctx_long'][k], color=col, fontsize=6.5, transform=ax.transAxes, va='bottom'); ax.text(0.45, 1.02, f'FDE = {fde:.2f}', fontsize=6.5, transform=ax.transAxes, va='bottom')
+        ax.axis('off'); ax.set_ylim(min(0, np.nanmin(np.r_[yo, yp])), 1.05 * np.nanmax(np.r_[yo, yp]))
+        if k == 0:
+            ax.legend(frameon=False, fontsize=5, loc='upper right', handlelength=1.5)
+        if k == 1:
+            x1 = tt[-1]; x0 = x1 - 10 * (tt[-1] - tt[0]) / 10   # 10-s bar spans the trace (traces are 10 s)
+            yb = ax.get_ylim()[0]; ax.plot([x0, x1], [yb, yb], color='k', lw=0.9, clip_on=False); ax.text(x1, yb, '10 s', fontsize=5, ha='right', va='top')
+    fig.text(0.86, 0.93, 'Estimated neuronal\nactivity', fontsize=7, fontweight='bold', ha='center', va='bottom')
+    plt.savefig(fig_dir + (fname or f'figs3_{"a" if tag == "mouse" else "b"}_glm_schematic_{tag}') + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none'); plt.show()
+    print(f"  {cfg['title']} right panel: {r.unit_key} n{int(r.neuron_idx)} ({r.cls} class), 10 s of held-out data per context" + (' (held-out trials concatenated; observed rate smoothed σ = 2 bins)' if tag == 'fef' else ''))
+    for cn in cfg['ctx']:
+        print(f"  {cfg['title']} {cn}: 10 s held-out stretch, observed–model r = {traces[cn][3]:.2f}")
+
+for tag in SP:
+    plot_schematic(tag, EXAMPLES[tag])
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC right panel: IS-2-1L_2025-03-26 n1035 (Choice class), 10 s of held-out data per context
+  Mouse PPC V: 10 s held-out stretch, observed–model r = 1.00
+  Mouse PPC A: 10 s held-out stretch, observed–model r = 0.96
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Macaque FEF right panel: 0136a_rFEF n61 (Direction class), 10 s of held-out data per context (held-out trials concatenated; observed rate smoothed σ = 2 bins)
+  Macaque FEF S: 10 s held-out stretch, observed–model r = 0.78
+  Macaque FEF P: 10 s held-out stretch, observed–model r = 0.85
+
+
+######## CELL 6 [markdown] ########
+## Fig S3 c, d · responsiveness
+
+Left: held-out fraction of deviance explained (FDE) of every neuron, with the responsiveness threshold. Middle: per session, the mean FDE of the responsive neurons computed on task-1 vs task-2 test frames (paired test over sessions; FEF probes averaged within a session, monkey S circles / Y squares). Right: % task-responsive per animal (bars) and per session or probe (points).
+
+
+######## CELL 7 [code] ########
+def responsiveness_tables(df, tag):
+    per_unit = df.groupby(['unit_key', 'session', 'animal'], as_index=False).agg(n=('neuron_idx', 'size'), n_resp=('is_responsive', 'sum'),
+                                                                                  fde_median=('test_frac_dev', 'median'))
+    per_unit['pct_resp'] = 100 * per_unit.n_resp / per_unit.n
+    per_animal = per_unit.groupby('animal', as_index=False).agg(n_units=('unit_key', 'size'), n_neurons=('n', 'sum'), n_resp=('n_resp', 'sum'), pct_resp=('pct_resp', 'mean'))
+    per_animal['pct_resp_pooled'] = 100 * per_animal.n_resp / per_animal.n_neurons
+    return per_unit, per_animal
+
+def task_fde_sessions(df, tag):
+    """One row per session: mean held-out FDE of the responsive neurons in task 1 and in task 2 (FEF probes averaged)."""
+    r = df[df.is_responsive]
+    per_unit = r.groupby(['unit_key', 'session', 'animal'], as_index=False)[['fde_ctx1', 'fde_ctx2']].mean()
+    return per_unit.groupby(['session', 'animal'], as_index=False)[['fde_ctx1', 'fde_ctx2']].mean()
+
+def plot_responsiveness(df, tag, fname=None):
+    cfg = SP[tag]; thr = RESP_THR[tag]; c1, c2 = cfg['ctx_long']; col1, col2 = cfg['ctx_col'][cfg['ctx'][0]], cfg['ctx_col'][cfg['ctx'][1]]
+    per_unit, per_animal = responsiveness_tables(df, tag); sess = task_fde_sessions(df, tag)
+    fig, axs = plt.subplots(1, 3, figsize=(5.0, 1.5), dpi=150, gridspec_kw=dict(width_ratios=[1.2, 1, 1]))
+    # (1) held-out FDE of every neuron, responsiveness threshold
+    ax = axs[0]
+    v = df.test_frac_dev.clip(-0.05, 0.8)
+    ax.hist(v, bins=np.linspace(-0.05, 0.8, 60), color='0.6', lw=0)
+    ax.axvline(thr, color='k', ls='--', lw=1)
+    ax.text(thr + 0.02, ax.get_ylim()[1] * 0.95, f'FDE > {thr}\n{100 * df.is_responsive.mean():.0f}% responsive\n(n = {len(df):,})', fontsize=5, va='top')
+    ax.set_xlabel('FDE (held-out)', fontsize=6); ax.set_ylabel('# neurons', fontsize=6); ax.tick_params(labelsize=5)
+    # (2) per session: mean FDE of the responsive neurons in task 1 vs task 2
+    ax = axs[1]
+    for an, g in sess.groupby('animal'):
+        ax.scatter(g.fde_ctx1, g.fde_ctx2, s=6, color='black', marker=MK_MARK.get(an, 'o') if tag == 'fef' else 'o', alpha=0.8, lw=0, zorder=3)
+    lim = 1.1 * np.nanmax(sess[['fde_ctx1', 'fde_ctx2']].to_numpy())
+    ax.plot([0, lim], [0, lim], 'k--', lw=0.6, zorder=1); ax.set_xlim(0, lim); ax.set_ylim(0, lim); ax.set_aspect('equal')
+    p = (stats.ttest_rel if cfg['test'] == 'ttest' else stats.wilcoxon)(sess.fde_ctx1, sess.fde_ctx2).pvalue
+    ax.text(0.03, 0.97, f'n = {len(sess)} sessions\n' + ('p < 0.001' if p < 0.001 else f'p = {p:.3f}'), transform=ax.transAxes, fontsize=5, va='top')
+    ax.set_xlabel(f'{c1} FDE', fontsize=6, color=col1); ax.set_ylabel(f'{c2} FDE', fontsize=6, color=col2); ax.tick_params(labelsize=5)
+    print(f"  {cfg['title']}: per-session FDE {c1} {sess.fde_ctx1.mean():.3f} vs {c2} {sess.fde_ctx2.mean():.3f}, {cfg['test']} p = {p:.3g}, n = {len(sess)} sessions")
+    # (3) % task-responsive per animal (bars) and per session / probe (points)
+    ax = axs[2]
+    rng = np.random.default_rng(0); xs = np.arange(len(per_animal))
+    ax.bar(xs, per_animal.pct_resp, color='0.8', edgecolor='black', lw=0.5)
+    for i, an in enumerate(per_animal.animal):
+        pu = per_unit[per_unit.animal == an]
+        points_by_animal(ax, i, pu.pct_resp.to_numpy(), pu.animal.to_numpy(), rng, label=False)
+    ax.set_xticks(xs); ax.set_xticklabels(range(1, len(per_animal) + 1) if tag == 'mouse' else per_animal.animal, fontsize=5)
+    ax.set_xlabel('Mouse' if tag == 'mouse' else 'Macaque', fontsize=6)
+    ax.set_ylabel('% task-responsive', fontsize=6); ax.set_ylim(0, 100); ax.tick_params(axis='y', labelsize=5)
+    plt.tight_layout(w_pad=1.0)
+    plt.savefig(fig_dir + (fname or f'figs3_{"c" if tag == "mouse" else "d"}_responsiveness_{tag}') + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none'); plt.show()
+    print(f"  {cfg['title']}: {100 * df.is_responsive.mean():.1f}% responsive overall; per animal " +
+          ', '.join(f'{r.animal} {r.pct_resp:.0f}% ({int(r.n_units)} {cfg["unit_label"]})' for _, r in per_animal.iterrows()))
+    return per_unit, per_animal, sess
+
+RESP = {tag: plot_responsiveness(POP[tag], tag) for tag in SP}
+
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC: per-session FDE Visual 0.202 vs Audio 0.208, ttest p = 0.161, n = 39 sessions
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC: 41.5% responsive overall; per animal IS-2-1L 45% (14 sessions), IS-3-1R 32% (2 sessions), JP-2-1L 50% (6 sessions), KA-1-00 36% (2 sessions), KA-2-00 32% (3 sessions), KO-5-1L 38% (8 sessions), KO-6-00 40% (4 sessions)
+  Macaque FEF: per-session FDE Saccade 0.106 vs Pursuit 0.071, wilcoxon p = 2.27e-05, n = 26 sessions
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Macaque FEF: 34.9% responsive overall; per animal S 42% (32 probes), Y 25% (16 probes)
+
+
+######## CELL 8 [markdown] ########
+## Fig S3 e, f · example fits
+
+Observed (solid, mean ± SEM) and model-predicted (dashed) Left / Right activity of the example neurons in each task, with the per-task FDE.
+
+
+######## CELL 9 [code] ########
+def plot_example_fits(ex, tag, fname=None):
+    cfg = SP[tag]; t = cfg['t']; n = len(ex)
+    fig, axs = plt.subplots(n, 2, figsize=(3.3, 1.05 * n), dpi=800, squeeze=False)
+    for i, r in ex.reset_index(drop=True).iterrows():
+        u = int(r.neuron_idx)
+        if tag == 'mouse':
+            Y, Yp, meta, _ = mouse_session_pred(r.unit_key)
+            O, ctx, lab = mouse_trialise(Y[:, u], meta); Pm, _, _ = mouse_trialise(Yp[:, u], meta); unit_lab = 'activity (a.u.)'
+        else:
+            obs, prd, ctx, lab, _ = fef_probe_aligned(r.unit_key)
+            O, Pm = obs[:, :, u] * 1000 / FEF_BIN_MS, prd[:, :, u] * 1000 / FEF_BIN_MS; unit_lab = 'rate (Hz)'
+        for j, (cn, code) in enumerate(zip(cfg['ctx'], cfg['ctx_codes'])):
+            ax = axs[i, j]
+            for v, col, name in ((1, C_RIGHT, cfg['class_names'][1]), (0, C_LEFT, cfg['class_names'][0])):
+                m = (ctx == code) & (lab == v)
+                if m.sum() < 3: continue
+                mo, so = np.nanmean(O[m], 0), np.nanstd(O[m], 0) / np.sqrt(np.maximum(np.isfinite(O[m]).sum(0), 1))
+                ax.plot(t, mo, color=col, lw=0.9, label=f'{name} (observed)' if i == 0 and j == 0 else None)
+                ax.fill_between(t, mo - so, mo + so, color=col, alpha=0.2, lw=0)
+                ax.plot(t, np.nanmean(Pm[m], 0), color=col, lw=1.0, ls='--', alpha=0.9, label='model' if i == 0 and j == 0 and v == 1 else None)
+            a, b = cfg['window']
+            if tag == 'mouse':
+                ax.axvspan(t[a], t[b - 1], color='gray', alpha=0.15, lw=0)
+            else:
+                ax.axvspan(a, b, color='gray', alpha=0.15, lw=0)
+            for v_ in cfg['t_vlines']:
+                ax.axvline(v_, color='gray', ls=':', lw=0.7)
+            ax.set_xticks(cfg['t_ticks']); ax.set_xticklabels(cfg['t_ticklabels'] if i == n - 1 else [], fontsize=4)
+            ax.tick_params(axis='y', labelsize=4)
+            fde_c = r.fde_ctx1 if j == 0 else r.fde_ctx2
+            ax.set_title(f"{cfg['ctx_long'][j]}   FDE {fde_c:.2f}", fontsize=5, color=cfg['ctx_col'][cn])
+            if j == 0:
+                ax.set_ylabel(f'{r.cls} #{i + 1}\n{unit_lab}' if (ex.cls == r.cls).sum() > 1 else f'{r.cls}\n{unit_lab}', fontsize=5, color=CLASS_COLORS[r.cls])
+                ax.text(0.01, 0.98, f'{r.unit_key} n{u}\nFDE {r.fde:.2f}  R² {r.r2:.2f}', transform=ax.transAxes, fontsize=3.5, va='top', color='0.4')
+        lo = min(ax.get_ylim()[0] for ax in axs[i]); hi = max(ax.get_ylim()[1] for ax in axs[i])
+        for ax in axs[i]: ax.set_ylim(max(0, lo), hi)
+    axs[0, 0].legend(frameon=False, fontsize=3.8, loc='upper right')
+    axs[-1, 0].set_xlabel(cfg['t_label'], fontsize=5); axs[-1, 1].set_xlabel(cfg['t_label'], fontsize=5)
+    fig.suptitle(cfg['title'], fontsize=7, y=1.0); plt.tight_layout()
+    plt.savefig(fig_dir + (fname or f'figs3_{"e" if tag == "mouse" else "f"}_example_fits_{tag}') + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none'); plt.show()
+
+for tag in SP:
+    plot_example_fits(EXAMPLES[tag], tag)
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 10 [markdown] ########
+## Fig S3 g · unique contribution of each predictor class
+
+Every responsive neuron (rows, a random subset of `MAX_ROWS_HEATMAP`, grouped by dominant class and sorted by its ΔFDE) against the predictor classes (columns): fraction of the unique ΔFDE each class contributes.
+
+
+######## CELL 11 [code] ########
+MAX_ROWS_HEATMAP = 3000
+
+def plot_lesion_heatmap(df, tag, fname=None, max_rows=MAX_ROWS_HEATMAP):
+    cfg = SP[tag]; classes = list(GC.MERGE[tag]); order = [c for c in CLASS_ORDER[tag] if (df.neuron_class == c).any()]
+    r = df[df.is_responsive & df.neuron_class.isin(order)].copy()
+    M = r[[f'dc_{c}' for c in classes]].to_numpy(float)
+    M = M / np.maximum(M.sum(1, keepdims=True), 1e-12)                       # fraction of unique contribution
+    r['_rank'] = -r['dominant_delta']
+    rng = np.random.default_rng(0)
+    keep = []
+    counts = r.neuron_class.value_counts()
+    frac = min(1.0, max_rows / len(r))
+    for c in order:
+        idx = np.flatnonzero((r.neuron_class == c).to_numpy())
+        k = max(int(round(len(idx) * frac)), min(len(idx), 20))
+        sel = np.sort(rng.choice(idx, k, replace=False)) if k < len(idx) else idx
+        sel = sel[np.argsort(r['_rank'].to_numpy()[sel])]
+        keep.append(sel)
+    rows = np.concatenate(keep)
+    fig, ax = plt.subplots(figsize=(2.6, 2.4), dpi=800)
+    im = ax.imshow(M[rows], aspect='auto', cmap='magma', vmin=0, vmax=1, interpolation='nearest', rasterized=True)
+    ax.set_xticks(np.arange(len(classes))); ax.set_xticklabels(classes, fontsize=5, rotation=45, ha='right')
+    ax.set_yticks([]); ax.set_ylabel(f'responsive neurons (n = {len(r):,}; {len(rows):,} shown)', fontsize=5)
+    y, small = 0, []
+    for c, sel in zip(order, keep):
+        ax.axhline(y - 0.5, color='white', lw=0.5)
+        if len(sel) / len(rows) >= 0.04:
+            ax.text(len(classes) - 0.4, y + len(sel) / 2, f'{c}\n{counts[c]:,} ({100 * counts[c] / len(r):.0f}%)', fontsize=4.5, va='center', ha='left', color=CLASS_COLORS[c])
+        else:
+            small.append(f'{c} {counts[c]:,} ({100 * counts[c] / len(r):.0f}%)')
+        ax.add_patch(plt.Rectangle((-0.95, y - 0.5), 0.35, len(sel), color=CLASS_COLORS[c], clip_on=False, lw=0))
+        y += len(sel)
+    if small:
+        ax.text(len(classes) - 0.4, -0.02 * len(rows), 'small classes: ' + ', '.join(small), fontsize=3.5, va='bottom', ha='left', color='0.3')
+    ax.set_xlim(-1.0, len(classes) - 0.5)
+    cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.28); cb.ax.tick_params(labelsize=4); cb.set_label('fraction of unique ΔFDE', fontsize=5)
+    ax.set_title(cfg['title'], fontsize=7)
+    plt.savefig(fig_dir + (fname or f'figs3_g_lesion_heatmap_{tag}') + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none'); plt.show()
+    return counts
+
+CLASS_COUNTS = {tag: plot_lesion_heatmap(POP[tag], tag) for tag in SP}
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 12 [markdown] ########
+## Fig S3 h, i · across-task decoding from the GLM-identified classes
+
+Figure-2 coding-direction decoder trained on one task and tested on the other, using all neurons of one class per session (bars = mean ± SEM over sessions, points = sessions, brackets = choice / direction class vs each other class).
+
+
+######## CELL 13 [code] ########
+# ── trial features (Figure 2 convention) and the CD decoder on one neuron subset ──
+from sklearn.model_selection import StratifiedKFold
+DEC_N, DEC_DRAWS, DEC_SEED = 15, 10, 0        # neurons per size-matched subset, random draws per subset, seed
+DEC_MIN_WITHIN = 0.55                          # generalization index undefined below this within-context accuracy
+
+# ── trial features, exactly Figure 2's primary convention ───────────────────
+def mouse_features():
+    '''Per session: per-context z-scored (trials × time) window means for ALL neurons, plus choice labels.'''
+    with open(MOUSE_PKL, 'rb') as f:
+        avc = pickle.load(f)
+    keep = set(NEUR['mouse'].unit_key); out = {}
+    a, b = SP['mouse']['window']
+    for s in avc:
+        sid = s['session_id']
+        if sid not in keep: continue
+        df = s['task_df'].reset_index(drop=True)
+        valid = (df.context.isin([1, 2]) & df.choice.isin([0, 1])).to_numpy()
+        na = np.concatenate([s['normalized_activity'][valid][:, x:y, :] for x, y in EPOCHS_MOUSE], axis=1)
+        ctx, ch = df.context.to_numpy()[valid], df.choice.to_numpy()[valid]
+        g = NEUR['mouse'][NEUR['mouse'].unit_key == sid]
+        e = dict(session=sid, animal=g.animal.iloc[0], X={}, y={})
+        for code, cn in zip(SP['mouse']['ctx_codes'], SP['mouse']['ctx']):
+            m = ctx == code; R = na[m]
+            flat = R.reshape(-1, R.shape[-1]); mu, sd = flat.mean(0), flat.std(0); sd = np.where(sd > 0, sd, 1.0)
+            W = ((R - mu) / sd)[:, a:b, :].mean(1)
+            e['X'][cn] = W - W.mean(0, keepdims=True); e['y'][cn] = ch[m].astype(int)
+        out[sid] = e
+    del avc
+    return out
+
+def fef_features(min_units=5, min_trials=40, min_per_class=10):
+    '''Per probe: per-task z-scored (trials × 25 ms bins) window means for ALL units, plus hemifield labels.
+    Gates and normalisation identical to Updated_Figure_2 (bins 14:18 = ±50 ms).'''
+    BIN, W0, W1 = 0.025, 14, 18
+    out, skipped = {}, []
+    for key in sorted(NEUR['fef'].unit_key.unique()):
+        sess, hemi = key.rsplit('_', 1); name = sess if sess.startswith('Ya_') else f'kendra_scrappy_{sess}'
+        fb = os.path.join(C.RESULTS_DIR, 'epochs_binned', f'{name}_{hemi}.npz')
+        z = np.load(os.path.join(C.RESULTS_DIR, 'epochs', f'{name}_{hemi}.npz'), allow_pickle=True)
+        b = np.load(fb, allow_pickle=True)
+        ctx = z['trial_context']; ang = z['trial_movement_direction']
+        ok = (~z['trial_truncated'].astype(bool)) & np.isfinite(ang)
+        dirs = np.where(np.isfinite(ang), np.round(ang / 45.0) % 8, -1).astype(int)
+        lab = np.full(len(ctx), -1); lab[np.isin(dirs, [7, 0, 1])] = 1; lab[np.isin(dirs, [3, 4, 5])] = 0
+        binned = b['counts_move_binned']; valid = binned[:, 0, 0] >= 0
+        g = NEUR['fef'][NEUR['fef'].unit_key == key]
+        if int(g.pass_qc.sum()) < min_units:
+            skipped.append((key, 'QC units')); continue
+        e = dict(session=g.session.iloc[0], animal=g.animal.iloc[0], X={}, y={}); bad = None
+        for code, cn in zip(SP['fef']['ctx_codes'], SP['fef']['ctx']):
+            m = ok & valid & (ctx == code) & (lab >= 0); L = lab[m]
+            if L.size < min_trials or min((L == 0).sum(), (L == 1).sum()) < min_per_class:
+                bad = f'{cn}: {L.size} trials'; break
+            T = binned[m].astype(float) / BIN                      # (trials, units, bins), Hz
+            mu = T.mean(axis=(0, 2), keepdims=True); sd = T.std(axis=(0, 2), keepdims=True)
+            W = ((T - np.where(sd > 1e-9, mu, 0)) / np.where(sd > 1e-9, sd, 1.0))[:, :, W0:W1].mean(2)
+            e['X'][cn] = W - W.mean(0, keepdims=True); e['y'][cn] = L.astype(int)
+        if bad: skipped.append((key, bad)); continue
+        out[key] = e
+    for k, why in skipped:
+        print(f'  FEF {k} excluded from panel h ({why})')
+    return out
+
+# ── the Figure-2 decoder on one neuron subset ───────────────────────────────
+def _rule(Xw, y):
+    w = Xw[y == 1].mean(0) - Xw[y == 0].mean(0); s = np.abs(w).sum()
+    if s <= 0: return None
+    w = w / s; p = Xw @ w; m0, m1 = p[y == 0].mean(), p[y == 1].mean()
+    return w, 0.5 * (m0 + m1), (1.0 if m1 >= m0 else -1.0)
+
+def _score(Xw, y, rule):
+    w, thr, sg = rule
+    return float(((sg * (Xw @ w) > sg * thr).astype(int) == y).mean())
+
+def class_cd_decode(e, cols, seed=DEC_SEED, n_splits=5):
+    '''Within (5-fold CV, both contexts averaged) and across (frozen rule, both directions averaged).'''
+    c1, c2 = SP[e['species']]['ctx'] if 'species' in e else list(e['X'])
+    X = {c: e['X'][c][:, cols] for c in (c1, c2)}; y = e['y']
+    within = []
+    for c in (c1, c2):
+        acc = []
+        for tr, te in StratifiedKFold(n_splits, shuffle=True, random_state=seed).split(X[c], y[c]):
+            r = _rule(X[c][tr], y[c][tr])
+            if r is not None: acc.append(_score(X[c][te], y[c][te], r))
+        if not acc: return None
+        within.append(np.mean(acc))
+    r1, r2 = _rule(X[c1], y[c1]), _rule(X[c2], y[c2])
+    if r1 is None or r2 is None: return None
+    return dict(within=float(np.mean(within)), across=0.5 * (_score(X[c2], y[c2], r1) + _score(X[c1], y[c1], r2)))
+
+def class_decoding(tag, N=DEC_N, n_draws=DEC_DRAWS):
+    '''Size-matched decoding per class, per unit_key. "random" = any responsive (QC-passing) neuron.'''
+    cfg = SP[tag]; rows = []; cover = {}
+    for key, e in FEAT[tag].items():
+        e['species'] = tag
+        g = NEUR[tag][NEUR[tag].unit_key == key].sort_values('neuron_idx')
+        qc = g.pass_qc.to_numpy().astype(bool) if tag == 'fef' else np.ones(len(g), bool)
+        idx = g.neuron_idx.to_numpy()
+        pools = {c: idx[(g.neuron_class == c).to_numpy() & qc] for c in CLASS_ORDER[tag]}
+        pools['random'] = idx[g.is_responsive.to_numpy() & qc]
+        pools['non-class'] = idx[g.is_responsive.to_numpy() & qc & (g.neuron_class != cfg['choice_class']).to_numpy()]
+        rng = np.random.default_rng(DEC_SEED)
+        for c, pool in pools.items():
+            cover[c] = cover.get(c, 0) + int(pool.size >= N)
+            if pool.size < N: continue
+            res = [class_cd_decode(e, rng.choice(pool, N, replace=False), seed=DEC_SEED + i) for i in range(n_draws)]
+            res = [r for r in res if r is not None]
+            if not res: continue
+            rows.append(dict(unit_key=key, session=e['session'], animal=e['animal'], cls=c, n_pool=int(pool.size),
+                             within=float(np.mean([r['within'] for r in res])), across=float(np.mean([r['across'] for r in res]))))
+    D = pd.DataFrame(rows)
+    D['gen_index'] = np.where(D.within > DEC_MIN_WITHIN, (D.across - 0.5) / (D.within - 0.5), np.nan)
+    print(f"  {cfg['title']}: {len(FEAT[tag])} {cfg['unit_label']}; with ≥ {N} neurons — " +
+          ', '.join(f'{c} {cover.get(c, 0)}' for c in list(CLASS_ORDER[tag]) + ['random', 'non-class']))
+    return pg_session_level_h(D)
+
+def pg_session_level_h(D):
+    '''FEF: average probes of one session. Mouse: already one row per session.'''
+    return D.groupby(['session', 'animal', 'cls'], as_index=False)[['within', 'across', 'gen_index', 'n_pool']].mean()
+
+FEAT = {'mouse': mouse_features(), 'fef': fef_features()}
+
+DEC4_CLASSES = {'mouse': ['Choice', 'Kinematics', 'Outcome', 'Mixed'],
+                'fef':   ['Direction', 'Movement', 'Context', 'Mixed']}
+
+def _pstr(p):
+    return 'n/a' if not np.isfinite(p) else ('p < 0.001' if p < 0.001 else f'p = {p:.3f}')
+
+def class_decoding_pools(tag, classes=None, match=None, min_pool=5, n_draws=10, N=DEC_N):
+    '''Across / within CD decoding per class and unit_key, then averaged to sessions (FEF probes averaged).
+    match=None          all neurons of the class (n_pool recorded)
+    match='session_min' every class subsampled to the smallest class in that unit (n_draws random draws)
+    match='fixed'       N neurons per class (the panel h control)'''
+    cfg = SP[tag]; classes = classes or DEC4_CLASSES[tag]; rows = []
+    for key, e in FEAT[tag].items():
+        e['species'] = tag
+        g = NEUR[tag][NEUR[tag].unit_key == key].sort_values('neuron_idx')
+        qc = g.pass_qc.to_numpy().astype(bool) if tag == 'fef' else np.ones(len(g), bool)
+        idx = g.neuron_idx.to_numpy()
+        pools = {c: idx[(g.neuron_class == c).to_numpy() & qc] for c in classes}
+        if match == 'session_min':
+            n = min(p.size for p in pools.values())
+            if n < min_pool: continue
+        rng = np.random.default_rng(DEC_SEED)
+        for c, pool in pools.items():
+            if pool.size < min_pool or (match == 'fixed' and pool.size < N): continue
+            if match is None: draws = [pool]
+            elif match == 'session_min': draws = [rng.choice(pool, n, replace=False) for _ in range(n_draws)] if pool.size > n else [pool]
+            else: draws = [rng.choice(pool, N, replace=False) for _ in range(n_draws)]
+            res = [class_cd_decode(e, d, seed=DEC_SEED + i) for i, d in enumerate(draws)]; res = [r for r in res if r is not None]
+            if not res: continue
+            rows.append(dict(unit_key=key, session=e['session'], animal=e['animal'], cls=c, n_pool=int(pool.size), n_used=int(len(draws[0])),
+                             within=float(np.mean([r['within'] for r in res])), across=float(np.mean([r['across'] for r in res]))))
+    D = pd.DataFrame(rows)
+    D['gen_index'] = np.where(D.within > DEC_MIN_WITHIN, (D.across - 0.5) / (D.within - 0.5), np.nan)
+    return D.groupby(['session', 'animal', 'cls'], as_index=False)[['within', 'across', 'gen_index', 'n_pool', 'n_used']].mean()
+
+def plot_across_by_class(D, tag, classes=None, fname=None, min_sessions=5, note='', lines=False):
+    '''Across-context decoding accuracy per class: grey bars = mean ± SEM over sessions, black points = sessions,
+    dashed = chance, brackets = choice / direction class vs each other class, paired over sessions.
+    The number under each bar = median neurons used per session for that class.'''
+    cfg = SP[tag]; cc = cfg['choice_class']
+    classes = [c for c in (classes or DEC4_CLASSES[tag]) if (D.cls == c).sum() >= min_sessions]
+    fig, ax = plt.subplots(figsize=(2.0, 1.2), dpi=150)
+    P = D[D.cls.isin(classes)].pivot_table(index='session', columns='cls', values='across')[classes]
+    ncol = 'n_used' if 'n_used' in D else ('n_pool' if 'n_pool' in D else None)
+    Nn = (D[D.cls.isin(classes)].pivot_table(index='session', columns='cls', values=ncol)[classes] if ncol
+          else pd.DataFrame(DEC_N, index=P.index, columns=classes))
+    xs = np.arange(len(classes)); rng = np.random.default_rng(0); jit = rng.normal(0, 0.05, len(P))
+    mu, se = P.mean(0).to_numpy(), (P.std(0, ddof=1) / np.sqrt(P.notna().sum(0))).to_numpy()
+    ax.bar(xs, mu, 0.6, yerr=se, capsize=1.5, error_kw=dict(lw=0.6), color='lightgray', edgecolor='black', lw=0.5, zorder=1)
+    if lines:
+        for i in range(len(P)): ax.plot(xs + jit[i], P.iloc[i].to_numpy(), color='gray', lw=0.3, alpha=0.5, zorder=2)
+    for j, c in enumerate(classes):
+        ax.scatter(xs[j] + jit, P[c].to_numpy(), s=5, color='black', alpha=0.7, lw=0, zorder=3)
+        #if show_n: ax.text(xs[j], 0.41, f'{Nn[c].median():.0f}', ha='center', va='bottom', fontsize=4, color='0.35')
+    ax.axhline(0.5, ls='--', color='black', lw=0.9, alpha=0.8, zorder=0)
+
+    def stars(p):
+        if not np.isfinite(p): return 'n/a'
+        if p < 0.001: return '***'
+        if p < 0.01:  return '**'
+        if p < 0.05:  return '*'
+        return 'ns'
+
+    top = np.nanmax(P.to_numpy())
+    step = 0.055  # was 0.12 — main source of empty headroom
+    print(f"  {cfg['title']} — across-context accuracy{', ' + note if note else ''}:")
+    k = 0
+    for j, c in enumerate(classes):
+        if c == cc: continue
+        m = P[[cc, c]].dropna(); a, b = m[cc].to_numpy(), m[c].to_numpy()
+        p = (stats.ttest_rel if cfg['test'] == 'ttest' else stats.wilcoxon)(a, b).pvalue if len(m) >= 3 else np.nan
+        y = top + step * (k + 1)
+        ax.plot([xs[0], xs[0], xs[j], xs[j]], [y - 0.008, y, y, y - 0.008], 'k-', lw=0.6)
+        ax.text((xs[0] + xs[j]) / 2, y, stars(p), ha='center', va='bottom', fontsize=3.5)
+        print(f'    {cc} vs {c:11s} (n={len(m)}): {a.mean():.3f} vs {b.mean():.3f}, {_pstr(p)}, {int((a > b).sum())}/{len(m)} sessions higher for {cc}')
+        k += 1
+    for c in classes:
+        print(f'    {c:11s}: {P[c].mean():.3f} ± {P[c].sem():.3f}, neurons used median {Nn[c].median():.0f} (n = {int(P[c].notna().sum())} sessions)')
+    ax.set_xticks(xs); ax.set_xticklabels(classes, fontsize=5, rotation=45, ha='right')
+    ax.set_xlim(-0.6, len(classes) - 0.4)
+    ax.set_ylim(0.4, top + step * (k + 0.6))  # clip to last bracket, not len(classes)
+    ax.set_yticks([0.4, 0.6, 0.8, 1.0])
+    ax.set_ylabel(f'Across-task\n{cfg["var"]} decoding acc.', fontsize=6); ax.tick_params(axis='y', labelsize=5)
+    ax.set_title('Decoding across tasks from GLM-identified subpopulations' if tag == 'mouse' else '', fontsize=6)
+    plt.tight_layout()
+    plt.savefig(fig_dir + (fname or f'figs3_{"h" if tag == "mouse" else "i"}_class_decoding_{tag}') + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none'); plt.show()
+    return P
+
+DEC_ALL = {tag: class_decoding_pools(tag, match=None) for tag in SP}      # all neurons of each class, per session
+for tag in SP:
+    plot_across_by_class(DEC_ALL[tag], tag, note='all neurons per class')
+
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC — across-context accuracy, all neurons per class:
+    Choice vs Kinematics  (n=39): 0.839 vs 0.770, p < 0.001, 29/39 sessions higher for Choice
+    Choice vs Outcome     (n=39): 0.839 vs 0.718, p < 0.001, 34/39 sessions higher for Choice
+    Choice vs Mixed       (n=39): 0.839 vs 0.751, p < 0.001, 34/39 sessions higher for Choice
+    Choice     : 0.839 ± 0.016, neurons used median 172 (n = 39 sessions)
+    Kinematics : 0.770 ± 0.014, neurons used median 180 (n = 39 sessions)
+    Outcome    : 0.718 ± 0.018, neurons used median 144 (n = 39 sessions)
+    Mixed      : 0.751 ± 0.016, neurons used median 55 (n = 39 sessions)
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Macaque FEF — across-context accuracy, all neurons per class:
+    Direction vs Movement    (n=24): 0.620 vs 0.524, p < 0.001, 20/24 sessions higher for Direction
+    Direction vs Context     (n=24): 0.620 vs 0.569, p = 0.053, 14/24 sessions higher for Direction
+    Direction vs Mixed       (n=19): 0.600 vs 0.516, p = 0.012, 15/19 sessions higher for Direction
+    Direction  : 0.620 ± 0.021, neurons used median 21 (n = 24 sessions)
+    Movement   : 0.520 ± 0.012, neurons used median 14 (n = 25 sessions)
+    Context    : 0.562 ± 0.012, neurons used median 36 (n = 26 sessions)
+    Mixed      : 0.516 ± 0.018, neurons used median 9 (n = 19 sessions)
+
+---- OUTPUT (display_data) [image/png omitted] ----

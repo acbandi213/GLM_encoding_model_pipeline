@@ -1,0 +1,308 @@
+
+######## CELL 0 [markdown] ########
+# Figure S5 — Task-invariant neurons carry choice information across a covert rule switch
+
+One cell per panel; the plotting function is defined inside the cell. Panel **a** (the multisensory conflict task and its two
+rules) is an Illustrator schematic.
+
+| panel | content | output |
+|---|---|---|
+| b | P(correct) on conflict trials aligned to the covert rule switch | `figs5_b_behavior_switch_curve.svg` |
+| c | per-neuron index in the unisensory tasks vs across the two conflict rules, dual-task choice neurons | `figs5_c_snccgp_uni_vs_conflict.svg` |
+| d | one frozen choice decoder carried between the unisensory block and the conflict block, TI vs TD | `figs5_d_frozen_decoder_uni_conflict.svg` |
+| e | choice decoding on conflict trials around the switch (left) and the last 30 before vs first 30 after (right), TI vs TD | `figs5_e_switch_timecourse.svg`, `figs5_e_before_after_bars.svg` |
+
+`setup_switch.py` (unchanged) builds the same-day unisensory / conflict session pairs `E`, the dual-task choice neurons `BOTH`
+with their unisensory TI / Int / TD labels; the labels are then redefined as the bottom / top 20 % of the index (the Figure 4 definition, replacing the setup's quartiles), and the behaviour aligned to the switch. Decoding results are cached
+in `{BASE_DATA_PATH}/_updated_figure5_v2_cache/tails20/`.
+
+
+######## CELL 1 [code] ########
+# ── setup: output folder, the rule-switch setup (setup_switch.py: session pairs E, dual-task choice neurons BOTH, behaviour around the switch), paper colours ──
+import os, sys
+ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'
+sys.path.insert(0, ROOT + '/paper_figures')
+from paper_style import figure_dir
+fig_dir = figure_dir('figure_s5')
+%run -i "{ROOT}/analysis/paper/setup_switch.py"
+from paper_style import *                       # colours + rcParams (after the setup so they take precedence)
+ICG_COL = CONFLICT                              # audio-visual conflict task colour
+
+# ── TI / TD = bottom / top 20 % of the unisensory index (the Figure 4 definition), replacing the setup's quartiles ──
+TAIL = 0.20
+v = IDXM[(IDXM.half == 'all') & np.isfinite(IDXM.snCCGP)]
+CUT_TI, CUT_TD = float(v.snCCGP.quantile(1 - TAIL)), float(v.snCCGP.quantile(TAIL))
+print(f'20 % tails: TI >= {CUT_TI:.4f}, TD <= {CUT_TD:.4f}')
+BOTH['cls'] = np.where(BOTH.prim_snCCGP >= CUT_TI, 'TI', np.where(BOTH.prim_snCCGP <= CUT_TD, 'TD', 'Int'))
+for sid, e in E.items():
+    cls = np.where(e['idx'] >= CUT_TI, 'TI', np.where(e['idx'] <= CUT_TD, 'TD', 'Int')); cls[~np.isfinite(e['idx'])] = 'Int'; e['cls'] = cls
+INFO = pd.DataFrame([dict(pair=sid, mouse=e['mouse'], neurons=len(e['cols']), n_TI=int((e['cls'] == 'TI').sum()), n_TD=int((e['cls'] == 'TD').sum()),
+                          pct_TI=100 * (e['cls'] == 'TI').mean(), icg_trials=len(e['conf']['y']), rule_blocks=int(e['conf']['blk'].max() + 1)) for sid, e in E.items()])
+print(f'{len(BOTH):,} dual-task choice neurons: TI {(BOTH.cls == "TI").sum()}, Int {(BOTH.cls == "Int").sum()}, TD {(BOTH.cls == "TD").sum()}')
+print(INFO.round(1).to_string(index=False))
+CACHE = os.path.join(CACHE, 'tails20'); os.makedirs(CACHE, exist_ok=True)     # decoding caches of this definition live apart from the quartile ones
+
+
+---- OUTPUT (stream:stdout) ----
+setup ok
+Figure 4 cuts: TI >= 0.6435, TD <= 0.5001
+698 dual-task choice neurons in 9 pairs; TI 323, Int 241, TD 134
+usable pairs 9 of 12; dropped [('KO-5-1L_2026-04-01_1', 28, 0, 0), ('KO-5-1L_2026-04-02_1', 0, 30, 0), ('KO-5-1L_2026-04-30_1', 0, 25, 1)]
+                pair   mouse  prim_trials  neurons  n_TI  n_TD  pct_TI  icg_trials  rule_blocks  icg_accuracy
+IS-2-1L_2025-04-14_1 IS-2-1L           56       99    54    15   54.55         201            2          0.30
+IS-2-1L_2025-04-15_1 IS-2-1L           59      113    46    26   40.71         195            4          0.69
+IS-2-1L_2025-04-22_1 IS-2-1L           58      195    90    37   46.15         208            5          0.84
+IS-2-1L_2025-12-12_1 IS-2-1L           43       27     8     7   29.63         193            5          0.62
+KO-5-1L_2026-04-07_1 KO-5-1L           39       50    25     9   50.00         208            4          0.43
+KO-5-1L_2026-04-08_1 KO-5-1L           46       88    39    18   44.32         250            3          0.47
+KO-5-1L_2026-04-28_1 KO-5-1L           49       39    17     9   43.59         246            3          0.39
+KO-5-1L_2026-04-29_1 KO-5-1L           49       53    24     6   45.28         214            2          0.32
+KO-6-00_2026-04-02_1 KO-6-00           38       34    20     7   58.82         186            2          0.42
+20 % tails: TI >= 0.6640, TD <= 0.4814
+698 dual-task choice neurons: TI 273, Int 302, TD 123
+                pair   mouse  neurons  n_TI  n_TD  pct_TI  icg_trials  rule_blocks
+IS-2-1L_2025-04-14_1 IS-2-1L       99    49    14    49.5         201            2
+IS-2-1L_2025-04-15_1 IS-2-1L      113    35    26    31.0         195            4
+IS-2-1L_2025-04-22_1 IS-2-1L      195    75    34    38.5         208            5
+IS-2-1L_2025-12-12_1 IS-2-1L       27     4     7    14.8         193            5
+KO-5-1L_2026-04-07_1 KO-5-1L       50    21     8    42.0         208            4
+KO-5-1L_2026-04-08_1 KO-5-1L       88    35    14    39.8         250            3
+KO-5-1L_2026-04-28_1 KO-5-1L       39    14     8    35.9         246            3
+KO-5-1L_2026-04-29_1 KO-5-1L       53    24     5    45.3         214            2
+KO-6-00_2026-04-02_1 KO-6-00       34    16     7    47.1         186            2
+
+
+######## CELL 2 [markdown] ########
+## Fig S5 b · behaviour around the covert rule switch
+
+P(correct) on conflict trials, aligned to the end of the ending block (left of the line) and the start of the new block (right); dotted = the 65 % criterion that triggers a switch, dashed = chance.
+
+
+######## CELL 3 [code] ########
+def plot_switch_curve(fname='figs5_b_behavior_switch_curve'):
+    fig, ax = plt.subplots(figsize=(2.2, 1.5))
+    for M, x, N in ((MF, xf, NF), (MB, xb, NB_)):
+        keep = (x >= -30) & (x <= 60)
+        xk, Mk, Nk = x[keep], M[:, keep], N[keep]
+        mean = np.nanmean(Mk, 0)
+        sem = np.nanstd(Mk, 0, ddof=1) / np.sqrt(np.isfinite(Mk).sum(0))
+        ax.errorbar(xk, mean, yerr=sem, color=ICG_COL, lw=1.3, capsize=0)
+    ax.axhline(.5, color='k', ls='--', lw=.5)
+    ax.axhline(CRIT, color='k', ls=':', lw=.5)
+    ax.axvline(0, color='k', lw=.5)
+
+    ax.patch.set_visible(False)
+    ax.set_xlim(-30, 60)
+    ax.set_ylim(.2, 1)
+    ax.set_xticks([-30, -15, 0, 15, 30, 45, 60])
+    ax.tick_params(axis='both', which='major', labelsize=6)
+    ax.set_xticklabels(['−30\nto next', '-15', 'switch', '+15', '+30', '+45', '+60\nsince'], fontsize=6)
+    ax.set_ylabel('P(correct), conflict trials', fontsize=6)
+    plt.tight_layout(); plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none'); plt.show()
+
+plot_switch_curve()
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 4 [markdown] ########
+## Fig S5 c · the index in the unisensory tasks vs across the conflict rules
+
+
+######## CELL 5 [code] ########
+def plot_snccgp_uni_vs_conflict(fname='figs5_c_snccgp_uni_vs_conflict'):
+    """Dual-task choice neurons: the index computed in the unisensory tasks (x) against the index computed across the two conflict rules (y);
+    colours = the unisensory TI / Int / TD label."""
+    order = ('TD', 'Int', 'TI')
+    fig, ax = plt.subplots(figsize=PANEL_SIZE)
+    ok = BOTH[np.isfinite(BOTH.prim_snCCGP) & np.isfinite(BOTH.conf_snCCGP)]
+    for cl in order:
+        d = ok[ok.cls == cl]
+        ax.scatter(d.prim_snCCGP, d.conf_snCCGP, s=2, color=CLS_COL[cl], alpha=.35, lw=0, label=f'{cl} (n = {len(d):,})', rasterized=True)
+    ax.axhline(.5, color='k', ls='--', lw=.5); ax.axvline(.5, color='k', ls='--', lw=.5)
+    rho, p = spearmanr(ok.prim_snCCGP, ok.conf_snCCGP)
+    ax.set_xlim(.2, 1); ax.set_ylim(.2, 1); ax.set_aspect('equal')
+    ax.set_xticks([0.2, 0.4, 0.6, 0.8, 1]); ax.set_yticks([0.2, 0.4, 0.6, 0.8, 1]); ax.tick_params(labelsize=5)
+    ax.set_xlabel('snCCGP (choice, uni)', fontsize=6); ax.set_ylabel('snCCGP (choice, conflict)', fontsize=6)
+    plt.tight_layout(); plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none'); plt.show()
+    print(f'n = {len(ok):,} dual-task choice neurons: ' + ', '.join(f'{cl} {int((ok.cls == cl).sum()):,}' for cl in order) + f'; Spearman rho = {rho:.2f}, {pstr(p)}')
+
+plot_snccgp_uni_vs_conflict()
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+n = 698 dual-task choice neurons: TD 123, Int 302, TI 273; Spearman rho = 0.53, ***
+
+
+######## CELL 6 [markdown] ########
+## Fig S5 d · frozen decoder between the unisensory and the conflict block
+
+A linear choice decoder is fitted in one recording (unisensory block or conflict block of the same day, same ROIs, each z-scored on its own) and applied to the other with fixed weights. uni → conflict averages the visual-rule and the audio-rule scores. TI and TD unit-count matched (n = min(15, n_TI, n_TD) ≥ 6, 10 draws); dots = session pairs; bracket = Wilcoxon TI vs TD.
+
+
+######## CELL 7 [code] ########
+# ── the frozen decoder (cached in CACHE/c5_frozen_decoder_uni_conflict.csv) ──
+# Frozen decoder across paradigms: the choice decoder is fitted in ONE recording (unisensory block or conflict block, same day, same ROIs) and applied to the other with no refitting.
+# Each recording is z-scored on its own (unsupervised; removes baseline / gain differences between the two acquisitions), then a linear SVM with fixed weights.
+# uni → conflict is scored separately under the visual rule (rule 1) and the audio rule (rule 2); conflict → uni is the reverse direction.
+_z = lambda X: (X - X.mean(0)) / (X.std(0) + 1e-9)
+def _frozen(Xtr, ytr, Xte, yte): return balanced_accuracy_score(yte, LinearSVC(C=1.0, class_weight='balanced', dual=False, max_iter=5000).fit(Xtr, ytr).predict(Xte))
+def frozen_job(sid, e):
+    rng = np.random.default_rng(3); cols = np.arange(len(e['cols'])); ti, td = cols[e['cls'] == 'TI'], cols[e['cls'] == 'TD']; n = min(N_FIXED, len(ti), len(td)); rows = []
+    if n < MIN_UNITS: return rows
+    p, c = e['prim'], e['conf']; Xp, Xc = _z(p['X'][:, e['cols']]), _z(c['X'][:, e['cols']])
+    for pop, v in (('TI', ti), ('TD', td), ('random', cols)):
+        for k in range(N_DRAWS_FIXED):
+            d = rng.choice(v, n, replace=False); r = dict(pair=sid, mouse=e['mouse'], pop=pop, draw=k, n_units=n)
+            for rl, nm in ((1, 'uni_to_visual_rule'), (2, 'uni_to_audio_rule')): m = c['rule'] == rl; r[nm] = _frozen(Xp[:, d], p['y'], Xc[m][:, d], c['y'][m])
+            r['conflict_to_uni'] = _frozen(Xc[:, d], c['y'], Xp[:, d], p['y']); rows.append(r)
+    return rows
+f = os.path.join(CACHE, 'c5_frozen_decoder_uni_conflict.csv')
+if os.path.exists(f): FZ = pd.read_csv(f)
+else: FZ = pd.DataFrame([r for rows in Parallel(n_jobs=8)(delayed(frozen_job)(sid, e) for sid, e in E.items()) for r in rows]).groupby(['pair', 'mouse', 'pop']).mean(numeric_only=True).drop(columns='draw').reset_index(); FZ.to_csv(f, index=False)
+
+def plot_frozen_decoder(fname='figs5_d_frozen_decoder_uni_conflict'):
+    FZ_AVG = FZ.copy(); FZ_AVG['uni_to_conflict'] = FZ_AVG[['uni_to_visual_rule', 'uni_to_audio_rule']].mean(axis=1)   # the two rules averaged
+    FZ_COLS = (('uni_to_conflict', 'uni →\nconflict'), ('conflict_to_uni', 'conflict →\nuni'))
+    fig, ax = plt.subplots(figsize=(1.8, 1.6)); rng = np.random.default_rng(0); width = 0.36
+    for j, (col_, lab) in enumerate(FZ_COLS):
+        t = FZ_AVG.pivot(index='pair', columns='pop', values=col_)
+        for k, pop in enumerate(('TI', 'TD')):
+            x = j + (k - .5) * .4
+            ax.bar(x, t[pop].mean(), width=width, color=CLS_COL[pop], yerr=t[pop].sem(),
+                   error_kw=dict(elinewidth=.8, capsize=2), zorder=2)
+            ax.scatter(x + rng.uniform(-.08, .08, len(t)), t[pop].values,
+                       s=7, color='#222222', alpha=.55, lw=0, zorder=3)
+        #ax.plot([j - .4, j + .4], [t['random'].mean()] * 2, color='#777777', ls=':', lw=.7, zorder=4)
+        _, p_ = wilcoxon(t.TI, t.TD)
+        ax.plot([j - .2, j + .2], [1.03] * 2, color='k', lw=.7)
+        ax.text(j, 1.04, pstr(p_), ha='center', va='bottom', fontsize=5.5)
+        print(f'{col_:20s} TI {t.TI.mean():.3f} ± {t.TI.sem():.3f} | TD {t.TD.mean():.3f} ± {t.TD.sem():.3f} | '
+              f'random {t.random.mean():.3f}; TI > TD in {(t.TI > t.TD).sum()}/{len(t)} pairs, '
+              f'p = {wilcoxon(t.TI, t.TD).pvalue:.2g}; TD vs 0.5 p = {wilcoxon(t.TD - .5).pvalue:.2g}')
+
+    ax.axhline(.5, color='k', ls='--', lw=.5)
+    ax.set_xticks(range(len(FZ_COLS)))
+    ax.set_xticklabels([l for _, l in FZ_COLS], fontsize=6)
+    ax.set_ylim(.3, 1.15); ax.set_yticks([.4, .6, .8, 1.0])
+    ax.set_ylabel('choice decoding accuracy', fontsize=6)
+    ax.tick_params(axis='both', which='major', labelsize=6)
+    fig.tight_layout()
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none'); plt.show()
+
+plot_frozen_decoder()
+
+---- OUTPUT (stream:stdout) ----
+uni_to_conflict      TI 0.847 ± 0.035 | TD 0.631 ± 0.036 | random 0.815; TI > TD in 7/7 pairs, p = 0.016; TD vs 0.5 p = 0.016
+conflict_to_uni      TI 0.915 ± 0.014 | TD 0.581 ± 0.022 | random 0.862; TI > TD in 7/7 pairs, p = 0.016; TD vs 0.5 p = 0.016
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 8 [markdown] ########
+## Fig S5 e (left) · choice decoding on conflict trials around the switch
+
+
+######## CELL 9 [code] ########
+# ── the decoder around every switch (cached in CACHE/c3_switch_timecourse_both.csv) ──
+# the decoder on the behaviour plot's time course: for every switch, the choice decoder trained on the ENDING block's rule (all its incongruent trials except the
+# 30 before the switch) is scored on those last 30 trials (held out, within rule; -30 ... -1, aligned to the block end) and on the first 60 trials of the NEW block
+# (carried over across the rule switch; 0 ... 59). TI vs TD unit-count matched; behaviour from Akhil's curve overlaid on the same axis.
+PRE_WIN, POST_WIN = 30, 60
+def c3b_job(sid, e):
+    c = e['conf']; cols, cls = e['cols'], e['cls']; X, y, rule, blk, tss, to_end = c['X'], c['y'], c['rule'], c['blk'], c['tss'], c['to_end']; ti, td = cols[cls == 'TI'], cols[cls == 'TD']; n = min(len(ti), len(td)); rng = np.random.default_rng(2); pops = {'all': [cols]}
+    if n >= MIN_UNITS: pops.update({'TI': [ti if len(ti) == n else rng.choice(ti, n, replace=False) for _ in range(N_DRAWS_CLS)], 'TD': [td if len(td) == n else rng.choice(td, n, replace=False) for _ in range(N_DRAWS_CLS)]})
+    rows = []
+    for b_ in range(1, int(blk.max()) + 1):
+        prev, cur = blk == b_ - 1, blk == b_; rA = int(rule[prev][0]); te_pre = prev & (to_end >= -PRE_WIN); te_post = cur & (tss < POST_WIN); tr = (rule == rA) & ~te_pre & ~te_post
+        for pop, draws in pops.items():
+            for te, key in ((te_pre, to_end), (te_post, tss)):
+                acc = [fit_predict(X[:, d][tr], y[tr], X[:, d][te], y[te]) for d in draws]; acc = [a for a in acc if a is not None]
+                if acc: cm = np.mean([a[0] for a in acc], 0); ii = np.flatnonzero(te); rows += [dict(pair=sid, pop=pop, switch=b_, rel=int(key[i]), correct=float(cm[j])) for j, i in enumerate(ii)]
+    return rows
+f = os.path.join(CACHE, 'c3_switch_timecourse_both.csv')
+if os.path.exists(f): TC = pd.read_csv(f)
+else: TC = pd.DataFrame([r for rows in Parallel(n_jobs=8)(delayed(c3b_job)(sid, e) for sid, e in E.items()) for r in rows]); TC.to_csv(f, index=False)
+REL_BINS = np.arange(-PRE_WIN, POST_WIN + 1, 5); xr = .5 * (REL_BINS[:-1] + REL_BINS[1:])
+def binned_rel(pop):
+    d = TC[TC['pop'] == pop].copy(); d['bin'] = np.digitize(d.rel, REL_BINS) - 1; d = d[(d.bin >= 0) & (d.bin < len(REL_BINS) - 1)]
+    return d.groupby(['pair', 'bin']).correct.mean().unstack('bin').reindex(columns=range(len(REL_BINS) - 1))
+
+def plot_switch_timecourse(fname='figs5_e_switch_timecourse'):
+    """Choice decoder trained on the ending block's rule (its conflict trials except the last 30), scored on those last 30 trials (held out,
+    within rule) and on the first 60 trials of the new block (across the rule switch). TI vs TD unit-count matched."""
+    fig, ax = plt.subplots(figsize=(2.2, 1.5))
+    for pop in ('TI', 'TD'):
+        P = binned_rel(pop)
+        m, se = P.mean(0), P.sem(0)
+        pre, post = xr < 0, xr >= 0
+        ax.errorbar(xr[pre], m[pre], yerr=se[pre], color=CLS_COL[pop], lw=1.3, capsize=0)
+        ax.errorbar(xr[post], m[post], yerr=se[post], color=CLS_COL[pop], lw=1.3, capsize=0,
+                    label=f'{pop} (n = {len(P)})')
+
+    ax.axhline(.5, color='k', ls='--', lw=.5)
+    ax.axhline(CRIT, color='k', ls=':', lw=.5)
+    ax.axvline(0, color='k', lw=.5)
+    ax.set_xlim(-30, 60)
+    ax.set_ylim(.2, 1)
+    ax.set_xticks([-30, -15, 0, 15, 30, 45, 60])
+    ax.tick_params(axis='both', which='major', labelsize=6)
+    ax.set_xticklabels(['−30\nto next', '-15', 'switch', '+15', '+30', '+45', '+60\nsince'], fontsize=6)
+    ax.set_ylabel('decoding accuracy, conflict trials', fontsize=6)
+    plt.tight_layout(); plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none'); plt.show()
+
+plot_switch_timecourse()
+for pop in ('TI', 'TD'):
+    P = binned_rel(pop); pre = P[[i for i in range(len(xr)) if xr[i] < 0]].mean(1); post = P[[i for i in range(len(xr)) if 0 <= xr[i] < 10]].mean(1); ok = np.isfinite(pre) & np.isfinite(post)
+    print(f'   {pop}: last 30 trials of the ending block (within rule, held out) {pre[ok].mean():.3f} ± {pre[ok].sem():.3f} → first 10 trials of the new block (across rules) {post[ok].mean():.3f} ± {post[ok].sem():.3f}; drop {np.mean(pre[ok] - post[ok]):+.3f}, p = {wilcoxon(pre[ok], post[ok]).pvalue:.2g} (n = {ok.sum()} pairs)')
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+   TI: last 30 trials of the ending block (within rule, held out) 0.916 ± 0.021 → first 10 trials of the new block (across rules) 0.906 ± 0.026; drop +0.009, p = 0.81 (n = 7 pairs)
+   TD: last 30 trials of the ending block (within rule, held out) 0.703 ± 0.029 → first 10 trials of the new block (across rules) 0.637 ± 0.025; drop +0.066, p = 0.38 (n = 7 pairs)
+
+
+######## CELL 10 [markdown] ########
+## Fig S5 e (right) · last 30 trials before vs first 30 after the switch
+
+
+######## CELL 11 [code] ########
+def plot_before_after(fname='figs5_e_before_after_bars'):
+    """Light = last 30 trials before the switch (within rule, held out); solid = first 30 trials after (across rules); one dot per session pair."""
+    fig, ax = plt.subplots(figsize=(1.8, 1.6))
+    rng = np.random.default_rng(0)
+    width, gap = 0.35, 0.15
+    xpos = {'TI': 0.0, 'TD': 1.0}
+
+    for pop in ('TI', 'TD'):
+        P = binned_rel(pop)
+        pre  = P[[i for i in range(len(xr)) if xr[i] < 0]].mean(1)           # last 30
+        post = P[[i for i in range(len(xr)) if 0 <= xr[i] < 30]].mean(1)     # first 30
+        ok = np.isfinite(pre) & np.isfinite(post)
+        pre, post = pre[ok], post[ok]
+        x0 = xpos[pop]
+        for j, (v, alpha) in enumerate(((pre, 0.45), (post, 1.0))):
+            x = x0 + (j - 0.5) * (width + gap * 0.3)
+            ax.bar(x, v.mean(), width=width, color=CLS_COL[pop], alpha=alpha,
+                   yerr=v.sem(), error_kw=dict(elinewidth=.8, capsize=2), zorder=2)
+            ax.scatter(x + rng.uniform(-.08, .08, len(v)), v.values,
+                       s=7, color='#222222', alpha=.55, lw=0, zorder=3)
+        _, p = wilcoxon(pre, post)
+        ax.plot([x0 - 0.5 * width, x0 + 0.5 * width],
+                [max(pre.mean(), post.mean()) + 0.12] * 2, color='k', lw=.7)
+        ax.text(x0, max(pre.mean(), post.mean()) + 0.14, pstr(p),
+                ha='center', va='bottom', fontsize=5.5)
+
+    ax.axhline(.5, color='k', ls='--', lw=.5)
+    ax.set_xticks(list(xpos.values()))
+    ax.set_xticklabels([f'TI\n(n = {len(binned_rel("TI"))})',
+                        f'TD\n(n = {len(binned_rel("TD"))})'], fontsize=6)
+    ax.set_ylim(.2, 1.15)
+    ax.set_ylabel('choice decoding accuracy', fontsize=6)
+    ax.tick_params(axis='both', which='major', labelsize=6)
+    # light = before (within rule, held out); solid = after (across rules)
+    ax.text(0.02, 0.98, 'light: last 30 before\nsolid: first 30 after',
+            transform=ax.transAxes, ha='left', va='top', fontsize=4.5)
+    plt.tight_layout(); plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none'); plt.show()
+
+plot_before_after()
+
+---- OUTPUT (display_data) [image/png omitted] ----

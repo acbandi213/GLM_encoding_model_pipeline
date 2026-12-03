@@ -1,0 +1,242 @@
+
+######## CELL 0 [markdown] ########
+# Figure S4 — Within-task controls for Figures 4 and 5
+
+One cell per panel; the plotting function is defined inside the cell. The same analyses as Figures 4 d-h and 5 d-f, scored on
+within-task (cross-validated) instead of across-task accuracy.
+
+| panel | content | output |
+|---|---|---|
+| a, f | % TD vs within-task accuracy (held-out neuron halves) | `figs4_a_pct_td_vs_within_cd_mouse.svg`, `figs4_f_pct_td_vs_within_cd_fef.svg` |
+| b, g | % TI vs within-task accuracy | `figs4_b_pct_ti_vs_within_cd_mouse.svg`, `figs4_g_pct_ti_vs_within_cd_fef.svg` |
+| c, h | within-task decoding from TD-only, random or TI-only neurons | `figs4_c_three_point_within_cd_mouse.svg`, `figs4_h_three_point_within_cd_fef.svg` |
+| d, e, i, j | within-task accuracy vs % TD / % TI in a 10-neuron decoder | `figs4_d_sweep_td_within_cd_mouse.svg`, `figs4_e_sweep_ti_within_cd_mouse.svg`, `figs4_i_sweep_td_within_cd_fef.svg`, `figs4_j_sweep_ti_within_cd_fef.svg` |
+
+Same runner, population, labels and full setting as `figure_4.ipynb` (shared cache).
+
+
+######## CELL 1 [code] ########
+# ── setup: output folder, the sandbox runner (analysis/sandbox/sandbox.py) on the paper's choice population, paper colours ──
+import os, sys
+ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'
+sys.path.insert(0, ROOT + '/paper_figures')
+from paper_style import *                       # colours, rcParams, figure_dir; puts ROOT on sys.path
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from scipy import stats
+from scipy.stats import linregress
+from analysis.sandbox import sandbox as sb
+fig_dir = figure_dir('figure_s4')
+
+S = sb.settings(
+    mode='full',                      # the paper setting: 10 trial splits, 5 / 10 draws per population, 50 per random lesion
+    sn_method='fast',                 # per-neuron decoder: nearest-centroid threshold
+    sn_weights=None, gate=None,
+    index='snCCGP',                   # cross-task generalization index of one neuron
+    rule=('bins', {'Mouse PPC — choice': 2, 'Macaque FEF — hemifield': 1}),   # TD = lowest 20 %, TI = highest 20 % (equal-count bins)
+    n_bins={'Mouse PPC — choice': 10, 'Macaque FEF — hemifield': 5},
+    norm='zctx', axis='meandiff', min_units=6,
+    n_per_bin={'Mouse PPC — choice': 10, 'Macaque FEF — hemifield': 6},
+)
+sb.init(fig_dir); globals().update({k: v for k, v in sb.NS.items() if not k.startswith('__')})   # SESS_OF, PANEL_SIZE, MK_MARK, wsr, ...
+SESS_OF, SHORT = sb.SESS_OF, sb.SHORT
+tag_of = lambda name: 'mouse' if 'Mouse' in name else 'fef'
+pstr = lambda p: '***' if p < .001 else ('**' if p < .01 else ('*' if p < .05 else f'p={p:.2f}'))
+stars = lambda p: 'ns' if not p < .05 else ('***' if p < .001 else ('**' if p < .01 else '*'))
+sb.describe(S); print('settings hash', sb.shash(S, sb.DEC_KEYS))
+
+L = sb.label_table(S)                 # one row per (dataset, session, split, half, neuron): index and TI / Int / TD label
+display(sb.label_summary(L, S))
+
+---- OUTPUT (stream:stdout) ----
+setup ok
+mouse: 39 sessions; choice neurons 8,187 of 25,114 responsive; per session min 15, median 172
+FEF: 26 sessions; direction neurons 1,123 of 4,151 QC-passed responsive; per session min 2, median 42; hemifield trials per session median 1080
+mouse: sessions with >= 15 group neurons: 39 of 39
+FEF: sessions with >= 15 group neurons: 20 of 26
+Mouse PPC — choice: cuts (TI >=, TD <=) per index half: 0: (0.644, 0.487), 1: (0.647, 0.491), all: (0.644, 0.500)
+Macaque FEF — hemifield: cuts (TI >=, TD <=) per index half: 0: (0.575, 0.465), 1: (0.570, 0.461), all: (0.570, 0.464)
+species                             step     n  dropped  not_QC_gated_reference
+  mouse                     fitted units 60495        0                 60495.0
+  mouse              well-isolated units 60495        0                 60495.0
+  mouse                  task-responsive 25114    35381                 25114.0
+  mouse              Choice lesion class  8187    16927                  8187.0
+  mouse finite snCCGP (enters histogram)  8187        0                     NaN
+    fef                     fitted units 37331        0                 37331.0
+    fef              well-isolated units 11878    25453                 37331.0
+    fef                  task-responsive  4151     7727                 10846.0
+    fef           Direction lesion class  1123     3028                  2931.0
+    fef finite snCCGP (enters histogram)  1123        0                     NaN
+BEH rows: 65
+mode: full (10 trial splits x 2 directions; 5 draws per class population, 50 per random lesion)
+index: snCCGP from the threshold per-neuron decoder, unweighted trials
+gate: none (every choice neuron enters)
+classes: Mouse PPC: TD = lowest 2 of 10 bins, TI = highest 2, Macaque FEF: TD = lowest 1 of 5 bins, TI = highest 1
+population floor 6 neurons; neurons per index bin Mouse PPC 10, Macaque FEF 6
+decoder: coding direction (meandiff), per-task z-score, midpoint threshold, 5-fold within task
+cache: /Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model/analysis/sandbox/cache/447cc4c5
+settings hash 447cc4c5
+Mouse PPC — choice: 8,187 neurons, 0 gated out; TI 1,638 / Int 4,911 / TD 1,638
+Macaque FEF — hemifield: 1,123 neurons, 0 gated out; TI 225 / Int 673 / TD 225
+
+---- OUTPUT (display_data text/plain) ----
+       dataset  n_neurons  gated_out  n_TI  n_Int  n_TD  TD_cut  TI_cut  \
+0    Mouse PPC       8187          0  1638   4911  1638   0.481   0.664   
+1  Macaque FEF       1123          0   225    673   225   0.451   0.588   
+
+   TD_tuned_both  TD_tuned_one  TD_tuned_neither  TD_mean_wmax  TI_mean_wmax  
+0           0.21          0.53              0.26         0.598         0.782  
+1           0.28          0.71              0.01         0.687         0.775  
+
+######## CELL 2 [markdown] ########
+## Fig S4 a, b, f, g · % TD and % TI vs within-task decoding
+
+
+######## CELL 3 [code] ########
+H = sb.heterogeneity(L, S)          # per session: % TI and % TD on one half of the neurons, decoding from the other half
+
+def plot_pct_vs_accuracy(D, name, cls, ycol='within_cd', ylab='Within-task decoding acc.', design='neuron_split', chance=.5, ylim=(0.4, 1.05), alpha=.6, fname=None):
+    """One point per session: % of the session's choice neurons in the class (one neuron half) against the decoding accuracy of the
+    other half (monkey S circles, Y squares); line = least-squares fit, slope quoted per 10 %."""
+    d = D[(D.design == design) & (D.dataset == name)]; xcol = f'pct_{cls}'
+    gg = d[np.isfinite(d[ycol]) & np.isfinite(d[xcol])]; c = CLS_COL[cls]
+    fig, ax = plt.subplots(figsize=PANEL_SIZE)
+    sl, ic, r, p, se = linregress(gg[xcol], gg[ycol])
+    if 'FEF' in name:
+        for mk in ('S', 'Y'):
+            m = gg.animal == mk; ax.scatter(gg.loc[m, xcol], gg.loc[m, ycol], s=12, color=c, marker=MK_MARK[mk], alpha=alpha, lw=0, label=f'Monkey {mk}')
+        if cls == 'TD': ax.legend(frameon=False, fontsize=5, loc='lower right', handletextpad=0.2)
+    else:
+        ax.scatter(gg[xcol], gg[ycol], s=12, color=c, alpha=alpha, lw=0)
+    xl = np.linspace(gg[xcol].min(), gg[xcol].max(), 50); ax.plot(xl, ic + sl * xl, color=c, lw=1.1)
+    if chance is not None: ax.axhline(chance, color='k', ls='--', lw=.6)
+    ax.text(.03, .97 if cls == 'TD' and 'Mouse' not in name else .03, f'slope {10 * sl:+.3f}\nr = {r:+.2f}, ' + ('p < 0.001' if p < .001 else f'p = {p:.2g}'),
+            transform=ax.transAxes, ha='left', va='top' if cls == 'TD' and 'Mouse' not in name else 'bottom', fontsize=5.5)
+    ax.set_ylim(*ylim); ax.set_xlim(0, 40); ax.set_xlabel(f'% choice neurons - {cls}'); ax.set_ylabel(ylab, fontsize=6)
+    plt.savefig(fig_dir + (fname or f'figs4_{LETTERS[(tag_of(name), cls)]}_pct_{cls.lower()}_vs_{ycol}_{tag_of(name)}') + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+    print(f'  {SHORT[name]} % {cls}: n = {len(gg)} sessions, slope per 10 % {10 * sl:+.3f}, r = {r:+.2f}, p = {p:.2g}')
+
+LETTERS = {('mouse', 'TD'): 'a', ('mouse', 'TI'): 'b', ('fef', 'TD'): 'f', ('fef', 'TI'): 'g'}
+for name in SESS_OF:
+    for cls in ('TD', 'TI'):
+        plot_pct_vs_accuracy(H, name, cls)
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC % TD: n = 37 sessions, slope per 10 % -0.085, r = -0.46, p = 0.0045
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC % TI: n = 37 sessions, slope per 10 % +0.076, r = +0.71, p = 7.3e-07
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Macaque FEF % TD: n = 21 sessions, slope per 10 % +0.033, r = +0.30, p = 0.18
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Macaque FEF % TI: n = 21 sessions, slope per 10 % +0.079, r = +0.74, p = 0.00013
+
+
+######## CELL 4 [markdown] ########
+## Fig S4 c, h · TD-only, random, TI-only, within task
+
+
+######## CELL 5 [code] ########
+C5 = sb.three_point(L, S)          # size-matched TD-only / random / TI-only populations per session (n = min(TI, TD) >= 6)
+display(sb.three_point_stats(C5).round(4))
+
+def plot_three_point(C, name, ycol='within_cd', ylab='Within-task decoding acc.', order=('TD', 'random', 'TI'), alpha=.5, fname=None):
+    """The same session decoded from a TD-only, random and TI-only population of matched size. Thin lines = sessions, dots = mean ± SEM."""
+    d = C[C.dataset == name]; W = d.pivot(index='sid', columns='pop', values=ycol).dropna()[list(order)]
+    fig, ax = plt.subplots(figsize=PANEL_SIZE); x = np.arange(len(order))
+    for _, r in W.iterrows(): ax.plot(x, r.values, color='#BBBBBB', lw=.5, alpha=alpha, zorder=1)
+    for i, p in enumerate(order): ax.errorbar(i, W[p].mean(), yerr=W[p].sem(), fmt='o', ms=4.5, color=POP_C[p], capsize=2, lw=1.2, zorder=3)
+    ax.axhline(.5, color='k', ls='--', lw=.6)
+    ax.text(.03, .97, '\n'.join(f'{p} vs rand {pstr(wsr(W[p], W["random"]))}' for p in order if p != 'random'), transform=ax.transAxes, fontsize=5, va='top')
+    ax.set_xticks(x); ax.set_xticklabels([f'{p} only' if p != 'random' else p for p in order], fontsize=6); ax.set_xlim(-.4, len(order) - .6); ax.set_ylim(.2, 1.02)
+    ax.set_ylabel(ylab, fontsize=6); ax.set_xlabel('choice neurons used in decoder', fontsize=6)
+    plt.savefig(fig_dir + (fname or f'figs4_{LETTERS3[tag_of(name)]}_three_point_{ycol}_{tag_of(name)}') + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+    print(f'  {SHORT[name]}: n = {len(W)} sessions; ' + ', '.join(f'{p} {W[p].mean():.3f} ± {W[p].sem():.3f}' for p in order))
+
+LETTERS3 = {'mouse': 'c', 'fef': 'h'}
+for name in SESS_OF:
+    plot_three_point(C5, name)
+
+---- OUTPUT (display_data text/plain) ----
+       dataset          y   n      TD  random      TI  d_TI_random  \
+0  Macaque FEF  across_cd  15  0.3183  0.5969  0.8027       0.2058   
+1  Macaque FEF  within_cd  15  0.8198  0.7965  0.8591       0.0626   
+2    Mouse PPC  across_cd  35  0.5395  0.7903  0.9051       0.1148   
+3    Mouse PPC  within_cd  35  0.7141  0.8397  0.9319       0.0921   
+
+   p_TI_random  d_TD_random  p_TD_random  p_TI_TD  
+0       0.0001      -0.2786       0.0001   0.0001  
+1       0.0001       0.0233       0.0353   0.0554  
+2       0.0000      -0.2508       0.0000   0.0000  
+3       0.0000      -0.1257       0.0000   0.0000  
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC: n = 35 sessions; TD 0.714 ± 0.018, random 0.840 ± 0.017, TI 0.932 ± 0.010
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Macaque FEF: n = 15 sessions; TD 0.820 ± 0.022, random 0.796 ± 0.016, TI 0.859 ± 0.013
+
+
+######## CELL 6 [markdown] ########
+## Fig S4 d, e, i, j · mixing TD or TI into a 10-neuron decoder, within task
+
+
+######## CELL 7 [code] ########
+W6 = sb.sweep(L, S); SL6 = sb.sweep_slopes(W6)     # k class neurons (0, 2, ... 10) + 10 - k others, per session; one slope per session
+display(sb.sweep_stats(SL6).round(4))
+
+def plot_sweep(W, SL, name, cls, ycol='within_cd', ylab='Within-task decoding acc.', alpha=.35, min_sessions=5, fname=None):
+    """Accuracy vs % of a 10-neuron decoder drawn from the class. Thin lines = sessions, thick = mean ± SEM over sessions."""
+    d = W[(W.dataset == name) & (W.cls == cls)]; c = CLS_COL[cls]; sl = SL[(SL.dataset == name) & (SL.cls == cls)]
+    fig, ax = plt.subplots(figsize=PANEL_SIZE)
+    for _, g in d.groupby('sid'): ax.plot(g.pct, g[ycol], color=c, lw=.5, alpha=alpha, zorder=1)
+    m = d.groupby('pct')[ycol].agg(['mean', 'sem', 'size']); m = m[m['size'] >= min_sessions]
+    ax.errorbar(m.index, m['mean'], yerr=m['sem'], color=c, lw=1.4, marker='o', ms=3, capsize=1.5, zorder=3); ax.axhline(.5, color='k', ls='--', lw=.6)
+    v = sl[f'slope_{ycol.split("_")[0]}']; ax.text(.03, .04, f'slope {v.mean():+.3f}\n{pstr(wsr(v))}', transform=ax.transAxes, fontsize=5, va='bottom')
+    ax.set_xlim(-5, 105); ax.set_ylim(.3, 1.02); ax.set_xticks([0, 50, 100]); ax.set_xlabel(f'% {cls} in choice decoder', fontsize=6); ax.set_ylabel(ylab, fontsize=6)
+    plt.savefig(fig_dir + (fname or f'figs4_{LETTERS6[(tag_of(name), cls)]}_sweep_{cls.lower()}_{ycol}_{tag_of(name)}') + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+    print(f'  {SHORT[name]} % {cls}: slope per neuron {v.mean():+.4f}, {pstr(wsr(v))}, n = {len(v)} sessions')
+
+LETTERS6 = {('mouse', 'TD'): 'd', ('mouse', 'TI'): 'e', ('fef', 'TD'): 'i', ('fef', 'TI'): 'j'}
+for name in SESS_OF:
+    for cls in ('TD', 'TI'):
+        plot_sweep(W6, SL6, name, cls)
+
+---- OUTPUT (display_data text/plain) ----
+       dataset cls   n  n_full_range  slope_across  sem_across  p_across  \
+0  Macaque FEF  TD  21            14       -0.0262      0.0041       0.0   
+1  Macaque FEF  TI  19            13        0.0320      0.0030       0.0   
+2    Mouse PPC  TD  37            36       -0.0202      0.0015       0.0   
+3    Mouse PPC  TI  35            34        0.0216      0.0008       0.0   
+
+   slope_within  sem_within  p_within  
+0        0.0036      0.0014    0.0216  
+1        0.0126      0.0013    0.0000  
+2       -0.0132      0.0007    0.0000  
+3        0.0185      0.0007    0.0000  
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC % TD: slope per neuron -0.0132, ***, n = 37 sessions
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC % TI: slope per neuron +0.0185, ***, n = 35 sessions
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Macaque FEF % TD: slope per neuron +0.0036, *, n = 21 sessions
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Macaque FEF % TI: slope per neuron +0.0126, ***, n = 19 sessions
+

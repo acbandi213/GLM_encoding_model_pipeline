@@ -1,0 +1,36 @@
+task_pair: monkey_like
+task_kw:
+  input_noise:
+  - 5.0
+  - 4.0
+  context_gain: 1.0
+  p_forward: 0.5
+  shared_readout: true
+n_units: 200
+tau_ms: 100.0
+dt_ms: 20.0
+nonlin: relu
+noise_sd: 0.1
+rec_gain: 1.0
+constraint_window: decision
+eps: 0.0001
+context_on: true
+masked_loss: false
+n_iters: 3000
+batch: 128
+lr: 0.001
+l2_rate: 0.0001
+l2_weight: 1.0e-05
+clip: 1.0
+eval_every: 50
+n_val: 512
+criterion: 0.85
+criterion_consecutive: 3
+constraint_mode: pinned
+d_target: 1.5
+eps_var: 0.0001
+pin_baseline: true
+composition: mix75
+f_ti: 0.75
+lam: 1.0
+condition: mix75_lam1

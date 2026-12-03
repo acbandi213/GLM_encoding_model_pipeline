@@ -8,6 +8,7 @@ compositions:
   ti_only: {f_ti: 1.0}
   mix: {f_ti: 0.5}
   mix75: {f_ti: 0.75}                 # v3: 150 TI / 50 TD
+  mix25: {f_ti: 0.25}                 # 2026-10-19: 50 TI / 150 TD, evens the TI-fraction axis of the supplementary trade-off panel
   graded: {f_ti: null, graded: beta21} # v3: per-unit task-2 target multiplier 2 Beta(2,1) - 1 (25 % negative), pool = its sign
   td_only: {f_ti: 0.0}
 variants: {}

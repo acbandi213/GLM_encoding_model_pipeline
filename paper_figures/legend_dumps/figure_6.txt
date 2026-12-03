@@ -1,0 +1,113 @@
+
+######## CELL 0 [markdown] ########
+# Figure 6 — Task-invariant neurons form side-specific coupled ensembles
+
+One cell per panel; the plotting function is defined inside the cell. Panel **a** (functional coupling, behavioural + network model)
+is an Illustrator schematic.
+
+| panel | content | output |
+|---|---|---|
+| b | mouse: noise correlations of TI and TD neurons with same- / opposite-side TI and TD neurons and FDE-matched control neurons | `fig6_b_mouse_noise_corr.svg` |
+| c | macaque: the same five categories | `fig6_c_fef_noise_corr.svg` |
+
+TI / TD are the bottom / top 20 % of the index, as in Figures 4, 5 and S4 (`analysis/ti_td_noise_corr.build_five(species, prop=0.2)`;
+the quartile tables stay as `<species>_five.pkl`). Nothing is fitted: residuals come from the stored task GLMs. Both panels use one
+fixed canvas (saved without `bbox_inches='tight'`) so the two species come out the same size. The mouse coupling-gain GLM
+(`GLM_ti_td_side_coupling`, quartile labels) is not used here.
+
+
+######## CELL 1 [code] ########
+# ── setup: output folder, setup_coupling.py (style, loaders; NC = analysis/ti_td_noise_corr), paper colours ──
+import os, sys
+ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'
+sys.path.insert(0, ROOT + '/paper_figures')
+from paper_style import figure_dir
+fig_dir = figure_dir('figure_6')
+%run -i "{ROOT}/analysis/paper/setup_coupling.py"
+from paper_style import *                       # colours + rcParams (after the setup so they take precedence)
+SAME_COL, OPP_COL, CTL_COL = COUP_DARK, COUP_LIGHT, COUP_CTL     # same-side sources dark, opposite-side light, control yellow
+FIVE_STYLE = [(SAME_COL, .9), (SAME_COL, .4), (OPP_COL, .9), (OPP_COL, .4), (CTL_COL, .9)]      # the five source categories, both species
+BAR_FIGSIZE, BAR_ADJ = (3.8, 1.8), dict(left=.17, right=.985, bottom=.27, top=.86, wspace=.12)   # fixed canvas: both species identical
+
+def bar_axes():
+    fig, axes = plt.subplots(1, 2, figsize=BAR_FIGSIZE, sharey=True); fig.subplots_adjust(**BAR_ADJ); return fig, axes
+
+TAIL = 0.20                                        # TI / TD = bottom / top 20 % of the index (the Figure 4 definition)
+
+
+######## CELL 2 [markdown] ########
+## Fig 6 b · mouse: noise correlations with the five source categories
+
+No model is fitted: the GLM prediction is subtracted from each neuron and the residuals of every pair are correlated inside each task. For every TI (left) or TD (right) neuron: its mean correlation with same-side TI, opposite-side TI, same-side TD, opposite-side TD neurons (side = choice preference) and with control neurons outside the choice class matched to the TI neurons on base FDE; one dot = one session. Brackets: own-class same-side vs the other class same-side, and vs control (Wilcoxon over sessions). The mouse table is cached as `mouse_five_tails20.pkl`.
+
+
+######## CELL 3 [code] ########
+def plot_noise_corr(sp, min_targets=3, fname=None):
+    """Noise correlation (residuals after the task model, correlated inside each task) of every TI (left) or TD (right) neuron with
+    same- / opposite-side TI and TD neurons and FDE-matched control neurons outside the class; bars = mean ± SEM over sessions, one dot =
+    one session (FEF: both hemispheres pooled, pairs within a hemisphere; monkey S circles, Y squares). Labels = the 20 % tails."""
+    t = NC.build_five(sp, prop=TAIL).copy(); fig, axes = bar_axes(); rng = np.random.default_rng(42); lims = []
+    if sp == 'fef': t['unit'] = t.unit.map(fef_session)
+    for ax, cls in zip(axes, ('TI', 'TD')):
+        g = t[t.target_cls == cls]; ok = g.groupby('unit').neuron.nunique(); g = g[g.unit.isin(ok.index[ok >= min_targets])]
+        s = g.groupby(['unit', 'animal'])[FIVE].mean().dropna()
+        for xi, (k, (color, a)) in enumerate(zip(FIVE, FIVE_STYLE)):
+            v = s[k].values
+            ax.bar(xi, v.mean(), yerr=v.std() / np.sqrt(len(v)), width=.62, color=color, alpha=a, error_kw=dict(elinewidth=1, capsize=2.5, ecolor='#333333'), zorder=2)
+            for mk in (('S', 'Y') if sp == 'fef' else (None,)):
+                kk = np.ones(len(s), bool) if mk is None else (s.index.get_level_values('animal') == mk)
+                ax.scatter(xi + rng.uniform(-.14, .14, kk.sum()), v[kk], color='#222222', s=4, alpha=.4, zorder=3, linewidths=0,
+                           marker='o' if mk is None else MK_MARK[mk], label=f'Monkey {mk}' if (mk and xi == 0 and cls == 'TD') else None)
+        own, oth = (f'{cls} same', ('TD same' if cls == 'TI' else 'TI same')); top = np.percentile(s.values, 98)
+        for b, h in ((oth, 1.02), ('control', 1.16)):
+            xa, xb = FIVE.index(own), FIVE.index(b); p = wilcoxon(s[own], s[b])[1]
+            ax.plot([xa, xa, xb, xb], [top * h, top * (h + .02), top * (h + .02), top * h], lw=.6, color='k'); ax.text((xa + xb) / 2, top * (h + .02), pstr(p), ha='center', va='bottom', fontsize=4.5)
+        ax.axhline(0, color='#555555', lw=.6, ls='--'); ax.set_xticks(range(5)); ax.set_xticklabels(FIVE_TICKS, fontsize=5.5)
+        ax.set_title(f'{cls} neurons', fontsize=6.5); lims.append((min(0, np.percentile(s.values, 1) * 1.2), top * 1.35))
+        print(f'  {"Mouse PPC" if sp == "mouse" else "Macaque FEF"} — {cls} neurons (n={len(s)} sessions): ' + '  '.join(f'{k} {s[k].mean():+.4f}' for k in FIVE))
+        for a_, b_ in ((own, own.replace('same', 'opp')), (own, oth), (own, 'control')):
+            print(f'       {a_} vs {b_}: larger in {np.mean(s[a_] > s[b_])*100:.0f}%, p={wilcoxon(s[a_], s[b_])[1]:.1e}')
+    if sp == 'fef': axes[1].legend(frameon=False, fontsize=5, loc='upper left', handletextpad=0.2)
+    axes[0].set_ylim(min(l for l, _ in lims), max(h for _, h in lims)); axes[0].set_ylabel('Noise correlation', fontsize=7)
+    plt.savefig(fig_dir + (fname or f'fig6_{"b" if sp == "mouse" else "c"}_{sp}_noise_corr') + '.svg', dpi=800, facecolor='white', edgecolor='none'); plt.show()   # fixed canvas: both species identical
+    return fig
+
+plot_noise_corr('mouse')
+
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC — TI neurons (n=36 sessions): TI same +0.1284  TI opp +0.0047  TD same +0.0362  TD opp +0.0162  control +0.0116
+       TI same vs TI opp: larger in 100%, p=2.9e-11
+       TI same vs TD same: larger in 97%, p=5.8e-11
+       TI same vs control: larger in 100%, p=2.9e-11
+  Mouse PPC — TD neurons (n=38 sessions): TI same +0.0395  TI opp +0.0148  TD same +0.0339  TD opp +0.0152  control +0.0084
+       TD same vs TD opp: larger in 100%, p=7.3e-12
+       TD same vs TI same: larger in 21%, p=8.7e-03
+       TD same vs control: larger in 97%, p=2.2e-11
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (execute_result) [image/png omitted] ----
+
+######## CELL 4 [markdown] ########
+## Fig 6 c · macaque: the same five source categories
+
+Same measure for the FEF units (side = movement hemifield, judged inside each task because TD units reverse between saccades and pursuit; both hemispheres of a session pooled, pairs within a hemisphere; monkey S circles, Y squares). The .ai currently labels this axis "Coupling gain (ΔFDE)"; it should read "Noise correlation".
+
+
+######## CELL 5 [code] ########
+plot_noise_corr('fef')
+
+---- OUTPUT (stream:stdout) ----
+  Macaque FEF — TI neurons (n=15 sessions): TI same +0.0302  TI opp -0.0002  TD same +0.0133  TD opp +0.0099  control +0.0078
+       TI same vs TI opp: larger in 93%, p=1.8e-04
+       TI same vs TD same: larger in 87%, p=1.5e-02
+       TI same vs control: larger in 93%, p=6.1e-04
+  Macaque FEF — TD neurons (n=16 sessions): TI same +0.0116  TI opp +0.0070  TD same +0.0151  TD opp +0.0021  control +0.0030
+       TD same vs TD opp: larger in 81%, p=1.8e-02
+       TD same vs TI same: larger in 69%, p=3.0e-01
+       TD same vs control: larger in 81%, p=1.3e-02
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (execute_result) [image/png omitted] ----
+
+######## CELL 6 [code] ########
+

@@ -1,0 +1,2487 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="extra_cross_species_index_e0_root" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 612 792">
+  <!-- Generator: Adobe Illustrator 31.0.0, SVG Export Plug-In . SVG Version: 2.1.5 Build 84)  -->
+  <defs>
+    <style>
+      .st0, .st1, .st2, .st3, .st4, .st5, .st6, .st7, .st8, .st9, .st10, .st11, .st12 {
+        fill: none;
+      }
+
+      .st1, .st3, .st4, .st5, .st6, .st7, .st8, .st9, .st10, .st13, .st14 {
+        stroke-linejoin: round;
+      }
+
+      .st1, .st5, .st6, .st7, .st8, .st9, .st11 {
+        stroke-linecap: square;
+      }
+
+      .st1, .st6, .st12 {
+        stroke: #e08a2e;
+      }
+
+      .st15 {
+        fill: #1e86b5;
+      }
+
+      .st15, .st16, .st17, .st18, .st19, .st20, .st21, .st22 {
+        isolation: isolate;
+      }
+
+      .st15, .st16, .st18, .st19, .st22 {
+        opacity: .3;
+      }
+
+      .st16 {
+        fill: #111;
+      }
+
+      .st17 {
+        fill: #231f20;
+        font-family: Arial-BoldMT, Arial;
+        font-size: 11.4px;
+        font-weight: 700;
+      }
+
+      .st2, .st4, .st8, .st10, .st13, .st11, .st12 {
+        stroke-width: .6px;
+      }
+
+      .st2, .st5, .st7 {
+        stroke: #7b5ea7;
+      }
+
+      .st23, .st24, .st19 {
+        fill: #7b5ea7;
+      }
+
+      .st23, .st25 {
+        fill-opacity: .6;
+      }
+
+      .st24, .st26 {
+        fill-opacity: .5;
+      }
+
+      .st18, .st25, .st26 {
+        fill: #e08a2e;
+      }
+
+      .st3, .st4, .st8, .st9, .st10, .st13, .st14, .st11 {
+        stroke: #000;
+      }
+
+      .st3, .st9, .st14 {
+        stroke-width: .8px;
+      }
+
+      .st27 {
+        clip-path: url(#clippath-17);
+      }
+
+      .st28 {
+        clip-path: url(#clippath-19);
+      }
+
+      .st29 {
+        clip-path: url(#clippath-11);
+      }
+
+      .st30 {
+        clip-path: url(#clippath-16);
+      }
+
+      .st31 {
+        clip-path: url(#clippath-18);
+      }
+
+      .st32 {
+        clip-path: url(#clippath-10);
+      }
+
+      .st33 {
+        clip-path: url(#clippath-15);
+      }
+
+      .st34 {
+        clip-path: url(#clippath-13);
+      }
+
+      .st35 {
+        clip-path: url(#clippath-14);
+      }
+
+      .st36 {
+        clip-path: url(#clippath-12);
+      }
+
+      .st37 {
+        clip-path: url(#clippath-61);
+      }
+
+      .st38 {
+        clip-path: url(#clippath-67);
+      }
+
+      .st39 {
+        clip-path: url(#clippath-68);
+      }
+
+      .st40 {
+        clip-path: url(#clippath-60);
+      }
+
+      .st41 {
+        clip-path: url(#clippath-65);
+      }
+
+      .st42 {
+        clip-path: url(#clippath-62);
+      }
+
+      .st43 {
+        clip-path: url(#clippath-64);
+      }
+
+      .st44 {
+        clip-path: url(#clippath-66);
+      }
+
+      .st45 {
+        clip-path: url(#clippath-63);
+      }
+
+      .st46 {
+        clip-path: url(#clippath-76);
+      }
+
+      .st47 {
+        clip-path: url(#clippath-78);
+      }
+
+      .st48 {
+        clip-path: url(#clippath-75);
+      }
+
+      .st49 {
+        clip-path: url(#clippath-79);
+      }
+
+      .st50 {
+        clip-path: url(#clippath-50);
+      }
+
+      .st51 {
+        clip-path: url(#clippath-55);
+      }
+
+      .st52 {
+        clip-path: url(#clippath-52);
+      }
+
+      .st53 {
+        clip-path: url(#clippath-57);
+      }
+
+      .st54 {
+        clip-path: url(#clippath-54);
+      }
+
+      .st55 {
+        clip-path: url(#clippath-56);
+      }
+
+      .st56 {
+        clip-path: url(#clippath-53);
+      }
+
+      .st57 {
+        clip-path: url(#clippath-70);
+      }
+
+      .st58 {
+        clip-path: url(#clippath-77);
+      }
+
+      .st59 {
+        clip-path: url(#clippath-74);
+      }
+
+      .st60 {
+        clip-path: url(#clippath-71);
+      }
+
+      .st61 {
+        clip-path: url(#clippath-73);
+      }
+
+      .st62 {
+        clip-path: url(#clippath-72);
+      }
+
+      .st63 {
+        clip-path: url(#clippath-51);
+      }
+
+      .st64 {
+        clip-path: url(#clippath-58);
+      }
+
+      .st65 {
+        clip-path: url(#clippath-59);
+      }
+
+      .st66 {
+        clip-path: url(#clippath-31);
+      }
+
+      .st67 {
+        clip-path: url(#clippath-32);
+      }
+
+      .st68 {
+        clip-path: url(#clippath-33);
+      }
+
+      .st69 {
+        clip-path: url(#clippath-34);
+      }
+
+      .st70 {
+        clip-path: url(#clippath-35);
+      }
+
+      .st71 {
+        clip-path: url(#clippath-39);
+      }
+
+      .st72 {
+        clip-path: url(#clippath-30);
+      }
+
+      .st73 {
+        clip-path: url(#clippath-36);
+      }
+
+      .st74 {
+        clip-path: url(#clippath-37);
+      }
+
+      .st75 {
+        clip-path: url(#clippath-38);
+      }
+
+      .st76 {
+        clip-path: url(#clippath-27);
+      }
+
+      .st77 {
+        clip-path: url(#clippath-29);
+      }
+
+      .st78 {
+        clip-path: url(#clippath-26);
+      }
+
+      .st79 {
+        clip-path: url(#clippath-28);
+      }
+
+      .st80 {
+        clip-path: url(#clippath-20);
+      }
+
+      .st81 {
+        clip-path: url(#clippath-21);
+      }
+
+      .st82 {
+        clip-path: url(#clippath-22);
+      }
+
+      .st83 {
+        clip-path: url(#clippath-23);
+      }
+
+      .st84 {
+        clip-path: url(#clippath-24);
+      }
+
+      .st85 {
+        clip-path: url(#clippath-25);
+      }
+
+      .st86 {
+        clip-path: url(#clippath-69);
+      }
+
+      .st87 {
+        clip-path: url(#clippath-41);
+      }
+
+      .st88 {
+        clip-path: url(#clippath-42);
+      }
+
+      .st89 {
+        clip-path: url(#clippath-43);
+      }
+
+      .st90 {
+        clip-path: url(#clippath-44);
+      }
+
+      .st91 {
+        clip-path: url(#clippath-45);
+      }
+
+      .st92 {
+        clip-path: url(#clippath-49);
+      }
+
+      .st93 {
+        clip-path: url(#clippath-40);
+      }
+
+      .st94 {
+        clip-path: url(#clippath-46);
+      }
+
+      .st95 {
+        clip-path: url(#clippath-47);
+      }
+
+      .st96 {
+        clip-path: url(#clippath-48);
+      }
+
+      .st97 {
+        clip-path: url(#clippath-90);
+      }
+
+      .st98 {
+        clip-path: url(#clippath-95);
+      }
+
+      .st99 {
+        clip-path: url(#clippath-93);
+      }
+
+      .st100 {
+        clip-path: url(#clippath-99);
+      }
+
+      .st101 {
+        clip-path: url(#clippath-94);
+      }
+
+      .st102 {
+        clip-path: url(#clippath-96);
+      }
+
+      .st103 {
+        clip-path: url(#clippath-85);
+      }
+
+      .st104 {
+        clip-path: url(#clippath-86);
+      }
+
+      .st105 {
+        clip-path: url(#clippath-87);
+      }
+
+      .st106 {
+        clip-path: url(#clippath-80);
+      }
+
+      .st107 {
+        clip-path: url(#clippath-89);
+      }
+
+      .st108 {
+        clip-path: url(#clippath-81);
+      }
+
+      .st109 {
+        clip-path: url(#clippath-82);
+      }
+
+      .st110 {
+        clip-path: url(#clippath-83);
+      }
+
+      .st111 {
+        clip-path: url(#clippath-84);
+      }
+
+      .st112 {
+        clip-path: url(#clippath-88);
+      }
+
+      .st113 {
+        clip-path: url(#clippath-92);
+      }
+
+      .st114 {
+        clip-path: url(#clippath-97);
+      }
+
+      .st115 {
+        clip-path: url(#clippath-91);
+      }
+
+      .st116 {
+        clip-path: url(#clippath-98);
+      }
+
+      .st4 {
+        stroke-dasharray: 2.2 1;
+      }
+
+      .st117 {
+        clip-path: url(#clippath-1);
+      }
+
+      .st118 {
+        clip-path: url(#clippath-3);
+      }
+
+      .st119 {
+        clip-path: url(#clippath-4);
+      }
+
+      .st120 {
+        clip-path: url(#clippath-2);
+      }
+
+      .st121 {
+        clip-path: url(#clippath-7);
+      }
+
+      .st122 {
+        clip-path: url(#clippath-6);
+      }
+
+      .st123 {
+        clip-path: url(#clippath-9);
+      }
+
+      .st124 {
+        clip-path: url(#clippath-8);
+      }
+
+      .st125 {
+        clip-path: url(#clippath-5);
+      }
+
+      .st126 {
+        clip-path: url(#clippath-102);
+      }
+
+      .st127 {
+        clip-path: url(#clippath-101);
+      }
+
+      .st128 {
+        clip-path: url(#clippath-104);
+      }
+
+      .st129 {
+        clip-path: url(#clippath-109);
+      }
+
+      .st130 {
+        clip-path: url(#clippath-106);
+      }
+
+      .st131 {
+        clip-path: url(#clippath-103);
+      }
+
+      .st132 {
+        clip-path: url(#clippath-105);
+      }
+
+      .st133 {
+        clip-path: url(#clippath-100);
+      }
+
+      .st134 {
+        clip-path: url(#clippath-108);
+      }
+
+      .st135 {
+        clip-path: url(#clippath-107);
+      }
+
+      .st136 {
+        clip-path: url(#clippath-118);
+      }
+
+      .st137 {
+        clip-path: url(#clippath-114);
+      }
+
+      .st138 {
+        clip-path: url(#clippath-119);
+      }
+
+      .st139 {
+        clip-path: url(#clippath-111);
+      }
+
+      .st140 {
+        clip-path: url(#clippath-110);
+      }
+
+      .st141 {
+        clip-path: url(#clippath-113);
+      }
+
+      .st142 {
+        clip-path: url(#clippath-117);
+      }
+
+      .st143 {
+        clip-path: url(#clippath-115);
+      }
+
+      .st144 {
+        clip-path: url(#clippath-116);
+      }
+
+      .st145 {
+        clip-path: url(#clippath-120);
+      }
+
+      .st146 {
+        clip-path: url(#clippath-125);
+      }
+
+      .st147 {
+        clip-path: url(#clippath-122);
+      }
+
+      .st148 {
+        clip-path: url(#clippath-121);
+      }
+
+      .st149 {
+        clip-path: url(#clippath-123);
+      }
+
+      .st150 {
+        clip-path: url(#clippath-124);
+      }
+
+      .st151 {
+        clip-path: url(#clippath-129);
+      }
+
+      .st152 {
+        clip-path: url(#clippath-126);
+      }
+
+      .st153 {
+        clip-path: url(#clippath-128);
+      }
+
+      .st154 {
+        clip-path: url(#clippath-127);
+      }
+
+      .st155 {
+        clip-path: url(#clippath-130);
+      }
+
+      .st156 {
+        clip-path: url(#clippath-132);
+      }
+
+      .st157 {
+        clip-path: url(#clippath-131);
+      }
+
+      .st158 {
+        clip-path: url(#clippath-134);
+      }
+
+      .st159 {
+        clip-path: url(#clippath-133);
+      }
+
+      .st160 {
+        fill: #fff;
+      }
+
+      .st20 {
+        font-size: 6px;
+      }
+
+      .st20, .st21 {
+        font-family: ArialMT, Arial;
+      }
+
+      .st5, .st6 {
+        stroke-width: 1.1px;
+      }
+
+      .st10 {
+        stroke-dasharray: .6 1;
+      }
+
+      .st21 {
+        font-size: 5px;
+      }
+
+      .st161 {
+        clip-path: url(#clippath);
+      }
+
+      .st22 {
+        fill: #bbb;
+      }
+    </style>
+    <clipPath id="clippath">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-1">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-2">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-3">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-4">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-5">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-6">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-7">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-8">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-9">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-10">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-11">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-12">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-13">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-14">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-15">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-16">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-17">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-18">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-19">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-20">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-21">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-22">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-23">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-24">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-25">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-26">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-27">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-28">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-29">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-30">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-31">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-32">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-33">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-34">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-35">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-36">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-37">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-38">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-39">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-40">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-41">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-42">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-43">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-44">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-45">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-46">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-47">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-48">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-49">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-50">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-51">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-52">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-53">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-54">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-55">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-56">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-57">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-58">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-59">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-60">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-61">
+      <rect class="st0" x="139.8" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-62">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-63">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-64">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-65">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-66">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-67">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-68">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-69">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-70">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-71">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-72">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-73">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-74">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-75">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-76">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-77">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-78">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-79">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-80">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-81">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-82">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-83">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-84">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-85">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-86">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-87">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-88">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-89">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-90">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-91">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-92">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-93">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-94">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-95">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-96">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-97">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-98">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-99">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-100">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-101">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-102">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-103">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-104">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-105">
+      <rect class="st0" x="270.6" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-106">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-107">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-108">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-109">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-110">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-111">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-113">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-114">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-115">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-116">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-117">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-118">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-119">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-120">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-121">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-122">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-123">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-124">
+      <rect class="st0" x="401.4" y="188" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-125">
+      <rect class="st0" x="139.8" y="301.9" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-126">
+      <rect class="st0" x="139.8" y="301.9" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-127">
+      <rect class="st0" x="139.8" y="301.9" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-128">
+      <rect class="st0" x="139.8" y="301.9" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-129">
+      <rect class="st0" x="270.6" y="301.9" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-130">
+      <rect class="st0" x="270.6" y="301.9" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-131">
+      <rect class="st0" x="270.6" y="301.9" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-132">
+      <rect class="st0" x="270.6" y="301.9" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-133">
+      <rect class="st0" x="270.6" y="301.9" width="84.8" height="69.9"/>
+    </clipPath>
+    <clipPath id="clippath-134">
+      <rect class="st0" x="270.6" y="301.9" width="84.8" height="69.9"/>
+    </clipPath>
+  </defs>
+  <rect id="page_background" class="st160" width="612" height="792"/>
+  <g id="panels">
+    <g id="panel_a">
+      <g id="extra_cross_species_index_a0_figure_1">
+        <g id="extra_cross_species_index_a0_patch_1">
+          <path class="st0" d="M109.8,279.9h130.8v-99.9H109.8V279.9Z"/>
+        </g>
+        <g id="extra_cross_species_index_a0_axes_1">
+          <g id="extra_cross_species_index_a0_patch_2">
+            <path class="st160" d="M139.8,257.9h84.8v-69.9h-84.8V257.9Z"/>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_3">
+            <g class="st161">
+              <path class="st16" d="M139.8,257.9h4c0-.1-4-.1-4-.1h0Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_4">
+            <g class="st117">
+              <path class="st16" d="M143.8,257.9h4v-.4h-4V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_5">
+            <g class="st120">
+              <path class="st16" d="M147.8,257.9h3.9v-1h-3.9V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_6">
+            <g class="st118">
+              <path class="st16" d="M151.7,257.9h4v-2.3h-4V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_7">
+            <g class="st119">
+              <path class="st16" d="M155.7,257.9h4v-6.3h-4V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_8">
+            <g class="st125">
+              <path class="st16" d="M159.7,257.9h4v-13.8h-4V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_9">
+            <g class="st122">
+              <path class="st16" d="M163.7,257.9h3.9v-22.7h-3.9V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_10">
+            <g class="st121">
+              <path class="st16" d="M167.6,257.9h4.7s-4.7,0-4.7,0h0Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_11">
+            <g class="st124">
+              <path class="st16" d="M172.3,257.9h4.7H172.3Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_12">
+            <g class="st123">
+              <path class="st16" d="M177,257.9h4.7H177Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_13">
+            <g class="st32">
+              <path class="st16" d="M181.7,257.9h4.7H181.7Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_14">
+            <g class="st29">
+              <path class="st16" d="M186.4,257.9h4.2H186.4Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_15">
+            <g class="st36">
+              <path class="st16" d="M190.6,257.9h4.3H190.6Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_16">
+            <g class="st34">
+              <path class="st16" d="M194.9,257.9h4.2H194.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_17">
+            <g class="st35">
+              <path class="st16" d="M199.1,257.9h4.3H199.1Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_18">
+            <g class="st33">
+              <path class="st16" d="M203.4,257.9h4.2H203.4Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_19">
+            <g class="st30">
+              <path class="st16" d="M207.6,257.9h4.3H207.6Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_20">
+            <g class="st27">
+              <path class="st16" d="M211.9,257.9h4.2H211.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_21">
+            <g class="st31">
+              <path class="st16" d="M216.1,257.9h4.3H216.1Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_22">
+            <g class="st28">
+              <path class="st16" d="M220.4,257.9h4.2H220.4Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_23">
+            <g class="st80">
+              <path class="st22" d="M139.8,257.8h4H139.8Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_24">
+            <g class="st81">
+              <path class="st22" d="M143.8,257.5h4H143.8Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_25">
+            <g class="st82">
+              <path class="st22" d="M147.8,256.9h3.9H147.8Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_26">
+            <g class="st83">
+              <path class="st22" d="M151.7,255.6h4H151.7Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_27">
+            <g class="st84">
+              <path class="st22" d="M155.7,251.6h4H155.7Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_28">
+            <g class="st85">
+              <path class="st22" d="M159.7,244.1h4H159.7Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_29">
+            <g class="st78">
+              <path class="st22" d="M163.7,235.2h3.9H163.7Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_30">
+            <g class="st76">
+              <path class="st22" d="M167.6,257.9h4.7v-28.8h-4.7V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_31">
+            <g class="st79">
+              <path class="st22" d="M172.3,257.9h4.7v-32.3h-4.7V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_32">
+            <g class="st77">
+              <path class="st22" d="M177,257.9h4.7v-32.9h-4.7V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_33">
+            <g class="st72">
+              <path class="st22" d="M181.7,257.9h4.7v-24.7h-4.7V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_34">
+            <g class="st66">
+              <path class="st22" d="M186.4,257.9h4.2H186.4Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_35">
+            <g class="st67">
+              <path class="st22" d="M190.6,257.9h4.3H190.6Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_36">
+            <g class="st68">
+              <path class="st22" d="M194.9,257.9h4.2H194.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_37">
+            <g class="st69">
+              <path class="st22" d="M199.1,257.9h4.3H199.1Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_38">
+            <g class="st70">
+              <path class="st22" d="M203.4,257.9h4.2H203.4Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_39">
+            <g class="st73">
+              <path class="st22" d="M207.6,257.9h4.3H207.6Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_40">
+            <g class="st74">
+              <path class="st22" d="M211.9,257.9h4.2H211.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_41">
+            <g class="st75">
+              <path class="st22" d="M216.1,257.9h4.3H216.1Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_42">
+            <g class="st71">
+              <path class="st22" d="M220.4,257.9h4.2H220.4Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_43">
+            <g class="st93">
+              <path class="st15" d="M139.8,257.8h4H139.8Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_44">
+            <g class="st87">
+              <path class="st15" d="M143.8,257.5h4H143.8Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_45">
+            <g class="st88">
+              <path class="st15" d="M147.8,256.9h3.9H147.8Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_46">
+            <g class="st89">
+              <path class="st15" d="M151.7,255.6h4H151.7Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_47">
+            <g class="st90">
+              <path class="st15" d="M155.7,251.6h4H155.7Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_48">
+            <g class="st91">
+              <path class="st15" d="M159.7,244.1h4H159.7Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_49">
+            <g class="st94">
+              <path class="st15" d="M163.7,235.2h3.9H163.7Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_50">
+            <g class="st95">
+              <path class="st15" d="M167.6,229.1h4.7H167.6Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_51">
+            <g class="st96">
+              <path class="st15" d="M172.3,225.6h4.7H172.3Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_52">
+            <g class="st92">
+              <path class="st15" d="M177,225h4.7H177Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_53">
+            <g class="st50">
+              <path class="st15" d="M181.7,233.2h4.7H181.7Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_54">
+            <g class="st63">
+              <path class="st15" d="M186.4,257.9h4.2v-16.6h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_55">
+            <g class="st52">
+              <path class="st15" d="M190.6,257.9h4.3v-12.2h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_56">
+            <g class="st56">
+              <path class="st15" d="M194.9,257.9h4.2v-7h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_57">
+            <g class="st54">
+              <path class="st15" d="M199.1,257.9h4.3v-4.2h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_58">
+            <g class="st51">
+              <path class="st15" d="M203.4,257.9h4.2v-2.2h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_59">
+            <g class="st55">
+              <path class="st15" d="M207.6,257.9h4.3v-1h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_60">
+            <g class="st53">
+              <path class="st15" d="M211.9,257.9h4.2v-.4h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_61">
+            <g class="st64">
+              <path class="st15" d="M216.1,257.9h4.3c0,0-4.3,0-4.3,0h0Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_62">
+            <g class="st65">
+              <path class="st15" d="M220.4,257.9h4.2H220.4Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_matplotlib.axis_1">
+            <g id="extra_cross_species_index_a0_xtick_1">
+              <g id="extra_cross_species_index_a0_line2d_1">
+                <path id="extra_cross_species_index_a0_m0e01491394" class="st13" d="M139.8,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_a0_text_1">
+                <text class="st21" transform="translate(136.3 266)"><tspan x="0" y="0">0.2</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_a0_xtick_2">
+              <g id="extra_cross_species_index_a0_line2d_2">
+                <path id="extra_cross_species_index_a0_m0e014913941" data-name="extra_cross_species_index_a0_m0e01491394" class="st13" d="M161,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_a0_text_2">
+                <text class="st21" transform="translate(157.5 266)"><tspan x="0" y="0">0.4</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_a0_xtick_3">
+              <g id="extra_cross_species_index_a0_line2d_3">
+                <path id="extra_cross_species_index_a0_m0e014913942" data-name="extra_cross_species_index_a0_m0e01491394" class="st13" d="M182.2,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_a0_text_3">
+                <text class="st21" transform="translate(178.7 266)"><tspan x="0" y="0">0.6</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_a0_xtick_4">
+              <g id="extra_cross_species_index_a0_line2d_4">
+                <path id="extra_cross_species_index_a0_m0e014913943" data-name="extra_cross_species_index_a0_m0e01491394" class="st13" d="M203.4,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_a0_text_4">
+                <text class="st21" transform="translate(199.9 266)"><tspan x="0" y="0">0.8</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_a0_xtick_5">
+              <g id="extra_cross_species_index_a0_line2d_5">
+                <path id="extra_cross_species_index_a0_m0e014913944" data-name="extra_cross_species_index_a0_m0e01491394" class="st13" d="M224.6,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_a0_text_5">
+                <text class="st21" transform="translate(221.1 266)"><tspan x="0" y="0">1.0</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_a0_text_6">
+              <text class="st20" transform="translate(129.7 273.3)"><tspan x="0" y="0">cross task generalization index (choice)</tspan></text>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_matplotlib.axis_2">
+            <g id="extra_cross_species_index_a0_ytick_1">
+              <g id="extra_cross_species_index_a0_line2d_6">
+                <path id="extra_cross_species_index_a0_m44900bb1be" class="st13" d="M139.8,257.9h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_a0_text_7">
+                <text class="st21" transform="translate(132.5 259.7)"><tspan x="0" y="0">0</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_a0_ytick_2">
+              <g id="extra_cross_species_index_a0_line2d_7">
+                <path id="extra_cross_species_index_a0_m44900bb1be1" data-name="extra_cross_species_index_a0_m44900bb1be" class="st13" d="M139.8,240.4h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_a0_text_8">
+                <text class="st21" transform="translate(132.5 242.2)"><tspan x="0" y="0">2</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_a0_ytick_3">
+              <g id="extra_cross_species_index_a0_line2d_8">
+                <path id="extra_cross_species_index_a0_m44900bb1be2" data-name="extra_cross_species_index_a0_m44900bb1be" class="st13" d="M139.8,223h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_a0_text_9">
+                <text class="st21" transform="translate(132.5 224.7)"><tspan x="0" y="0">4</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_a0_ytick_4">
+              <g id="extra_cross_species_index_a0_line2d_9">
+                <path id="extra_cross_species_index_a0_m44900bb1be3" data-name="extra_cross_species_index_a0_m44900bb1be" class="st13" d="M139.8,205.5h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_a0_text_10">
+                <text class="st21" transform="translate(132.5 207.3)"><tspan x="0" y="0">6</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_a0_ytick_5">
+              <g id="extra_cross_species_index_a0_line2d_10">
+                <path id="extra_cross_species_index_a0_m44900bb1be4" data-name="extra_cross_species_index_a0_m44900bb1be" class="st13" d="M139.8,188h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_a0_text_11">
+                <text class="st21" transform="translate(132.5 189.8)"><tspan x="0" y="0">8</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_a0_text_12">
+              <text class="st20" transform="translate(129.3 233) rotate(-90)"><tspan x="0" y="0">Density</tspan></text>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_line2d_11">
+            <g class="st40">
+              <path class="st10" d="M167.6,257.9v-41.9"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_line2d_12">
+            <g class="st37">
+              <path class="st10" d="M186.4,257.9v-41.9"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_63">
+            <path class="st11" d="M139.8,257.9v-69.9"/>
+          </g>
+          <g id="extra_cross_species_index_a0_patch_64">
+            <path class="st11" d="M139.8,257.9h84.8"/>
+          </g>
+          <g id="extra_cross_species_index_a0_legend_1">
+            <g id="extra_cross_species_index_a0_patch_65">
+              <path class="st16" d="M184.9,191.5h5v-3.5h-5V191.5Z"/>
+            </g>
+            <g id="extra_cross_species_index_a0_text_13">
+              <text class="st21" transform="translate(191.9 191.5)"><tspan x="0" y="0">TD (n = 1,862)</tspan></text>
+            </g>
+            <g id="extra_cross_species_index_a0_patch_66">
+              <path class="st22" d="M184.9,198.7h5v-3.5h-5V198.7Z"/>
+            </g>
+            <g id="extra_cross_species_index_a0_text_14">
+              <text class="st21" transform="translate(191.9 198.7)"><tspan x="0" y="0">Int (n = 5,586)</tspan></text>
+            </g>
+            <g id="extra_cross_species_index_a0_patch_67">
+              <path class="st15" d="M184.9,205.9h5v-3.5h-5V205.9Z"/>
+            </g>
+            <g id="extra_cross_species_index_a0_text_15">
+              <text class="st21" transform="translate(191.9 205.9)"><tspan x="0" y="0">TI (n = 1,862)</tspan></text>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g id="panel_b">
+      <g id="extra_cross_species_index_b0_figure_1">
+        <g id="extra_cross_species_index_b0_patch_1">
+          <path class="st0" d="M240.6,279.9h130.8v-99.9h-130.8V279.9Z"/>
+        </g>
+        <g id="extra_cross_species_index_b0_axes_1">
+          <g id="extra_cross_species_index_b0_patch_2">
+            <path class="st160" d="M270.6,257.9h84.8v-69.9h-84.8V257.9Z"/>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_3">
+            <g class="st42">
+              <path class="st19" d="M270.6,257.9h4.2c0,0-4.2,0-4.2,0h0Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_4">
+            <g class="st45">
+              <path class="st19" d="M274.8,257.9h4.3v-.3h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_5">
+            <g class="st43">
+              <path class="st19" d="M279.1,257.9h4.2v-.9h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_6">
+            <g class="st41">
+              <path class="st19" d="M283.3,257.9h4.3v-2.4h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_7">
+            <g class="st44">
+              <path class="st19" d="M287.6,257.9h4.2v-8h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_8">
+            <g class="st38">
+              <path class="st19" d="M291.8,257.9h4.2v-17.6h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_9">
+            <g class="st39">
+              <path class="st19" d="M296,257.9h4.3v-24.5h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_10">
+            <g class="st86">
+              <path class="st19" d="M300.3,257.9h4.2v-28h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_11">
+            <g class="st57">
+              <path class="st19" d="M304.5,257.9h4.3v-31.9h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_12">
+            <g class="st60">
+              <path class="st19" d="M308.8,257.9h4.2v-33.5h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_13">
+            <g class="st62">
+              <path class="st19" d="M313,257.9h4.2v-25.2h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_14">
+            <g class="st61">
+              <path class="st19" d="M317.2,257.9h4.3v-17.5h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_15">
+            <g class="st59">
+              <path class="st19" d="M321.5,257.9h4.2v-12.8h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_16">
+            <g class="st48">
+              <path class="st19" d="M325.7,257.9h4.3v-7.4h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_17">
+            <g class="st46">
+              <path class="st19" d="M330,257.9h4.2v-4.5h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_18">
+            <g class="st58">
+              <path class="st19" d="M334.2,257.9h4.2v-2.3h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_19">
+            <g class="st47">
+              <path class="st19" d="M338.4,257.9h4.3v-1.1h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_20">
+            <g class="st49">
+              <path class="st19" d="M342.7,257.9h4.2v-.4h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_21">
+            <g class="st106">
+              <path class="st19" d="M346.9,257.9h4.3c0,0-4.3,0-4.3,0h0Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_22">
+            <g class="st108">
+              <path class="st19" d="M351.2,257.9h4.2H351.2Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_23">
+            <g class="st109">
+              <path class="st18" d="M270.6,257.9h4.2v-.4h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_24">
+            <g class="st110">
+              <path class="st18" d="M274.8,257.9h4.3v-1.8h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_25">
+            <g class="st111">
+              <path class="st18" d="M279.1,257.9h4.2v-1.8h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_26">
+            <g class="st103">
+              <path class="st18" d="M283.3,257.9h4.3v-5.4h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_27">
+            <g class="st104">
+              <path class="st18" d="M287.6,257.9h4.2v-10.5h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_28">
+            <g class="st105">
+              <path class="st18" d="M291.8,257.9h4.2v-15h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_29">
+            <g class="st112">
+              <path class="st18" d="M296,257.9h4.3v-37.7h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_30">
+            <g class="st107">
+              <path class="st18" d="M300.3,257.9h4.2v-42h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_31">
+            <g class="st97">
+              <path class="st18" d="M304.5,257.9h4.3v-40.8h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_32">
+            <g class="st115">
+              <path class="st18" d="M308.8,257.9h4.2v-24.9h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_33">
+            <g class="st113">
+              <path class="st18" d="M313,257.9h4.2v-14.8h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_34">
+            <g class="st99">
+              <path class="st18" d="M317.2,257.9h4.3v-10.5h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_35">
+            <g class="st101">
+              <path class="st18" d="M321.5,257.9h4.2v-7h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_36">
+            <g class="st98">
+              <path class="st18" d="M325.7,257.9h4.3v-2.9h-4.3V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_37">
+            <g class="st102">
+              <path class="st18" d="M330,257.9h4.2v-1.9h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_38">
+            <g class="st114">
+              <path class="st18" d="M334.2,257.9h4.2v-1h-4.2V257.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_39">
+            <g class="st116">
+              <path class="st18" d="M338.4,257.9h4.3H338.4Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_40">
+            <g class="st100">
+              <path class="st18" d="M342.7,257.9h4.2H342.7Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_41">
+            <g class="st133">
+              <path class="st18" d="M346.9,257.9h4.3H346.9Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_42">
+            <g class="st127">
+              <path class="st18" d="M351.2,257.9h4.2H351.2Z"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_matplotlib.axis_1">
+            <g id="extra_cross_species_index_b0_xtick_1">
+              <g id="extra_cross_species_index_b0_line2d_1">
+                <path id="extra_cross_species_index_b0_m46d4fdd8b3" class="st13" d="M270.6,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_b0_text_1">
+                <text class="st21" transform="translate(267.1 266)"><tspan x="0" y="0">0.2</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_b0_xtick_2">
+              <g id="extra_cross_species_index_b0_line2d_2">
+                <path id="extra_cross_species_index_b0_m46d4fdd8b31" data-name="extra_cross_species_index_b0_m46d4fdd8b3" class="st13" d="M291.8,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_b0_text_2">
+                <text class="st21" transform="translate(288.3 266)"><tspan x="0" y="0">0.4</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_b0_xtick_3">
+              <g id="extra_cross_species_index_b0_line2d_3">
+                <path id="extra_cross_species_index_b0_m46d4fdd8b32" data-name="extra_cross_species_index_b0_m46d4fdd8b3" class="st13" d="M313,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_b0_text_3">
+                <text class="st21" transform="translate(309.5 266)"><tspan x="0" y="0">0.6</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_b0_xtick_4">
+              <g id="extra_cross_species_index_b0_line2d_4">
+                <path id="extra_cross_species_index_b0_m46d4fdd8b33" data-name="extra_cross_species_index_b0_m46d4fdd8b3" class="st13" d="M334.2,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_b0_text_4">
+                <text class="st21" transform="translate(330.7 266)"><tspan x="0" y="0">0.8</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_b0_xtick_5">
+              <g id="extra_cross_species_index_b0_line2d_5">
+                <path id="extra_cross_species_index_b0_m46d4fdd8b34" data-name="extra_cross_species_index_b0_m46d4fdd8b3" class="st13" d="M355.4,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_b0_text_5">
+                <text class="st21" transform="translate(351.9 266)"><tspan x="0" y="0">1.0</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_b0_text_6">
+              <text class="st20" transform="translate(260.5 273.3)"><tspan x="0" y="0">cross task generalization index (choice)</tspan></text>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_matplotlib.axis_2">
+            <g id="extra_cross_species_index_b0_ytick_1">
+              <g id="extra_cross_species_index_b0_line2d_6">
+                <path id="extra_cross_species_index_b0_mf1293fa6cd" class="st13" d="M270.6,257.9h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_b0_text_7">
+                <text class="st21" transform="translate(263.3 259.7)"><tspan x="0" y="0">0</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_b0_ytick_2">
+              <g id="extra_cross_species_index_b0_line2d_7">
+                <path id="extra_cross_species_index_b0_mf1293fa6cd1" data-name="extra_cross_species_index_b0_mf1293fa6cd" class="st13" d="M270.6,240.4h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_b0_text_8">
+                <text class="st21" transform="translate(263.3 242.2)"><tspan x="0" y="0">2</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_b0_ytick_3">
+              <g id="extra_cross_species_index_b0_line2d_8">
+                <path id="extra_cross_species_index_b0_mf1293fa6cd2" data-name="extra_cross_species_index_b0_mf1293fa6cd" class="st13" d="M270.6,223h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_b0_text_9">
+                <text class="st21" transform="translate(263.3 224.7)"><tspan x="0" y="0">4</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_b0_ytick_4">
+              <g id="extra_cross_species_index_b0_line2d_9">
+                <path id="extra_cross_species_index_b0_mf1293fa6cd3" data-name="extra_cross_species_index_b0_mf1293fa6cd" class="st13" d="M270.6,205.5h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_b0_text_10">
+                <text class="st21" transform="translate(263.3 207.3)"><tspan x="0" y="0">6</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_b0_ytick_5">
+              <g id="extra_cross_species_index_b0_line2d_10">
+                <path id="extra_cross_species_index_b0_mf1293fa6cd4" data-name="extra_cross_species_index_b0_mf1293fa6cd" class="st13" d="M270.6,188h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_b0_text_11">
+                <text class="st21" transform="translate(263.3 189.8)"><tspan x="0" y="0">8</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_b0_text_12">
+              <text class="st20" transform="translate(260.1 233) rotate(-90)"><tspan x="0" y="0">Density</tspan></text>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_43">
+            <g class="st126">
+              <path class="st2" d="M270.6,257.9H270.6c0,0,4.2,0,4.2,0v-.3h4.3v-.6h4.2v-1.5h4.3v-5.6h4.2v-9.6h4.2v-6.9h4.3v-3.5h4.2v-3.9h4.3v-1.6h4.2v8.3h4.2v7.7h4.3v4.7h4.2v5.4h4.3v2.9h4.2v2.2h4.2v1.2h4.3v.7h4.2v.3h4.3c0,.1,4.2.1,4.2.1h0"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_44">
+            <g class="st131">
+              <path class="st12" d="M270.6,257.9v-.4h4.2v-1.4h8.5v-3.6h4.3v-5.1h4.2v-4.5h4.2v-22.7h4.3v-4.3h4.2v1.2h4.3v15.9h4.2v10.1h4.2v4.3h4.3v3.5h4.2v4.1h4.3v1h4.2v.9h4.2v1h17"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_line2d_11">
+            <g class="st128">
+              <path class="st10" d="M298.4,257.9v-52.4"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_line2d_12">
+            <g class="st132">
+              <path class="st10" d="M317.2,257.9v-52.4"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_45">
+            <path class="st11" d="M270.6,257.9v-69.9"/>
+          </g>
+          <g id="extra_cross_species_index_b0_patch_46">
+            <path class="st11" d="M270.6,257.9h84.8"/>
+          </g>
+          <g id="extra_cross_species_index_b0_text_13">
+            <text class="st21" transform="translate(290.5 209.9)"><tspan x="0" y="0">TD</tspan></text>
+          </g>
+          <g id="extra_cross_species_index_b0_text_14">
+            <text class="st21" transform="translate(318.4 209.9)"><tspan x="0" y="0">TI</tspan></text>
+          </g>
+          <g id="extra_cross_species_index_b0_legend_1">
+            <g id="extra_cross_species_index_b0_patch_47">
+              <path class="st19" d="M294,191.5h5v-3.5h-5V191.5Z"/>
+            </g>
+            <g id="extra_cross_species_index_b0_text_15">
+              <text class="st21" transform="translate(301 191.5)"><tspan x="0" y="0">Mouse PPC (n = 8,187)</tspan></text>
+            </g>
+            <g id="extra_cross_species_index_b0_patch_48">
+              <path class="st18" d="M294,198.7h5v-3.5h-5V198.7Z"/>
+            </g>
+            <g id="extra_cross_species_index_b0_text_16">
+              <text class="st21" transform="translate(301 198.7)"><tspan x="0" y="0">Monkey FEF (n = 1,123)</tspan></text>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g id="panel_c">
+      <g id="extra_cross_species_index_c0_figure_1">
+        <g id="extra_cross_species_index_c0_patch_1">
+          <path class="st0" d="M371.4,279.9h130.8v-99.9h-130.8V279.9Z"/>
+        </g>
+        <g id="extra_cross_species_index_c0_axes_1">
+          <g id="extra_cross_species_index_c0_patch_2">
+            <path class="st160" d="M401.4,257.9h84.8v-69.9h-84.8V257.9Z"/>
+          </g>
+          <g id="extra_cross_species_index_c0_PathCollection_1">
+            <g class="st130">
+              <g>
+                <path id="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M412.1,238c.3,0,.6-.1.9-.4.2-.2.3-.5.3-.8s-.1-.7-.3-.9c-.3-.2-.6-.3-.9-.3s-.6,0-.9.3c-.2.2-.3.6-.3.9s0,.6.3.8C411.5,237.9,411.8,238,412.1,238Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de2601" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M415.5,236.9c.3,0,.6,0,.9-.3.2-.2.3-.6.3-.9s-.1-.6-.3-.9c-.3-.2-.6-.3-.9-.3s-.6.1-.9.3c-.2.3-.3.6-.3.9s.1.7.3.9C414.9,236.8,415.2,236.9,415.5,236.9Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de2602" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M409.2,232.2c.4,0,.7-.1.9-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.3-.9-.3s-.6,0-.8.3c-.3.2-.4.6-.4.9s.1.6.4.8C408.6,232.1,408.9,232.2,409.2,232.2Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de2603" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M415.5,234.7c.3,0,.6-.1.9-.4.2-.2.3-.5.3-.8s-.1-.7-.3-.9c-.3-.2-.6-.4-.9-.4s-.6.2-.9.4c-.2.2-.3.5-.3.9s0,.6.3.8C414.9,234.6,415.2,234.7,415.5,234.7Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de2604" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M410.5,227.4c.4,0,.7-.1.9-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.9-.3s-.6,0-.8.3c-.3.3-.4.6-.4.9s.1.6.4.9C409.9,227.3,410.2,227.4,410.5,227.4Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de2605" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M411.4,232.6c.3,0,.6-.1.9-.3.2-.3.3-.6.3-.9s-.1-.6-.3-.9c-.3-.2-.6-.3-.9-.3s-.6.1-.9.3c-.2.3-.3.6-.3.9s.1.6.3.9C410.8,232.5,411.1,232.6,411.4,232.6Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de2606" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M414.5,240.2c.4,0,.7-.1.9-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.9-.3s-.6.1-.8.3c-.2.3-.4.6-.4.9s.2.6.4.9C413.9,240.1,414.2,240.2,414.5,240.2Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de2607" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M411.3,234.2c.3,0,.6-.1.9-.3.2-.3.3-.6.3-.9s-.1-.6-.3-.9c-.3-.2-.6-.3-.9-.3s-.6.1-.9.3c-.2.3-.3.6-.3.9s0,.6.3.9C410.7,234.1,411,234.2,411.3,234.2Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de2608" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M412.4,230.3c.3,0,.6-.1.9-.3.2-.3.3-.6.3-.9s-.1-.6-.3-.9c-.3-.2-.6-.3-.9-.3s-.7,0-.9.3c-.2.3-.3.6-.3.9s0,.6.3.9C411.7,230.2,412.1,230.3,412.4,230.3Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de2609" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M408.3,230.7c.4,0,.7-.1.9-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.4-.9-.4s-.6.2-.8.4c-.3.2-.4.5-.4.9s.1.6.4.8C407.7,230.6,408,230.7,408.3,230.7Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26010" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M414,234c.3,0,.6-.2.8-.4.3-.2.4-.5.4-.9s-.1-.6-.4-.8c-.2-.3-.5-.4-.8-.4s-.7.1-.9.4c-.2.2-.4.5-.4.8s.2.7.4.9C413.3,233.8,413.6,234,414,234Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26011" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M412.3,231.6c.3,0,.6-.1.9-.4.2-.2.3-.5.3-.8s-.1-.7-.3-.9c-.3-.2-.6-.4-.9-.4s-.6.2-.9.4c-.2.2-.3.5-.3.9s.1.6.3.8C411.7,231.5,412,231.6,412.3,231.6Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26012" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M410.7,234.2c.3,0,.6,0,.8-.3.3-.3.4-.6.4-.9s-.1-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7.1-.9.3c-.2.3-.3.6-.3.9s0,.6.3.9C410,234.1,410.4,234.2,410.7,234.2Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26013" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M414.2,245c.4,0,.7-.1.9-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.3-.9-.3s-.6,0-.8.3c-.3.2-.4.6-.4.9s.1.6.4.8C413.6,244.9,413.9,245,414.2,245Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26014" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M410.5,232.7c.3,0,.6-.2.8-.4.3-.2.4-.5.4-.9s-.1-.6-.4-.8c-.2-.2-.5-.4-.8-.4s-.7.2-.9.4c-.2.2-.4.5-.4.8s.2.7.4.9C409.8,232.5,410.1,232.7,410.5,232.7Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26015" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M411.6,239.9c.4,0,.7-.1.9-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.9-.3s-.6,0-.8.3c-.3.3-.4.6-.4.9s.1.6.4.9C411,239.8,411.3,239.9,411.6,239.9Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26016" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M409.2,226.5c.3,0,.6-.1.8-.3.3-.3.4-.6.4-.9s-.1-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7.1-.9.3c-.2.3-.4.6-.4.9s.2.6.4.9C408.5,226.4,408.8,226.5,409.2,226.5Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26017" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M411.2,234.3c.4,0,.7-.2.9-.4.2-.2.4-.5.4-.9s-.2-.6-.4-.8c-.2-.3-.5-.4-.9-.4s-.6.1-.8.4c-.2.2-.4.5-.4.8s.2.7.4.9C410.6,234.1,410.9,234.3,411.2,234.3Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26018" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M409.7,233.2c.3,0,.6,0,.9-.3.2-.2.3-.5.3-.9s-.1-.6-.3-.8c-.3-.3-.6-.4-.9-.4s-.6.1-.9.4c-.2.2-.3.5-.3.8s0,.7.3.9C409.1,233.1,409.4,233.2,409.7,233.2Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26019" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M410.2,235.7c.3,0,.6-.2.8-.4.2-.2.4-.5.4-.9s-.2-.6-.4-.8c-.2-.3-.5-.4-.8-.4s-.7.1-.9.4c-.2.2-.4.5-.4.8s.2.7.4.9C409.5,235.5,409.8,235.7,410.2,235.7Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26020" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M413.9,220c.4,0,.7-.1.9-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.9-.3s-.6,0-.8.3c-.2.3-.4.6-.4.9s.2.6.4.9C413.3,219.9,413.6,220,413.9,220Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26021" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M410.3,229.8c.3,0,.6-.1.9-.4.2-.2.3-.5.3-.8s-.1-.7-.3-.9c-.3-.2-.6-.4-.9-.4s-.6.2-.9.4c-.2.2-.3.5-.3.9s0,.6.3.8C409.7,229.7,410,229.8,410.3,229.8Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26022" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M411.9,237.9c.3,0,.6,0,.9-.3.2-.2.3-.6.3-.9s-.1-.6-.3-.8c-.3-.3-.6-.4-.9-.4s-.7.1-.9.4c-.2.2-.3.5-.3.8s0,.7.3.9C411.2,237.8,411.6,237.9,411.9,237.9Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26023" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M415.7,237.9c.4,0,.7,0,.9-.3.2-.2.4-.6.4-.9s-.2-.6-.4-.8c-.2-.3-.5-.4-.9-.4s-.6.1-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C415.1,237.8,415.4,237.9,415.7,237.9Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26024" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M415.6,219.6c.3,0,.6-.1.9-.4.2-.2.3-.5.3-.8s-.1-.7-.3-.9c-.3-.2-.6-.4-.9-.4s-.6.2-.9.4c-.2.2-.3.5-.3.9s0,.6.3.8C415,219.5,415.3,219.6,415.6,219.6Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26025" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M413.7,223c.4,0,.7,0,.9-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.9-.3s-.6.1-.8.3c-.2.3-.4.6-.4.9s.2.6.4.9C413.1,222.9,413.4,223,413.7,223Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26026" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M412.3,241.4c.3,0,.7-.1.9-.3.2-.3.3-.6.3-.9s0-.6-.3-.9c-.2-.2-.6-.3-.9-.3s-.6.1-.8.3c-.3.3-.4.6-.4.9s.1.6.4.9C411.7,241.3,412,241.4,412.3,241.4Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26027" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M410.3,229.4c.3,0,.6-.1.8-.3.3-.3.4-.6.4-.9s-.1-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7,0-.9.3c-.2.3-.4.6-.4.9s.2.6.4.9C409.6,229.3,409.9,229.4,410.3,229.4Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26028" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M409.4,232.2c.3,0,.6-.2.8-.4.3-.2.4-.5.4-.9s-.1-.6-.4-.8c-.2-.3-.5-.4-.8-.4s-.7.1-.9.4c-.2.2-.4.5-.4.8s.2.7.4.9C408.7,232,409,232.2,409.4,232.2Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26029" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M415.7,243.2c.3,0,.6,0,.8-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7.1-.9.3c-.2.3-.4.6-.4.9s.2.6.4.9C415,243.1,415.3,243.2,415.7,243.2Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26030" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M412.1,241.2c.3,0,.7-.1.9-.4.2-.2.3-.5.3-.8s0-.7-.3-.9c-.2-.2-.6-.4-.9-.4s-.6.2-.8.4c-.3.2-.4.5-.4.9s.1.6.4.8C411.5,241.1,411.8,241.2,412.1,241.2Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26031" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M409,233.3c.3,0,.7-.1.9-.4.2-.2.3-.5.3-.8s0-.7-.3-.9c-.2-.2-.6-.3-.9-.3s-.6,0-.9.3c-.2.2-.3.6-.3.9s.1.6.3.8C408.4,233.2,408.7,233.3,409,233.3Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26032" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M413,252.9c.3,0,.6-.1.8-.4.3-.2.4-.5.4-.8s-.1-.7-.4-.9c-.2-.2-.5-.4-.8-.4s-.7.2-.9.4c-.2.2-.4.5-.4.9s.2.6.4.8C412.3,252.8,412.6,252.9,413,252.9Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26033" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M414.2,247.6c.3,0,.6,0,.8-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7.1-.9.3c-.2.3-.4.6-.4.9s.2.6.4.9C413.5,247.5,413.8,247.6,414.2,247.6Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26034" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M412.9,253.2c.3,0,.6-.1.8-.4.3-.2.4-.5.4-.8s-.1-.7-.4-.9c-.2-.2-.5-.4-.8-.4s-.7.2-.9.4c-.2.2-.3.5-.3.9s0,.6.3.8C412.2,253.1,412.6,253.2,412.9,253.2Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26035" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M415.2,216.8c.4,0,.7-.2.9-.4.2-.2.4-.5.4-.9s-.2-.6-.4-.8c-.2-.3-.5-.4-.9-.4s-.6.1-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C414.6,216.6,414.9,216.8,415.2,216.8Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26036" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M408.4,232.8c.3,0,.7-.1.9-.4.2-.2.3-.5.3-.8s0-.7-.3-.9c-.2-.2-.6-.4-.9-.4s-.6.2-.8.4c-.3.2-.4.5-.4.9s.1.6.4.8C407.8,232.7,408.1,232.8,408.4,232.8Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26037" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M412.2,233.5c.3,0,.7-.2.9-.4.2-.2.3-.5.3-.9s0-.6-.3-.8c-.2-.3-.6-.4-.9-.4s-.6.1-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C411.6,233.3,411.9,233.5,412.2,233.5Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26038" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M411.7,232.2c.3,0,.6-.1.8-.3.3-.3.4-.6.4-.9s-.1-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7,0-.9.3c-.2.3-.3.6-.3.9s0,.6.3.9C411,232.1,411.4,232.2,411.7,232.2Z"/>
+              </g>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_PathCollection_2">
+            <g class="st135">
+              <g>
+                <path id="extra_cross_species_index_c0_mf00747414f" class="st26" d="M426.3,222.8c.3,0,.6-.1.8-.3.3-.3.4-.6.4-.9s-.1-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7,0-.9.3c-.2.3-.4.6-.4.9s.2.6.4.9C425.6,222.7,425.9,222.8,426.3,222.8Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f1" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M430.8,231.1c.3,0,.6-.1.8-.3.3-.3.4-.6.4-.9s-.1-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7.1-.9.3c-.2.3-.4.6-.4.9s.2.6.4.9C430.1,231,430.4,231.1,430.8,231.1Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f2" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M432.4,217.7c.3,0,.6,0,.9-.3.2-.2.3-.6.3-.9s0-.6-.3-.8c-.3-.3-.6-.4-.9-.4s-.6.1-.9.4c-.2.2-.3.5-.3.8s.1.7.3.9C431.8,217.6,432.1,217.7,432.4,217.7Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f3" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M430.4,225.6c.3,0,.6-.1.9-.4.2-.2.3-.5.3-.8s-.1-.7-.3-.9c-.3-.2-.6-.4-.9-.4s-.6.2-.9.4c-.2.2-.3.5-.3.9s0,.6.3.8C429.8,225.5,430.1,225.6,430.4,225.6Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f4" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M427.8,200.9c.3,0,.6-.2.9-.4.2-.2.3-.5.3-.9s-.1-.6-.3-.8c-.3-.2-.6-.4-.9-.4s-.6.2-.9.4c-.2.2-.3.5-.3.8s.1.7.3.9C427.2,200.7,427.5,200.9,427.8,200.9Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f5" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M432.3,222.2c.3,0,.6-.2.9-.4.2-.2.3-.5.3-.9s0-.6-.3-.8c-.3-.3-.6-.4-.9-.4s-.6.1-.9.4c-.2.2-.3.5-.3.8s.1.7.3.9C431.7,222,432,222.2,432.3,222.2Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f6" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M429.7,240.2c.4,0,.7-.1.9-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.4-.9-.4s-.6.2-.8.4c-.3.2-.4.5-.4.9s.1.6.4.8C429.1,240.1,429.4,240.2,429.7,240.2Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f7" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M429.8,221.6c.3,0,.6-.1.8-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.3-.8-.3s-.7,0-.9.3c-.2.2-.4.6-.4.9s.2.6.4.8C429.1,221.5,429.4,221.6,429.8,221.6Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f8" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M431.6,245.2c.4,0,.7-.2.9-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.4-.9-.4s-.6.2-.8.4c-.3.2-.4.5-.4.9s.1.6.4.8C431,245,431.3,245.2,431.6,245.2Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f9" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M426.9,227.4c.4,0,.7-.2.9-.4.2-.2.4-.5.4-.9s-.2-.6-.4-.8c-.2-.3-.5-.4-.9-.4s-.6.1-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C426.3,227.2,426.6,227.4,426.9,227.4Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f10" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M432.2,224.9c.3,0,.6-.1.8-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.3-.8-.3s-.7,0-.9.3c-.2.2-.4.6-.4.9s.2.6.4.8C431.5,224.8,431.8,224.9,432.2,224.9Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f11" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M431.1,199.1c.3,0,.6-.1.9-.3.2-.3.3-.6.3-.9s-.1-.7-.3-.9c-.3-.2-.6-.3-.9-.3s-.6,0-.9.3c-.2.2-.3.6-.3.9s0,.6.3.9C430.5,199,430.8,199.1,431.1,199.1Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f12" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M431.9,224c.3,0,.6-.2.9-.4.2-.2.3-.5.3-.9s-.1-.6-.3-.8c-.3-.2-.6-.4-.9-.4s-.6.2-.9.4c-.2.2-.3.5-.3.8s.1.7.3.9C431.3,223.8,431.6,224,431.9,224Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f13" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M427.3,228.1c.3,0,.6-.1.8-.4.3-.2.4-.5.4-.8s-.1-.7-.4-.9c-.2-.2-.5-.4-.8-.4s-.7.2-.9.4c-.2.2-.4.5-.4.9s.2.6.4.8C426.6,228,426.9,228.1,427.3,228.1Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f14" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M432,241c.3,0,.7-.2.9-.4.2-.2.3-.5.3-.9s0-.6-.3-.8c-.2-.3-.6-.4-.9-.4s-.6.1-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C431.4,240.8,431.7,241,432,241Z"/>
+              </g>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_PathCollection_3">
+            <g class="st134">
+              <g>
+                <path id="extra_cross_species_index_c0_mcae33b36fe" class="st26" d="M426,245h2.5v-2.4h-2.5V245Z"/>
+                <path id="extra_cross_species_index_c0_mcae33b36fe1" data-name="extra_cross_species_index_c0_mcae33b36fe" class="st26" d="M425.2,239.6h2.4v-2.5h-2.4V239.6Z"/>
+                <path id="extra_cross_species_index_c0_mcae33b36fe2" data-name="extra_cross_species_index_c0_mcae33b36fe" class="st26" d="M431.2,239.6h2.5v-2.5h-2.5V239.6Z"/>
+                <path id="extra_cross_species_index_c0_mcae33b36fe3" data-name="extra_cross_species_index_c0_mcae33b36fe" class="st26" d="M431.3,219.8h2.4v-2.5h-2.4V219.8Z"/>
+                <path id="extra_cross_species_index_c0_mcae33b36fe4" data-name="extra_cross_species_index_c0_mcae33b36fe" class="st26" d="M431.4,249.7h2.4v-2.4h-2.4V249.7Z"/>
+                <path id="extra_cross_species_index_c0_mcae33b36fe5" data-name="extra_cross_species_index_c0_mcae33b36fe" class="st26" d="M428.2,219h2.5v-2.5h-2.5V219Z"/>
+              </g>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_PathCollection_4">
+            <g class="st129">
+              <g>
+                <path id="extra_cross_species_index_c0_m08ed2de26039" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M456.2,249.9c.3,0,.6-.1.8-.3.3-.3.4-.6.4-.9s-.1-.7-.4-.9c-.2-.2-.5-.3-.8-.3s-.7,0-.9.3c-.2.2-.3.6-.3.9s0,.6.3.9C455.5,249.8,455.9,249.9,456.2,249.9Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26040" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M454.1,244.8c.3,0,.6,0,.9-.3.2-.3.3-.6.3-.9s-.1-.6-.3-.9c-.3-.2-.6-.3-.9-.3s-.6.1-.9.3c-.2.3-.3.6-.3.9s.1.6.3.9C453.5,244.7,453.8,244.8,454.1,244.8Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26041" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M459.1,240.9c.3,0,.6-.1.8-.3.3-.3.4-.6.4-.9s-.1-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7,0-.9.3c-.2.3-.4.6-.4.9s.2.6.4.9C458.4,240.8,458.7,240.9,459.1,240.9Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26042" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M459.6,227.6c.4,0,.7-.1.9-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.4-.9-.4s-.6.2-.8.4c-.3.2-.4.5-.4.9s.1.6.4.8C459,227.5,459.3,227.6,459.6,227.6Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26043" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M460.5,225.9c.4,0,.7-.2.9-.4.2-.2.4-.5.4-.9s-.2-.6-.4-.8c-.2-.3-.5-.4-.9-.4s-.6.1-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C459.9,225.7,460.2,225.9,460.5,225.9Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26044" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M456.2,225c.4,0,.7-.1.9-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.9-.3s-.6.1-.8.3c-.3.3-.4.6-.4.9s.1.6.4.9C455.6,224.9,455.9,225,456.2,225Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26045" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M455.7,213.8c.3,0,.7-.2.9-.4.2-.2.3-.5.3-.9s0-.6-.3-.8c-.2-.3-.6-.4-.9-.4s-.6.1-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C455.1,213.6,455.4,213.8,455.7,213.8Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26046" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M459,229.9c.3,0,.7-.1.9-.3.2-.3.3-.6.3-.9s0-.6-.3-.9c-.2-.2-.6-.3-.9-.3s-.6.1-.8.3c-.3.3-.4.6-.4.9s.1.6.4.9C458.4,229.8,458.7,229.9,459,229.9Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26047" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M460.3,237.1c.3,0,.6-.1.9-.4.2-.2.3-.5.3-.8s0-.7-.3-.9c-.3-.2-.6-.4-.9-.4s-.6.2-.9.4c-.2.2-.3.5-.3.9s.1.6.3.8C459.7,237,460,237.1,460.3,237.1Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26048" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M461.5,226.5c.4,0,.7-.1.9-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.9-.3s-.6,0-.8.3c-.3.3-.4.6-.4.9s.1.6.4.9C460.9,226.4,461.2,226.5,461.5,226.5Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26049" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M455.2,232.7c.3,0,.7-.2.9-.4.2-.2.3-.5.3-.9s0-.6-.3-.8c-.2-.2-.6-.4-.9-.4s-.6.2-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C454.6,232.5,454.9,232.7,455.2,232.7Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26050" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M457.8,247.1c.3,0,.6-.1.9-.3.2-.3.3-.6.3-.9s-.1-.6-.3-.9c-.3-.2-.6-.3-.9-.3s-.6.1-.9.3c-.2.3-.3.6-.3.9s0,.6.3.9C457.2,247,457.5,247.1,457.8,247.1Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26051" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M461,230.3c.3,0,.6-.1.9-.4.2-.2.3-.5.3-.8s-.1-.7-.3-.9c-.3-.2-.6-.3-.9-.3s-.6,0-.9.3c-.2.2-.3.6-.3.9s.1.6.3.8C460.4,230.2,460.7,230.3,461,230.3Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26052" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M457.3,228.7c.4,0,.7-.1.9-.3.2-.3.4-.6.4-.9s-.2-.7-.4-.9c-.2-.2-.5-.3-.9-.3s-.6,0-.8.3c-.3.2-.4.6-.4.9s.1.6.4.9C456.7,228.6,457,228.7,457.3,228.7Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26053" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M458.6,237.8c.4,0,.7,0,.9-.3.2-.2.4-.6.4-.9s-.2-.6-.4-.8c-.2-.3-.5-.4-.9-.4s-.6.1-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C458,237.7,458.3,237.8,458.6,237.8Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26054" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M454.2,220.7c.4,0,.7-.1.9-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.3-.9-.3s-.6,0-.8.3c-.3.2-.4.6-.4.9s.1.6.4.8C453.6,220.6,453.9,220.7,454.2,220.7Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26055" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M459.3,248.6c.3,0,.6-.1.8-.3.3-.3.4-.6.4-.9s-.1-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7.1-.9.3c-.2.3-.3.6-.3.9s0,.6.3.9C458.6,248.5,459,248.6,459.3,248.6Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26056" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M461.2,241.2c.3,0,.6,0,.9-.3.2-.2.3-.6.3-.9s-.1-.6-.3-.8c-.3-.3-.6-.4-.9-.4s-.6.1-.9.4c-.2.2-.3.5-.3.8s0,.7.3.9C460.6,241.1,460.9,241.2,461.2,241.2Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26057" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M460.5,235.5c.3,0,.6,0,.8-.3.3-.3.4-.6.4-.9s-.1-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7.1-.9.3c-.2.3-.4.6-.4.9s.2.6.4.9C459.8,235.4,460.1,235.5,460.5,235.5Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26058" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M460.9,246.4c.4,0,.7-.1.9-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.9-.3s-.6,0-.8.3c-.3.3-.4.6-.4.9s.1.6.4.9C460.3,246.3,460.6,246.4,460.9,246.4Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26059" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M459.2,230.8c.3,0,.6-.2.8-.4.3-.2.4-.5.4-.9s-.1-.6-.4-.8c-.2-.2-.5-.4-.8-.4s-.7.2-.9.4c-.2.2-.3.5-.3.8s0,.7.3.9C458.5,230.6,458.9,230.8,459.2,230.8Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26060" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M456,243.6c.3,0,.6-.1.8-.4.3-.2.4-.5.4-.8s-.1-.7-.4-.9c-.2-.2-.5-.4-.8-.4s-.7.2-.9.4c-.2.2-.4.5-.4.9s.2.6.4.8C455.3,243.5,455.6,243.6,456,243.6Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26061" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M460,245.6c.3,0,.7,0,.9-.3.2-.2.3-.6.3-.9s0-.6-.3-.8c-.2-.3-.6-.4-.9-.4s-.6.1-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C459.4,245.5,459.7,245.6,460,245.6Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26062" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M455.7,248.5c.3,0,.6,0,.9-.3.2-.3.3-.6.3-.9s-.1-.6-.3-.9c-.3-.2-.6-.3-.9-.3s-.6.1-.9.3c-.2.3-.3.6-.3.9s0,.6.3.9C455.1,248.4,455.4,248.5,455.7,248.5Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26063" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M460.5,230.9c.3,0,.6-.1.9-.4.2-.2.3-.5.3-.8s0-.7-.3-.9c-.3-.2-.6-.4-.9-.4s-.6.2-.9.4c-.2.2-.3.5-.3.9s.1.6.3.8C459.9,230.8,460.2,230.9,460.5,230.9Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26064" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M454.5,248.1c.4,0,.7,0,.9-.3.2-.2.4-.6.4-.9s-.2-.6-.4-.8c-.2-.3-.5-.4-.9-.4s-.6.1-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C453.9,248,454.2,248.1,454.5,248.1Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26065" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M460.5,254.3c.3,0,.6-.1.8-.4.3-.2.4-.5.4-.8s-.1-.7-.4-.9c-.2-.2-.5-.4-.8-.4s-.7.2-.9.4c-.2.2-.4.5-.4.9s.2.6.4.8C459.8,254.2,460.1,254.3,460.5,254.3Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26066" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M455.3,226.1c.4,0,.7-.1.9-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.9-.3s-.6,0-.8.3c-.3.3-.4.6-.4.9s.1.6.4.9C454.7,226,455,226.1,455.3,226.1Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26067" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M457,225.4c.3,0,.6-.1.8-.3.3-.3.4-.6.4-.9s-.1-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7.1-.9.3c-.2.3-.4.6-.4.9s.2.6.4.9C456.3,225.3,456.6,225.4,457,225.4Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26068" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M456.5,226.9c.3,0,.6,0,.9-.3.2-.2.3-.6.3-.9s0-.6-.3-.8c-.3-.3-.6-.4-.9-.4s-.6.1-.9.4c-.2.2-.3.5-.3.8s.1.7.3.9C455.9,226.8,456.2,226.9,456.5,226.9Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26069" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M459.4,236.5c.3,0,.7-.1.9-.3.2-.3.3-.6.3-.9s0-.6-.3-.9c-.2-.2-.6-.3-.9-.3s-.6,0-.8.3c-.3.3-.4.6-.4.9s.1.6.4.9C458.8,236.4,459.1,236.5,459.4,236.5Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26070" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M455.4,228.2c.4,0,.7,0,.9-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.9-.3s-.6.1-.8.3c-.3.3-.4.6-.4.9s.1.6.4.9C454.8,228.1,455.1,228.2,455.4,228.2Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26071" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M457.1,190.6c.4,0,.7-.1.9-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.4-.9-.4s-.6.2-.8.4c-.3.2-.4.5-.4.9s.1.6.4.8C456.5,190.5,456.8,190.6,457.1,190.6Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26072" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M454.1,213.8c.3,0,.6-.1.9-.4.2-.2.3-.5.3-.8s-.1-.7-.3-.9c-.3-.2-.6-.4-.9-.4s-.6.2-.9.4c-.2.2-.3.5-.3.9s0,.6.3.8C453.5,213.7,453.8,213.8,454.1,213.8Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26073" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M456.1,233c.3,0,.6-.1.9-.4.2-.2.3-.5.3-.8s-.1-.7-.3-.9c-.3-.2-.6-.4-.9-.4s-.6.2-.9.4c-.2.2-.3.5-.3.9s0,.6.3.8C455.5,232.9,455.8,233,456.1,233Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26074" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M457.3,250.7c.3,0,.7-.2.9-.4.2-.2.3-.5.3-.9s0-.6-.3-.8c-.2-.3-.6-.4-.9-.4s-.6.1-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C456.7,250.5,457,250.7,457.3,250.7Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26075" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M454.9,231.6c.3,0,.6,0,.8-.3.3-.2.4-.6.4-.9s-.1-.6-.4-.8c-.2-.3-.5-.4-.8-.4s-.7.1-.9.4c-.2.2-.4.5-.4.8s.2.7.4.9C454.2,231.5,454.5,231.6,454.9,231.6Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26076" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M459,228.6c.3,0,.6-.2.8-.4.3-.2.4-.5.4-.9s-.1-.6-.4-.8c-.2-.2-.5-.4-.8-.4s-.7.2-.9.4c-.2.2-.4.5-.4.8s.2.7.4.9C458.3,228.4,458.6,228.6,459,228.6Z"/>
+                <path id="extra_cross_species_index_c0_m08ed2de26077" data-name="extra_cross_species_index_c0_m08ed2de260" class="st24" d="M457,215.8c.3,0,.6-.2.9-.4.2-.2.3-.5.3-.9s-.1-.6-.3-.8c-.3-.3-.6-.4-.9-.4s-.6.1-.9.4c-.2.2-.3.5-.3.8s.1.7.3.9C456.4,215.6,456.7,215.8,457,215.8Z"/>
+              </g>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_PathCollection_5">
+            <g class="st140">
+              <g>
+                <path id="extra_cross_species_index_c0_mf00747414f15" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M477.4,244c.3,0,.6-.1.8-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.4-.8-.4s-.7.2-.9.4c-.2.2-.4.5-.4.9s.2.6.4.8C476.7,243.9,477,244,477.4,244Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f16" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M476.8,248.4c.3,0,.6-.2.9-.4.2-.2.3-.5.3-.9s-.1-.6-.3-.8c-.3-.3-.6-.4-.9-.4s-.6.1-.9.4c-.2.2-.3.5-.3.8s.1.7.3.9C476.2,248.2,476.5,248.4,476.8,248.4Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f17" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M475.1,238.4c.3,0,.6,0,.8-.3.3-.3.4-.6.4-.9s-.1-.6-.4-.9c-.2-.2-.5-.3-.8-.3s-.7.1-.9.3c-.2.3-.4.6-.4.9s.2.6.4.9C474.4,238.3,474.7,238.4,475.1,238.4Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f18" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M478.5,241.5c.3,0,.6-.2.8-.4.3-.2.4-.5.4-.9s-.1-.6-.4-.8c-.2-.2-.5-.4-.8-.4s-.7.2-.9.4c-.2.2-.4.5-.4.8s.2.7.4.9C477.8,241.3,478.1,241.5,478.5,241.5Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f19" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M476.6,248.5c.4,0,.7,0,.9-.3.2-.3.4-.6.4-.9s-.2-.6-.4-.9c-.2-.2-.5-.3-.9-.3s-.6.1-.8.3c-.3.3-.4.6-.4.9s.1.6.4.9C476,248.4,476.3,248.5,476.6,248.5Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f20" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M478,240.6c.3,0,.6,0,.9-.3.2-.2.3-.6.3-.9s0-.6-.3-.9c-.3-.2-.6-.3-.9-.3s-.6.1-.9.3c-.2.3-.3.6-.3.9s.1.7.3.9C477.4,240.5,477.7,240.6,478,240.6Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f21" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M474.4,240.2c.3,0,.6-.1.8-.4.3-.2.4-.5.4-.8s-.1-.7-.4-.9c-.2-.2-.5-.4-.8-.4s-.7.2-.9.4c-.2.2-.4.5-.4.9s.2.6.4.8C473.7,240.1,474,240.2,474.4,240.2Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f22" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M475.9,241c.4,0,.7-.2.9-.4.2-.2.4-.5.4-.9s-.2-.6-.4-.8c-.2-.3-.5-.4-.9-.4s-.6.1-.8.4c-.3.2-.4.5-.4.8s.1.7.4.9C475.3,240.8,475.6,241,475.9,241Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f23" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M473.2,251.4c.4,0,.7-.2.9-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.4-.9-.4s-.6.2-.8.4c-.3.2-.4.5-.4.9s.1.6.4.8C472.6,251.2,472.9,251.4,473.2,251.4Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f24" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M479.5,253.6c.3,0,.6-.1.8-.4.3-.2.4-.5.4-.8s-.1-.7-.4-.9c-.2-.2-.5-.4-.8-.4s-.7.2-.9.4c-.2.2-.4.5-.4.9s.2.6.4.8C478.8,253.5,479.1,253.6,479.5,253.6Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f25" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M473.6,237.1c.3,0,.6-.1.9-.3.2-.3.3-.6.3-.9s-.1-.6-.3-.9c-.3-.2-.6-.3-.9-.3s-.6.1-.9.3c-.2.3-.3.6-.3.9s.1.6.3.9C473,237,473.3,237.1,473.6,237.1Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f26" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M473.7,259.1c.3,0,.6-.1.9-.3.2-.3.3-.6.3-.9s0-.6-.3-.9c-.3-.2-.6-.3-.9-.3s-.6.1-.9.3c-.2.3-.3.6-.3.9s.1.6.3.9C473.1,259,473.4,259.1,473.7,259.1Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f27" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M472.3,238.8c.3,0,.6,0,.8-.3.3-.2.4-.6.4-.9s-.1-.6-.4-.8c-.2-.3-.5-.4-.8-.4s-.7.1-.9.4c-.2.2-.3.5-.3.8s0,.7.3.9C471.6,238.7,472,238.8,472.3,238.8Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f28" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M473.7,241.4c.3,0,.7-.1.9-.4.2-.2.3-.5.3-.8s0-.7-.3-.9c-.2-.2-.6-.4-.9-.4s-.6.2-.8.4c-.3.2-.4.5-.4.9s.1.6.4.8C473.1,241.3,473.4,241.4,473.7,241.4Z"/>
+                <path id="extra_cross_species_index_c0_mf00747414f29" data-name="extra_cross_species_index_c0_mf00747414f" class="st26" d="M477.6,244c.4,0,.7-.1.9-.4.2-.2.4-.5.4-.8s-.2-.7-.4-.9c-.2-.2-.5-.4-.9-.4s-.6.2-.8.4c-.3.2-.4.5-.4.9s.1.6.4.8C477,243.9,477.3,244,477.6,244Z"/>
+              </g>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_PathCollection_6">
+            <g class="st139">
+              <g>
+                <path id="extra_cross_species_index_c0_mcae33b36fe6" data-name="extra_cross_species_index_c0_mcae33b36fe" class="st26" d="M475.9,254.4h2.5v-2.4h-2.5V254.4Z"/>
+                <path id="extra_cross_species_index_c0_mcae33b36fe7" data-name="extra_cross_species_index_c0_mcae33b36fe" class="st26" d="M471.5,239.6h2.4v-2.5h-2.4V239.6Z"/>
+                <path id="extra_cross_species_index_c0_mcae33b36fe8" data-name="extra_cross_species_index_c0_mcae33b36fe" class="st26" d="M473.4,246.1h2.5v-2.5h-2.5V246.1Z"/>
+                <path id="extra_cross_species_index_c0_mcae33b36fe9" data-name="extra_cross_species_index_c0_mcae33b36fe" class="st26" d="M473.8,253.1h2.4v-2.5h-2.4V253.1Z"/>
+                <path id="extra_cross_species_index_c0_mcae33b36fe10" data-name="extra_cross_species_index_c0_mcae33b36fe" class="st26" d="M475.7,259.1h2.4v-2.4h-2.4V259.1Z"/>
+                <path id="extra_cross_species_index_c0_mcae33b36fe11" data-name="extra_cross_species_index_c0_mcae33b36fe" class="st26" d="M474,245.7h2.5v-2.4h-2.5V245.7Z"/>
+              </g>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_matplotlib.axis_1">
+            <g id="extra_cross_species_index_c0_xtick_1">
+              <g id="extra_cross_species_index_c0_line2d_1">
+                <path id="extra_cross_species_index_c0_m961d6e1f13" class="st13" d="M412,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_c0_text_1">
+                <text class="st21" transform="translate(404.5 266)"><tspan x="0" y="0">Mouse</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_c0_xtick_2">
+              <g id="extra_cross_species_index_c0_line2d_2">
+                <path id="extra_cross_species_index_c0_m961d6e1f131" data-name="extra_cross_species_index_c0_m961d6e1f13" class="st13" d="M429.7,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_c0_text_2">
+                <text class="st21" transform="translate(420.9 266)"><tspan x="0" y="0">Monkey</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_c0_xtick_3">
+              <g id="extra_cross_species_index_c0_line2d_3">
+                <path id="extra_cross_species_index_c0_m961d6e1f132" data-name="extra_cross_species_index_c0_m961d6e1f13" class="st13" d="M457.9,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_c0_text_3">
+                <text class="st21" transform="translate(450.4 266)"><tspan x="0" y="0">Mouse</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_c0_xtick_4">
+              <g id="extra_cross_species_index_c0_line2d_4">
+                <path id="extra_cross_species_index_c0_m961d6e1f133" data-name="extra_cross_species_index_c0_m961d6e1f13" class="st13" d="M475.6,257.9v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_c0_text_4">
+                <text class="st21" transform="translate(466.8 266)"><tspan x="0" y="0">Monkey</tspan></text>
+              </g>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_matplotlib.axis_2">
+            <g id="extra_cross_species_index_c0_ytick_1">
+              <g id="extra_cross_species_index_c0_line2d_5">
+                <path id="extra_cross_species_index_c0_mcfd591a196" class="st13" d="M401.4,257.9h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_c0_text_5">
+                <text class="st21" transform="translate(394.1 259.7)"><tspan x="0" y="0">0</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_c0_ytick_2">
+              <g id="extra_cross_species_index_c0_line2d_6">
+                <path id="extra_cross_species_index_c0_mcfd591a1961" data-name="extra_cross_species_index_c0_mcfd591a196" class="st13" d="M401.4,245.2h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_c0_text_6">
+                <text class="st21" transform="translate(391.3 247)"><tspan x="0" y="0">10</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_c0_ytick_3">
+              <g id="extra_cross_species_index_c0_line2d_7">
+                <path id="extra_cross_species_index_c0_mcfd591a1962" data-name="extra_cross_species_index_c0_mcfd591a196" class="st13" d="M401.4,232.5h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_c0_text_7">
+                <text class="st21" transform="translate(391.3 234.3)"><tspan x="0" y="0">20</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_c0_ytick_4">
+              <g id="extra_cross_species_index_c0_line2d_8">
+                <path id="extra_cross_species_index_c0_mcfd591a1963" data-name="extra_cross_species_index_c0_mcfd591a196" class="st13" d="M401.4,219.8h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_c0_text_8">
+                <text class="st21" transform="translate(391.3 221.6)"><tspan x="0" y="0">30</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_c0_ytick_5">
+              <g id="extra_cross_species_index_c0_line2d_9">
+                <path id="extra_cross_species_index_c0_mcfd591a1964" data-name="extra_cross_species_index_c0_mcfd591a196" class="st13" d="M401.4,207.1h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_c0_text_9">
+                <text class="st21" transform="translate(391.3 208.9)"><tspan x="0" y="0">40</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_c0_ytick_6">
+              <g id="extra_cross_species_index_c0_line2d_10">
+                <path id="extra_cross_species_index_c0_mcfd591a1965" data-name="extra_cross_species_index_c0_mcfd591a196" class="st13" d="M401.4,194.4h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_c0_text_10">
+                <text class="st21" transform="translate(391.3 196.1)"><tspan x="0" y="0">50</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_c0_text_11">
+              <text class="st20" transform="translate(388.1 261.1) rotate(-90)"><tspan x="0" y="0">% of session choice neurons</tspan></text>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_line2d_11">
+            <path class="st8" d="M412,186.7h17.7"/>
+          </g>
+          <g id="extra_cross_species_index_c0_line2d_12">
+            <path class="st8" d="M457.9,186.7h17.7"/>
+          </g>
+          <g id="extra_cross_species_index_c0_patch_3">
+            <path class="st11" d="M401.4,257.9v-69.9"/>
+          </g>
+          <g id="extra_cross_species_index_c0_patch_4">
+            <path class="st11" d="M401.4,257.9h84.8"/>
+          </g>
+          <g id="extra_cross_species_index_c0_text_12">
+            <text class="st21" transform="translate(411.7 185.2)"><tspan x="0" y="0">p = 0.29</tspan></text>
+          </g>
+          <g id="extra_cross_species_index_c0_text_13">
+            <text class="st21" transform="translate(456.3 185.2)"><tspan x="0" y="0">p = 0.044</tspan></text>
+          </g>
+          <g id="extra_cross_species_index_c0_text_14">
+            <text class="st20" transform="translate(416.8 274.8)"><tspan x="0" y="0">TD</tspan></text>
+          </g>
+          <g id="extra_cross_species_index_c0_text_15">
+            <text class="st20" transform="translate(464.1 274.8)"><tspan x="0" y="0">TI</tspan></text>
+          </g>
+          <g id="extra_cross_species_index_c0_LineCollection_1">
+            <g class="st141">
+              <path class="st3" d="M412,234.5v-2.6"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_LineCollection_2">
+            <g class="st137">
+              <path class="st3" d="M429.7,229.5v-5.8"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_LineCollection_3">
+            <g class="st143">
+              <path class="st3" d="M457.9,234.1v-4"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_LineCollection_4">
+            <g class="st144">
+              <path class="st3" d="M475.6,246.3v-3"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_line2d_14">
+            <g class="st142">
+              <path class="st9" d="M412,233.2"/>
+            </g>
+            <g class="st136">
+              <path id="extra_cross_species_index_c0_m6796c28a57" class="st14" d="M415.5,233.2h-7"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_line2d_15">
+            <g class="st138">
+              <path class="st9" d="M429.7,226.6"/>
+            </g>
+            <g class="st145">
+              <path id="extra_cross_species_index_c0_m6796c28a571" data-name="extra_cross_species_index_c0_m6796c28a57" class="st14" d="M433.2,226.6h-7"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_line2d_16">
+            <g class="st148">
+              <path class="st9" d="M457.9,232.1"/>
+            </g>
+            <g class="st147">
+              <path id="extra_cross_species_index_c0_m6796c28a572" data-name="extra_cross_species_index_c0_m6796c28a57" class="st14" d="M461.4,232.1h-7"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_c0_line2d_17">
+            <g class="st149">
+              <path class="st9" d="M475.6,244.8"/>
+            </g>
+            <g class="st150">
+              <path id="extra_cross_species_index_c0_m6796c28a573" data-name="extra_cross_species_index_c0_m6796c28a57" class="st14" d="M479.1,244.8h-7"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g id="panel_d">
+      <g id="extra_cross_species_index_d0_figure_1">
+        <g id="extra_cross_species_index_d0_patch_1">
+          <path class="st0" d="M109.8,393.8h130.8v-99.9H109.8V393.8Z"/>
+        </g>
+        <g id="extra_cross_species_index_d0_axes_1">
+          <g id="extra_cross_species_index_d0_patch_2">
+            <path class="st160" d="M139.8,371.8h84.8v-69.9h-84.8V371.8Z"/>
+          </g>
+          <g id="extra_cross_species_index_d0_matplotlib.axis_1">
+            <g id="extra_cross_species_index_d0_xtick_1">
+              <g id="extra_cross_species_index_d0_line2d_1">
+                <path id="extra_cross_species_index_d0_mb9ec29dcc7" class="st13" d="M139.8,371.8v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_d0_text_1">
+                <text class="st21" transform="translate(136.3 379.9)"><tspan x="0" y="0">0.2</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_d0_xtick_2">
+              <g id="extra_cross_species_index_d0_line2d_2">
+                <path id="extra_cross_species_index_d0_mb9ec29dcc71" data-name="extra_cross_species_index_d0_mb9ec29dcc7" class="st13" d="M161,371.8v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_d0_text_2">
+                <text class="st21" transform="translate(157.5 379.9)"><tspan x="0" y="0">0.4</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_d0_xtick_3">
+              <g id="extra_cross_species_index_d0_line2d_3">
+                <path id="extra_cross_species_index_d0_mb9ec29dcc72" data-name="extra_cross_species_index_d0_mb9ec29dcc7" class="st13" d="M182.2,371.8v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_d0_text_3">
+                <text class="st21" transform="translate(178.7 379.9)"><tspan x="0" y="0">0.6</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_d0_xtick_4">
+              <g id="extra_cross_species_index_d0_line2d_4">
+                <path id="extra_cross_species_index_d0_mb9ec29dcc73" data-name="extra_cross_species_index_d0_mb9ec29dcc7" class="st13" d="M203.4,371.8v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_d0_text_4">
+                <text class="st21" transform="translate(199.9 379.9)"><tspan x="0" y="0">0.8</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_d0_xtick_5">
+              <g id="extra_cross_species_index_d0_line2d_5">
+                <path id="extra_cross_species_index_d0_mb9ec29dcc74" data-name="extra_cross_species_index_d0_mb9ec29dcc7" class="st13" d="M224.6,371.8v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_d0_text_5">
+                <text class="st21" transform="translate(221.1 379.9)"><tspan x="0" y="0">1.0</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_d0_text_6">
+              <text class="st20" transform="translate(129.7 387.2)"><tspan x="0" y="0">cross task generalization index (choice)</tspan></text>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_d0_matplotlib.axis_2">
+            <g id="extra_cross_species_index_d0_ytick_1">
+              <g id="extra_cross_species_index_d0_line2d_6">
+                <path id="extra_cross_species_index_d0_m022581db49" class="st13" d="M139.8,371.8h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_d0_text_7">
+                <text class="st21" transform="translate(128.3 373.6)"><tspan x="0" y="0">0.0</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_d0_ytick_2">
+              <g id="extra_cross_species_index_d0_line2d_7">
+                <path id="extra_cross_species_index_d0_m022581db491" data-name="extra_cross_species_index_d0_m022581db49" class="st13" d="M139.8,337.5h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_d0_text_8">
+                <text class="st21" transform="translate(128.3 339.3)"><tspan x="0" y="0">0.5</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_d0_ytick_3">
+              <g id="extra_cross_species_index_d0_line2d_8">
+                <path id="extra_cross_species_index_d0_m022581db492" data-name="extra_cross_species_index_d0_m022581db49" class="st13" d="M139.8,303.3h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_d0_text_9">
+                <text class="st21" transform="translate(128.3 305.1)"><tspan x="0" y="0">1.0</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_d0_text_10">
+              <text class="st20" transform="translate(125.2 362.5) rotate(-90)"><tspan x="0" y="0">Cumulative fraction</tspan></text>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_d0_line2d_9">
+            <g class="st146">
+              <path class="st7" d="M142.6,371.8l10.7-.5h0s1.8-.2,1.8-.2l2.3-.7h.1c0,0,1.7-.9,1.7-.9h.1c0,0,.2-.2.2-.2h.2c0-.2.2-.3.2-.3h0c0,0,.3-.2.3-.2h.1c0-.1.4-.4.4-.4l2.2-2.5h0s.2-.2.2-.2l.2-.3h0c0,0,.5-.5.5-.5l1.1-1.7v-.2c0,0,.2-.2.2-.2v-.3c.2,0,.4-.3.4-.3v-.2c0,0,.3-.4.3-.4v-.2c0,0,.4-.5.4-.5v-.4c.1,0,.7-.8.7-.8v-.2c0,0,.2-.2.2-.2v-.2c.1,0,.3-.2.3-.2l1.3-2.4h0c0,0,.2-.4.2-.4l.4-.9.5-1.1v-.1c.1,0,.3-.3.3-.3l.3-.7.8-1.7v-.2c.2,0,.4-.5.4-.5l.1-.3.3-.4v-.1c0,0,.4-.9.4-.9v-.2c.1,0,.3-.3.3-.3v-.2c0,0,.2-.3.2-.3l.2-.2v-.2c0,0,.3-.6.3-.6v-.3c0,0,.3-.4.3-.4l.2-.3.2-.4v-.2c0,0,1.5-3.5,1.5-3.5l.3-.6v-.3c.1,0,.4-.7.4-.7v-.2c0,0,.2-.3.2-.3v-.2c0,0,.2-.3.2-.3v-.3c.1,0,.2-.3.2-.3v-.2c.1,0,.2-.1.2-.1l.2-.6.3-.8.6-1.4.2-.5.3-.6v-.3c0,0,.2-.3.2-.3l.6-1.5v-.2c0,0,.2-.2.2-.2v-.3c0,0,2.5-5.9,2.5-5.9v-.3c.1,0,.7-1.1.7-1.1v-.2c0,0,.1-.2.1-.2v-.2c.2,0,.3-.2.3-.2l1-2,.1-.4v-.3c.1,0,.3,0,.3,0l3-5,.1-.1.2-.3v-.1c.1,0,.2-.2.2-.2l.4-.6.2-.2v-.2c.1,0,.3,0,.3,0l.3-.5h.1c0-.1.7-.7.7-.7v-.2c0,0,.2-.1.2-.1l.3-.4h.2c0,0,2.8-3,2.8-3l.2-.2h.2c0-.1,2-1.6,2-1.6h0c0,0,2.3-1.1,2.3-1.1l.6-.3h0c0,0,.4-.2.4-.2h.2c0-.1.4-.3.4-.3h.1c0,0,1.4-.5,1.4-.5h.2c0,0,.7-.3.7-.3l1.2-.3,1.5-.2,1.8-.3,1.2-.2h.3c0,0,2.5-.2,2.5-.2h1.7c0,0,4-.2,4-.2h0"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_d0_line2d_10">
+            <g class="st152">
+              <path class="st1" d="M140.9,371.7l3.7-.1h.2c0-.1,3.5-.5,3.5-.5h0c0,0,5.9-.9,5.9-.9l.4-.2h0c0,0,.5-.3.5-.3h0c0,0,.2-.2.2-.2l.2-.2.3-.2.6-.2h.1c0,0,1.1-.3,1.1-.3l.5-.6v-.2c.1,0,.3-.1.3-.1l.5-.2.4-.3.7-1,.3-.1.2-.2.2-.3.6-.2v-.2c0,0,1.2-.9,1.2-.9v-.2c0,0,.4-.2.4-.2l.4-.5.4-.1.3-.5.3-.3v-.2c.2,0,.3-.3.3-.3v-.3c.1,0,.4-.3.4-.3l.2-.5.2-.2v-.3c.1,0,.4-.3.4-.3v-.6c.1,0,.3-.7.3-.7v-.2c.2,0,.3-.5.3-.5v-.4c0,0,.3-.2.3-.2v-.5c.1,0,.2-.2.2-.2v-.2c0,0,.2-.2.2-.2v-.3c0,0,.2-.2.2-.2l.6-1.7v-.3c.1,0,.3-.3.3-.3v-.2c0,0,.3-.6.3-.6l.3-1.3v-.2c.2,0,.3-.6.3-.6l.6-2.2.3-.6,1.5-4.5v-.3c0,0,.2-.4.2-.4l.4-1.5v-.4c0,0,.2-.3.2-.3l3.2-10.7v-.2c.1,0,.4-.4.4-.4l.1-.2.7-2.2.4-.9v-.4c0,0,.8-2,.8-2v-.5c.1,0,.2-.3.2-.3v-.6c.2,0,.3-.2.3-.2l.3-.8v-.3c.2,0,.5-1,.5-1v-.2c.2,0,.2-.2.2-.2l.6-1.1v-.3c0,0,1.3-1.6,1.3-1.6v-.2s.2-.2.2-.2l.3-.3,2.5-2.4.4-.3.6-.8.2-.2.6-1,.2-.2.4-.5.7-.6v-.2c.1,0,.5-.2.5-.2h.1c0-.1,0-.2,0-.2l.3-.2h0c0,0,.4-.2.4-.2v-.2c.1,0,.6-.3.6-.3l.5-.6.6-.2h0c0,0,.8-.4.8-.4l.8-.4.7-.3h0c0,0,.6-.2.6-.2v-.2c.1,0,.4-.3.4-.3l1.3-.6,1.5-.1.5-.2h0c0-.1.6-.3.6-.3l3.1-.5,2.3-.3,1.2-.2h1.6"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_d0_line2d_11">
+            <g class="st154">
+              <path class="st10" d="M167.6,371.8v-69.9"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_d0_line2d_12">
+            <g class="st153">
+              <path class="st10" d="M186.4,371.8v-69.9"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_d0_patch_3">
+            <path class="st11" d="M139.8,371.8v-69.9"/>
+          </g>
+          <g id="extra_cross_species_index_d0_patch_4">
+            <path class="st11" d="M139.8,371.8h84.8"/>
+          </g>
+          <g id="extra_cross_species_index_d0_text_11">
+            <text class="st21" transform="translate(159.7 306.8)"><tspan x="0" y="0">TD</tspan></text>
+          </g>
+          <g id="extra_cross_species_index_d0_text_12">
+            <text class="st21" transform="translate(187.6 332.9)"><tspan x="0" y="0">TI</tspan></text>
+          </g>
+          <g id="extra_cross_species_index_d0_legend_1">
+            <g id="extra_cross_species_index_d0_line2d_13">
+              <path class="st7" d="M186.3,358.9h5"/>
+            </g>
+            <g id="extra_cross_species_index_d0_text_13">
+              <text class="st21" transform="translate(193.3 360.7)"><tspan x="0" y="0">Mouse PPC</tspan></text>
+            </g>
+            <g id="extra_cross_species_index_d0_line2d_14">
+              <path class="st1" d="M186.3,366h5"/>
+            </g>
+            <g id="extra_cross_species_index_d0_text_14">
+              <text class="st21" transform="translate(193.3 367.7)"><tspan x="0" y="0">Monkey FEF</tspan></text>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g id="panel_e">
+      <g id="extra_cross_species_index_e0_figure_1">
+        <g id="extra_cross_species_index_e0_patch_1">
+          <path class="st0" d="M240.6,393.8h130.8v-99.9h-130.8V393.8Z"/>
+        </g>
+        <g id="extra_cross_species_index_e0_axes_1">
+          <g id="extra_cross_species_index_e0_patch_2">
+            <path class="st160" d="M270.6,371.8h84.8v-69.9h-84.8V371.8Z"/>
+          </g>
+          <g id="extra_cross_species_index_e0_PathCollection_1">
+            <g class="st151">
+              <g>
+                <path id="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M282,336.8c.4,0,.7-.2,1-.4s.4-.7.4-1-.1-.8-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.1.7.4,1S281.6,336.8,282,336.8Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b1" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M286.9,330.2c.3,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.2-1,.4-.4.7-.4,1,.1.8.4,1S286.5,330.2,286.9,330.2Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b2" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M291.4,329.9c.4,0,.8-.1,1-.4s.5-.6.5-1-.2-.7-.5-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.2.7.4,1S291.1,329.9,291.4,329.9Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b3" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M306.3,323.4c.4,0,.7-.2,1-.4s.4-.6.4-1-.1-.8-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.1.7.4,1S305.9,323.4,306.3,323.4Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b4" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M307.8,330.8c.4,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.6-.4-1-.4-.8.1-1,.4-.4.6-.4,1,.1.7.4,1S307.4,330.8,307.8,330.8Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b5" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M309.4,313c.4,0,.7-.2,1-.4s.4-.7.4-1-.1-.8-.4-1-.6-.5-1-.5-.7.2-1,.5-.4.6-.4,1,.1.7.4,1S309,313,309.4,313Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b6" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M302.8,317.7c.4,0,.8-.1,1-.4s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.2.7.4,1S302.5,317.7,302.8,317.7Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b7" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M294.6,328.3c.3,0,.7-.2,1-.5s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.2-1,.4-.5.7-.5,1,.2.8.5,1S294.2,328.3,294.6,328.3Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b8" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M306.1,322.8c.4,0,.8-.1,1-.4s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.2.7.4,1S305.7,322.8,306.1,322.8Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b9" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M298.9,325.9c.4,0,.7-.1,1-.4s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.2-1,.4-.4.6-.4,1,.1.8.4,1S298.5,325.9,298.9,325.9Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b10" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M284.1,337.5c.4,0,.7-.1,1-.4s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.1.7.4,1S283.7,337.5,284.1,337.5Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b11" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M301.5,343.7c.4,0,.7-.2,1-.5s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.2-1,.4-.4.7-.4,1,.1.8.4,1S301.1,343.7,301.5,343.7Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b12" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M304.6,323.6c.4,0,.7-.1,1-.4s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.2-1,.4-.4.7-.4,1,.1.8.4,1S304.2,323.6,304.6,323.6Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b13" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M295,328.2c.3,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.1-1,.4-.4.6-.4,1,.1.7.4,1S294.6,328.2,295,328.2Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b14" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M311.2,323.7c.3,0,.7-.2,1-.4s.4-.7.4-1-.2-.8-.4-1-.7-.5-1-.5-.8.2-1,.5-.5.6-.5,1,.2.7.5,1S310.8,323.7,311.2,323.7Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b15" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M284.3,343.9c.4,0,.8-.2,1-.5s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.2-1,.4-.4.7-.4,1,.2.8.4,1S284,343.9,284.3,343.9Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b16" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M290.8,332.5c.4,0,.8-.1,1-.4s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.2.7.4,1S290.5,332.5,290.8,332.5Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b17" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M296,340.4c.4,0,.8-.1,1-.4s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.2-1,.4-.4.6-.4,1,.2.8.4,1S295.7,340.4,296,340.4Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b18" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M284.1,338.6c.4,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.6-.4-1-.4-.8.1-1,.4-.4.6-.4,1,.1.7.4,1S283.7,338.6,284.1,338.6Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b19" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M299.9,329.1c.4,0,.7-.1,1-.4s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.2-1,.4-.4.6-.4,1,.1.8.4,1S299.5,329.1,299.9,329.1Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b20" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M289,326.9c.4,0,.8-.2,1-.5s.5-.6.5-1-.2-.7-.5-1-.6-.4-1-.4-.7.2-1,.4-.4.7-.4,1,.2.8.4,1S288.7,326.9,289,326.9Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b21" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M286.7,342.5c.3,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.2-1,.4-.5.6-.5,1,.2.8.5,1S286.3,342.5,286.7,342.5Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b22" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M277.1,357.1c.4,0,.7-.2,1-.4s.4-.7.4-1-.2-.8-.4-1-.6-.4-1-.4-.8.1-1,.4-.4.6-.4,1,.1.7.4,1S276.7,357.1,277.1,357.1Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b23" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M299.8,352.4c.4,0,.8-.1,1-.4s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.2.7.4,1S299.4,352.4,299.8,352.4Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b24" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M285,342.7c.4,0,.7-.1,1-.4s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.1.7.4,1S284.6,342.7,285,342.7Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b25" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M279.5,344.1c.4,0,.8-.2,1-.5s.5-.6.5-1-.2-.7-.5-1-.6-.4-1-.4-.7.2-1,.4-.4.7-.4,1,.2.8.4,1S279.2,344.1,279.5,344.1Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b26" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M306.9,332.8c.4,0,.8-.1,1-.4s.5-.6.5-1-.2-.7-.5-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.2.7.4,1S306.6,332.8,306.9,332.8Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b27" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M303.7,336.1c.4,0,.8-.1,1-.4s.5-.6.5-1-.2-.7-.5-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.2.7.4,1S303.4,336.1,303.7,336.1Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b28" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M307.2,316c.4,0,.8-.1,1-.4s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.2.7.4,1S306.8,316,307.2,316Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b29" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M296.9,320.6c.3,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.1-1,.4-.4.6-.4,1,.1.7.4,1S296.5,320.6,296.9,320.6Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b30" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M305.9,317.5c.4,0,.8-.2,1-.4s.4-.6.4-1,0-.8-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.2.7.4,1S305.6,317.5,305.9,317.5Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b31" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M337.9,317.6c.3,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.1-1,.4-.4.6-.4,1,.1.7.4,1S337.5,317.6,337.9,317.6Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b32" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M319.2,322.3c.4,0,.8-.1,1-.4s.5-.6.5-1-.2-.7-.5-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.2.7.4,1S318.9,322.3,319.2,322.3Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b33" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M303.2,318.9c.3,0,.7-.2,1-.4s.4-.7.4-1-.2-.8-.4-1-.7-.4-1-.4-.8.1-1,.4-.5.6-.5,1,.2.7.5,1S302.8,318.9,303.2,318.9Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b34" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M304.2,337.3c.3,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.1-1,.4-.4.6-.4,1,.1.7.4,1S303.8,337.3,304.2,337.3Z"/>
+                <path id="extra_cross_species_index_e0_mf5b94d811b35" data-name="extra_cross_species_index_e0_mf5b94d811b" class="st23" d="M320.2,317.4c.3,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.1-1,.4-.5.6-.5,1,.2.7.5,1S319.8,317.4,320.2,317.4Z"/>
+              </g>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_e0_PathCollection_2">
+            <g class="st155">
+              <g>
+                <path id="extra_cross_species_index_e0_m0595413112" class="st25" d="M285.1,349.6c.3,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.1-1,.4-.4.6-.4,1,.1.7.4,1S284.7,349.6,285.1,349.6Z"/>
+                <path id="extra_cross_species_index_e0_m05954131121" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M283.2,339.3c.4,0,.7-.2,1-.4s.4-.7.4-1-.2-.8-.4-1-.6-.5-1-.5-.8.2-1,.5-.4.6-.4,1,.1.7.4,1S282.8,339.3,283.2,339.3Z"/>
+                <path id="extra_cross_species_index_e0_m05954131122" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M293.9,363.5c.4,0,.8-.1,1-.4s.5-.6.5-1-.2-.7-.5-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.2.7.4,1S293.6,363.5,293.9,363.5Z"/>
+                <path id="extra_cross_species_index_e0_m05954131123" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M289.5,349.8c.4,0,.8-.1,1-.4s.5-.6.5-1-.2-.7-.5-1-.6-.4-1-.4-.7.2-1,.4-.4.7-.4,1,.2.8.4,1S289.2,349.8,289.5,349.8Z"/>
+                <path id="extra_cross_species_index_e0_m05954131124" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M283,353.7c.3,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.2-1,.4-.4.7-.4,1,.1.8.4,1S282.6,353.7,283,353.7Z"/>
+                <path id="extra_cross_species_index_e0_m05954131125" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M289.9,349.2c.3,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.2-1,.4-.4.6-.4,1,.1.8.4,1S289.5,349.2,289.9,349.2Z"/>
+                <path id="extra_cross_species_index_e0_m05954131126" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M292.7,337.9c.4,0,.7-.2,1-.4s.4-.7.4-1-.1-.8-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.1.7.4,1S292.3,337.9,292.7,337.9Z"/>
+                <path id="extra_cross_species_index_e0_m05954131127" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M289.5,343.3c.4,0,.7-.2,1-.4s.4-.6.4-1-.1-.8-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.1.7.4,1S289.1,343.3,289.5,343.3Z"/>
+                <path id="extra_cross_species_index_e0_m05954131128" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M278.5,339.3c.4,0,.8-.2,1-.5s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.2-1,.4-.4.7-.4,1,.2.8.4,1S278.2,339.3,278.5,339.3Z"/>
+                <path id="extra_cross_species_index_e0_m05954131129" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M277.7,361.4c.3,0,.7-.2,1-.4s.4-.7.4-1-.2-.8-.4-1-.7-.4-1-.4-.8.1-1,.4-.4.6-.4,1,.1.7.4,1S277.3,361.4,277.7,361.4Z"/>
+                <path id="extra_cross_species_index_e0_m059541311210" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M293.2,338.5c.3,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.2-1,.4-.5.6-.5,1,.2.8.5,1S292.8,338.5,293.2,338.5Z"/>
+                <path id="extra_cross_species_index_e0_m059541311211" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M273,370.4c.3,0,.7-.2,1-.5s.4-.6.4-1-.2-.7-.4-1-.7-.4-1-.4-.8.2-1,.4-.5.7-.5,1,.2.8.5,1S272.6,370.4,273,370.4Z"/>
+                <path id="extra_cross_species_index_e0_m059541311212" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M295.8,340.3c.4,0,.7-.1,1-.4s.4-.6.4-1-.2-.7-.4-1-.6-.4-1-.4-.8.2-1,.4-.4.7-.4,1,.1.8.4,1S295.4,340.3,295.8,340.3Z"/>
+                <path id="extra_cross_species_index_e0_m059541311213" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M287.2,339.5c.4,0,.7-.2,1-.4s.4-.7.4-1-.1-.8-.4-1-.6-.5-1-.5-.7.2-1,.5-.4.6-.4,1,.1.7.4,1S286.8,339.5,287.2,339.5Z"/>
+                <path id="extra_cross_species_index_e0_m059541311214" data-name="extra_cross_species_index_e0_m0595413112" class="st25" d="M287.9,334.4c.4,0,.8-.1,1-.4s.4-.6.4-1-.1-.7-.4-1-.6-.4-1-.4-.7.1-1,.4-.4.6-.4,1,.2.7.4,1S287.6,334.4,287.9,334.4Z"/>
+              </g>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_e0_PathCollection_3">
+            <g class="st157">
+              <g>
+                <path id="extra_cross_species_index_e0_m3e0f4dd252" class="st25" d="M273.6,357.9h2.9v-2.9h-2.9V357.9Z"/>
+                <path id="extra_cross_species_index_e0_m3e0f4dd2521" data-name="extra_cross_species_index_e0_m3e0f4dd252" class="st25" d="M280.6,362.7h2.8v-2.9h-2.8V362.7Z"/>
+                <path id="extra_cross_species_index_e0_m3e0f4dd2522" data-name="extra_cross_species_index_e0_m3e0f4dd252" class="st25" d="M274.1,358.2h2.8v-2.8h-2.8V358.2Z"/>
+                <path id="extra_cross_species_index_e0_m3e0f4dd2523" data-name="extra_cross_species_index_e0_m3e0f4dd252" class="st25" d="M269.2,362.1h2.8v-2.9h-2.8V362.1Z"/>
+              </g>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_e0_matplotlib.axis_1">
+            <g id="extra_cross_species_index_e0_xtick_1">
+              <g id="extra_cross_species_index_e0_line2d_1">
+                <path id="extra_cross_species_index_e0_m27a479287a" class="st13" d="M270.6,371.8v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_e0_text_1">
+                <text class="st21" transform="translate(269.2 379.9)"><tspan x="0" y="0">0</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_e0_xtick_2">
+              <g id="extra_cross_species_index_e0_line2d_2">
+                <path id="extra_cross_species_index_e0_m27a479287a1" data-name="extra_cross_species_index_e0_m27a479287a" class="st13" d="M298.9,371.8v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_e0_text_2">
+                <text class="st21" transform="translate(296.1 379.9)"><tspan x="0" y="0">20</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_e0_xtick_3">
+              <g id="extra_cross_species_index_e0_line2d_3">
+                <path id="extra_cross_species_index_e0_m27a479287a2" data-name="extra_cross_species_index_e0_m27a479287a" class="st13" d="M327.1,371.8v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_e0_text_3">
+                <text class="st21" transform="translate(324.4 379.9)"><tspan x="0" y="0">40</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_e0_xtick_4">
+              <g id="extra_cross_species_index_e0_line2d_4">
+                <path id="extra_cross_species_index_e0_m27a479287a3" data-name="extra_cross_species_index_e0_m27a479287a" class="st13" d="M355.4,371.8v2.5"/>
+              </g>
+              <g id="extra_cross_species_index_e0_text_4">
+                <text class="st21" transform="translate(352.6 379.9)"><tspan x="0" y="0">60</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_e0_text_5">
+              <text class="st20" transform="translate(265.5 387.2)"><tspan x="0" y="0">% choice neurons - TI (shared cuts)</tspan></text>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_e0_matplotlib.axis_2">
+            <g id="extra_cross_species_index_e0_ytick_1">
+              <g id="extra_cross_species_index_e0_line2d_5">
+                <path id="extra_cross_species_index_e0_m90c8c8b2f3" class="st13" d="M270.6,371.8h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_e0_text_6">
+                <text class="st21" transform="translate(259.1 373.6)"><tspan x="0" y="0">0.4</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_e0_ytick_2">
+              <g id="extra_cross_species_index_e0_line2d_6">
+                <path id="extra_cross_species_index_e0_m90c8c8b2f31" data-name="extra_cross_species_index_e0_m90c8c8b2f3" class="st13" d="M270.6,350.3h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_e0_text_7">
+                <text class="st21" transform="translate(259.1 352.1)"><tspan x="0" y="0">0.6</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_e0_ytick_3">
+              <g id="extra_cross_species_index_e0_line2d_7">
+                <path id="extra_cross_species_index_e0_m90c8c8b2f32" data-name="extra_cross_species_index_e0_m90c8c8b2f3" class="st13" d="M270.6,328.8h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_e0_text_8">
+                <text class="st21" transform="translate(259.1 330.6)"><tspan x="0" y="0">0.8</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_e0_ytick_4">
+              <g id="extra_cross_species_index_e0_line2d_8">
+                <path id="extra_cross_species_index_e0_m90c8c8b2f33" data-name="extra_cross_species_index_e0_m90c8c8b2f3" class="st13" d="M270.6,307.3h-2.5"/>
+              </g>
+              <g id="extra_cross_species_index_e0_text_9">
+                <text class="st21" transform="translate(259.1 309.1)"><tspan x="0" y="0">1.0</tspan></text>
+              </g>
+            </g>
+            <g id="extra_cross_species_index_e0_text_10">
+              <text class="st20" transform="translate(255.9 371.9) rotate(-90)"><tspan x="0" y="0">Across-task decoding acc.</tspan></text>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_e0_line2d_9">
+            <g class="st156">
+              <path class="st5" d="M277.1,341.4l3.2-1.8,3.2-1.8,3.2-1.7,3.2-1.8,3.2-1.8,3.2-1.8,3.2-1.8,3.2-1.8,3.2-1.8,3.2-1.8,3.2-1.8,3.2-1.8,3.2-1.8,3.2-1.8,3.2-1.8,3.2-1.8,3.2-1.8,3.2-1.7,3.2-1.8"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_e0_line2d_10">
+            <g class="st159">
+              <path class="st6" d="M270.6,360.3l1.3-1.1,1.4-1.1,1.3-1.1,1.3-1.2,1.3-1.1,1.4-1.1,1.3-1.1,1.3-1.2,1.3-1.1,1.4-1.1,1.3-1.1,1.3-1.2,1.3-1.1,1.4-1.1,1.3-1.1,1.3-1.2,1.3-1.1,1.4-1.1,1.3-1.1"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_e0_line2d_11">
+            <g class="st158">
+              <path class="st4" d="M270.6,361h84.8"/>
+            </g>
+          </g>
+          <g id="extra_cross_species_index_e0_patch_3">
+            <path class="st11" d="M270.6,371.8v-69.9"/>
+          </g>
+          <g id="extra_cross_species_index_e0_patch_4">
+            <path class="st11" d="M270.6,371.8h84.8"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g id="panel_letters">
+    <text class="st17" transform="translate(107.8 181)"><tspan x="0" y="0">a</tspan></text>
+    <text class="st17" transform="translate(238.6 181)"><tspan x="0" y="0">b</tspan></text>
+    <text class="st17" transform="translate(369.4 181)"><tspan x="0" y="0">c</tspan></text>
+    <text class="st17" transform="translate(107.8 294.9)"><tspan x="0" y="0">d</tspan></text>
+    <text class="st17" transform="translate(238.6 294.9)"><tspan x="0" y="0">e</tspan></text>
+  </g>
+</svg>

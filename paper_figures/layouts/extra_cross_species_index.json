@@ -1,0 +1,249 @@
+{
+ "figure": "extra_cross_species_index",
+ "source": "no .ai page: grid of Figure 4 e-sized panels (written by hand)",
+ "page": {
+  "width": 612.0,
+  "height": 792.0
+ },
+ "panels": {
+  "a": {
+   "label": {
+    "text": "a",
+    "x": 107.8,
+    "y": 169.0,
+    "origin": [
+     107.8,
+     181.0
+    ],
+    "size": 11.45
+   },
+   "kind": "svg",
+   "content": [
+    109.8,
+    180.0,
+    130.8,
+    99.9
+   ],
+   "n_elements": 0,
+   "parts": [
+    {
+     "file": "extra_xsp_a_*.svg",
+     "box": [
+      109.8,
+      180.0,
+      130.8,
+      99.9
+     ],
+     "how": "fixed canvas (Figure 4 e plot area + margins)",
+     "fixed": true
+    }
+   ],
+   "axes": [
+    [
+     139.8,
+     188.0,
+     84.8,
+     69.9
+    ]
+   ],
+   "canvas": [
+    109.8,
+    180.0,
+    130.8,
+    99.9
+   ]
+  },
+  "b": {
+   "label": {
+    "text": "b",
+    "x": 238.6,
+    "y": 169.0,
+    "origin": [
+     238.6,
+     181.0
+    ],
+    "size": 11.45
+   },
+   "kind": "svg",
+   "content": [
+    240.60000000000002,
+    180.0,
+    130.8,
+    99.9
+   ],
+   "n_elements": 0,
+   "parts": [
+    {
+     "file": "extra_xsp_b_*.svg",
+     "box": [
+      240.60000000000002,
+      180.0,
+      130.8,
+      99.9
+     ],
+     "how": "fixed canvas (Figure 4 e plot area + margins)",
+     "fixed": true
+    }
+   ],
+   "axes": [
+    [
+     270.6,
+     188.0,
+     84.8,
+     69.9
+    ]
+   ],
+   "canvas": [
+    240.6,
+    180.0,
+    130.8,
+    99.9
+   ]
+  },
+  "c": {
+   "label": {
+    "text": "c",
+    "x": 369.4,
+    "y": 169.0,
+    "origin": [
+     369.4,
+     181.0
+    ],
+    "size": 11.45
+   },
+   "kind": "svg",
+   "content": [
+    371.40000000000003,
+    180.0,
+    130.8,
+    99.9
+   ],
+   "n_elements": 0,
+   "parts": [
+    {
+     "file": "extra_xsp_c_*.svg",
+     "box": [
+      371.40000000000003,
+      180.0,
+      130.8,
+      99.9
+     ],
+     "how": "fixed canvas (Figure 4 e plot area + margins)",
+     "fixed": true
+    }
+   ],
+   "axes": [
+    [
+     401.4,
+     188.0,
+     84.8,
+     69.9
+    ]
+   ],
+   "canvas": [
+    371.4,
+    180.0,
+    130.8,
+    99.9
+   ]
+  },
+  "d": {
+   "label": {
+    "text": "d",
+    "x": 107.8,
+    "y": 282.9,
+    "origin": [
+     107.8,
+     294.9
+    ],
+    "size": 11.45
+   },
+   "kind": "svg",
+   "content": [
+    109.8,
+    293.9,
+    130.8,
+    99.9
+   ],
+   "n_elements": 0,
+   "parts": [
+    {
+     "file": "extra_xsp_d_*.svg",
+     "box": [
+      109.8,
+      293.9,
+      130.8,
+      99.9
+     ],
+     "how": "fixed canvas (Figure 4 e plot area + margins)",
+     "fixed": true
+    }
+   ],
+   "axes": [
+    [
+     139.8,
+     301.9,
+     84.8,
+     69.9
+    ]
+   ],
+   "canvas": [
+    109.8,
+    293.9,
+    130.8,
+    99.9
+   ]
+  },
+  "e": {
+   "label": {
+    "text": "e",
+    "x": 238.6,
+    "y": 282.9,
+    "origin": [
+     238.6,
+     294.9
+    ],
+    "size": 11.45
+   },
+   "kind": "svg",
+   "content": [
+    240.60000000000002,
+    293.9,
+    130.8,
+    99.9
+   ],
+   "n_elements": 0,
+   "parts": [
+    {
+     "file": "extra_xsp_e_*.svg",
+     "box": [
+      240.60000000000002,
+      293.9,
+      130.8,
+      99.9
+     ],
+     "how": "fixed canvas (Figure 4 e plot area + margins)",
+     "fixed": true
+    }
+   ],
+   "axes": [
+    [
+     270.6,
+     301.9,
+     84.8,
+     69.9
+    ]
+   ],
+   "canvas": [
+    240.6,
+    293.9,
+    130.8,
+    99.9
+   ]
+  }
+ },
+ "extras": {
+  "rules": [],
+  "text": []
+ }
+}

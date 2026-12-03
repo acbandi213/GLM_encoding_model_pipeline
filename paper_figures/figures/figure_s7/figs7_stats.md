@@ -56,7 +56,7 @@ paired two-sided Wilcoxon signed-rank tests, exact p (smallest possible with n =
 - with category as a covariate (OLS inside each network: across20 ~ % TI + category): slope per 10 % TI +0.0632 ± 0.0044 over 10 networks, Wilcoxon vs 0 p = 0.002
 - the earlier MixedLM p-values (1e-90 to 1e-269) treated every (pair, network) point as independent and are not used
 
-## g · noise-matched analog pairs
+## g · noise-matched analog pairs and the pursuit-output dial
 
 - data reference: analysis/sandbox/cache/ed8664c1/s5_three_point.csv (paper Figure 4 three-point, full setting, mouse window pre_2_1; session means) (not the fallback values)
 - mouse-like pair Go Mod1 vs Go Mod2: n = 10 networks; σ levels [0.0, 0.99, 1.98, 2.97, 3.97, 4.96]; data TD / random / TI = 0.499 / 0.738 / 0.847
@@ -77,7 +77,14 @@ paired two-sided Wilcoxon signed-rank tests, exact p (smallest possible with n =
 -    σ = 5.07: within 0.742; TD 0.499, random 0.555, TI 0.611
 -    best-matching σ = 2.21 (interpolated; residual sum of squares 0.0263); nearest computed level 2.03
 -    at σ = 2.35, where TI-only equals the data (0.803), the model gives TD-only 0.475 (data 0.318) and random 0.641 (data 0.597)
-- monkey: added noise cannot produce strong transfer and strong reversal together; the FEF values lie off the model curve. Report as a mismatch.
+- monkey: added noise cannot produce strong transfer and strong reversal together; the FEF values lie off the noise curve (left / middle).
+- dial (right): runs pd_relu_partial_g*, n = 10 networks per g; FEF TD / random / TI = 0.318 / 0.597 / 0.803
+-    g = 0.00 (noise k = 0.84): within 0.996; full across 0.460; TD 0.296, random 0.483, TI 0.655
+-    g = 0.25 (noise k = 0.84): within 0.994; full across 0.542; TD 0.330, random 0.520, TI 0.718
+-    g = 0.50 (noise k = 0.94): within 0.988; full across 0.588; TD 0.328, random 0.543, TI 0.761
+-    g = 0.75 (noise k = 0.94): within 0.993; full across 0.768; TD 0.373, random 0.622, TI 0.843
+-    g = 1.00 (noise k = 1.12): within 0.991; full across 0.951; TD 0.404, random 0.767, TI 0.922
+-    best-matching g = 0.62 (residual sum of squares 0.0012); g where each curve meets FEF: TD 0.16, random 0.67, TI 0.63
 - mouse: without noise the mouse-like pair's TD-only readout is 0.17 (TD units reverse); noise pulls it toward chance, so the mouse's near-chance TD-only value (0.50) is consistent with reversing TD units diluted by noise
 
 ## h · training trajectory
@@ -99,6 +106,6 @@ paired two-sided Wilcoxon signed-rank tests, exact p (smallest possible with n =
 - a: with the 0.90 exclusion, 12 ReLU and 6 Softplus network-task combinations are dropped, almost all DNMS; DNMS pairs keep only 1 ReLU network (net 7). Applied per network (as in Yang et al. 2019) the rule would leave 1 ReLU network. Every result below is unchanged in sign and significance from the 0.80 version.
 - b: the anti-diagonal arm is 1.2 % of unit-pairs; their task-1 preference flips between halves in 55 % of cases (5 % elsewhere) and they are weakly selective. Only 0.56 % of unit-pairs are TI in one half and TD in the other. Requiring a consistent preference sign in both tasks keeps 88 % of unit-pairs (81 % of TD), removes the arm (r 0.88 → 0.98) and leaves the category pattern intact (TD > TI where the response changes, p = 0.002).
 - f: refitted inside each network; all 40 network x category slopes are positive (p = 0.002 per category, the floor with 10 networks). The old MixedLM p-values are withdrawn.
-- g: no noise level reproduces the monkey three-point. Where TI-only matches the FEF value (0.80, σ ≈ 2.35) the model gives TD-only 0.48 (data 0.32) and random 0.64 (data 0.60): noise moves the model along one curve and the FEF values lie off it. The mouse values (−2 to −1 s window) lie near the curve (where TI-only matches, σ ≈ 2.2: TD 0.49 vs 0.50, random 0.67 vs 0.74); without noise the mouse-like TD-only readout is 0.17, so near-chance TD-only in the mouse is consistent with reversing TD units diluted by noise.
+- g: no noise level reproduces the monkey three-point. Where TI-only matches the FEF value (0.80, σ ≈ 2.35) the model gives TD-only 0.48 (data 0.32) and random 0.64 (data 0.60): noise moves the model along one curve and the FEF values lie off it. The mouse values (−2 to −1 s window) lie near the curve (where TI-only matches, σ ≈ 2.2: TD 0.49 vs 0.50, random 0.67 vs 0.74); without noise the mouse-like TD-only readout is 0.17, so near-chance TD-only in the mouse is consistent with reversing TD units diluted by noise. Right plot: a partly shared pursuit output does reach FEF: best g = 0.62 (fully shared g = 1 is the Figure 5 set-up and overshoots the transfer).
 - h: the thresholds are fixed from the final networks, so the categories average 20 % only at the end. Between categories the spread narrows over training (% TD 30 → 22 points, % TI 22 → 12) while the ordering is present from the first checkpoint.
 - d, e: Softplus networks reproduce the ReLU pattern in every category.

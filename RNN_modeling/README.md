@@ -1,5 +1,16 @@
 # RNN_modeling — PPC recurrence model (single-network path)
 
+> **▶ NEW SESSION / NEW MACHINE START HERE:**
+> 1. Read `context/memory/` (portable project memory — `MEMORY.md` index first, then `rnn-phase5-twopop.md`).
+>    Claude Code's live memory dir is machine-specific and does **not** sync; these copies are the substitute.
+>    See `context/README.md`.
+> 2. Read `prompts/CLAUDE_CODE_PHASE5_TWOAXIS_HANDOFF.md` — **the current task** (Phase 5 two-axis redesign:
+>    encoding type × context-dependence). It is self-contained: history, architecture, files, gotchas, next steps.
+>
+> Current state (2026-07-14): the two-axis model `rnn/model_encoding.py` is built and N=96-validated. The
+> definitive **N=256 LOO test** is the next step. You do **not** need the 18 GB `results/` — drivers retrain on
+> a cache miss. (The sections below describe the older M1/M2 path and are historical context.)
+
 Adapting Kong et al. (2026, *Neuron*) to the cross-modal PPC decision task: train a
 recurrent network on visual↔audio context switching, then read its hidden units
 through the **existing** `GLM_encoding_model` pipeline (imported, not forked) so the

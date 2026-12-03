@@ -351,6 +351,34 @@ def panel_g(n_levels=6, target_within=0.75):
     save('g', out)
 
 
+# ═══ g (right) · the pursuit-output dial ══════════════════════════════════════════════════════════════════════════════════
+DIAL_G = (0.0, 0.25, 0.5, 0.75, 1.0)
+
+def panel_g_dial(window, prefix='pd_relu_partial_g', name='g_dial'):
+    """Sac vs Pursuit in networks whose pursuit answer is split between the shared eye ring (share g) and its own ring (1 - g); the 27
+    Fig. 5 tasks, trained by runs/launch_dial27.sh. Read from the stored measured read-out (paper_link monkey_like: FEF trial counts,
+    noise calibrated per g on FEF within-task accuracy, 20 % tails pooled over the networks of a g); no network is run. Data values are
+    those of panel g (same window). Saved as ed_cache/<name>.pkl."""
+    rows, k = [], {}
+    for g in DIAL_G:
+        run = f'{prefix}{int(round(g * 100)):03d}'
+        D = pd.read_parquet(os.path.join(HERE, 'results', 'paper_link', f'{run}__monkey_like', 'decode.parquet'))
+        D = D[D['mode'] == 'interleaved']
+        m = D.groupby(['seed', 'set']).across_cd.mean().unstack(); w = D[D.set == 'full'].groupby('seed').within_cd.mean()
+        rows.append(pd.DataFrame(dict(g=g, seed=m.index, within=w.reindex(m.index).values, full_across=m['full'].values,
+                                      TD_across=m['TD'].values, random_across=m['random'].values, TI_across=m['TI'].values)))
+        M = pd.read_parquet(os.path.join(Q.OUT, run, 'measured.parquet')); k[g] = float(M[M.row == 'FEF'].obs_k.iloc[0])
+    T = pd.concat(rows, ignore_index=True)
+    data = _three_point_data(window)['macaque']
+    m = T.groupby('g')[['TD_across', 'random_across', 'TI_across']].mean(); fine = np.linspace(0, 1, 401)
+    curves = {p: np.interp(fine, m.index.values, m[f'{p}_across'].values) for p in ('TD', 'random', 'TI')}
+    sse = sum((curves[p] - data[p]) ** 2 for p in ('TD', 'random', 'TI'))
+    # g at which each curve equals the data value (first crossing on the fine grid; nan if never within 0.01)
+    match = {p: (float(fine[np.argmin(np.abs(curves[p] - data[p]))]) if np.min(np.abs(curves[p] - data[p])) < .01 else np.nan) for p in curves}
+    save(name, dict(table=T, runs=prefix, obs_k=k, data=data, best_g=float(fine[np.argmin(sse)]), best_sse=float(sse.min()), match_g=match,
+                    data_source=f'analysis/sandbox/cache/{REF_THREE_POINT[window]}/s5_three_point.csv (as panel g, window {window})'))
+
+
 # ═══ h · silencing and behaviour (follow-up Q1 tables) ══════════════════════════════════════════════════════════════════
 def panel_h():
     L = pd.read_parquet(os.path.join(Q.OUT, RUN, 'followup', 'q1_lesion_perf.parquet')); ok = ok_fn(RUN)

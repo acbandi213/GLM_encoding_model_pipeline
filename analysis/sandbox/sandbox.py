@@ -424,6 +424,38 @@ def three_point_stats(C):
                                           d_TD_random=(w.TD - w.random).mean(), p_TD_random=wsr(w.TD, w.random), p_TI_TD=wsr(w.TI, w.TD)))
     return pd.DataFrame(rows)
 
+def _pref_job(name, sid, seed, e, six, Ls, S):
+    """TD-only decoder in the preferred vs the non-preferred task (Fig. S4 d, j). Each TD neuron's preferred task is set on the LABEL
+    half: the task with the higher cross-validated single-neuron choice accuracy (w1 / w2, the values behind its index; ties -> the
+    larger |d'|). On the DECODE half, all TD neurons that prefer task c form one population, scored within c (preferred) and within
+    the other task (non-preferred). Same session rule as the three-point panels: >= min_units TI and TD neurons on the label half."""
+    rows = []; A, B = make_halves(e['y'], e['ctx'], seed=seed, mode=S['halves'])
+    def dprime(X, y):
+        a, b = X[y == 1], X[y == 0]; s = np.sqrt(.5 * (a.var(0) + b.var(0))); s[s == 0] = np.inf
+        return np.abs(a.mean(0) - b.mean(0)) / s
+    for d, ti, td, g, Xd, yd, cd, _ in split_setup(e, seed, Ls, S):
+        if min(len(ti), len(td)) < S['min_units']: continue
+        lab = Ls[Ls.half == d[0]].set_index('col'); w1, w2 = lab.w1.reindex(td).to_numpy(), lab.w2.reindex(td).to_numpy()
+        m = A if d[0] == 'A' else B; X = np.asarray(e['X'][m][:, td], float); c_, y_ = e['ctx'][m], e['y'][m]
+        d1, d2 = dprime(X[c_ == 1], y_[c_ == 1]), dprime(X[c_ == 2], y_[c_ == 2])
+        pref = np.where(w1 == w2, np.where(d1 >= d2, 1, 2), np.where(w1 > w2, 1, 2))
+        for c in (1, 2):
+            cols = td[pref == c]
+            if len(cols) < 1: continue
+            r = cd_decode(Xd[:, cols], yd, cd, S, seed=42)
+            if r: rows.append(dict(dataset=name, sid=sid, seed=seed, dir=d, task=c, n_units=len(cols), n_td=len(td), w_pref=r[f'within_{c}'], w_non=r[f'within_{3 - c}']))
+    return rows
+
+def td_pref_task(L, S):
+    T = run_cached(_pref_job, 's5b_td_pref_task', S, L)
+    P = T.groupby(['dataset', 'sid'], as_index=False).agg(w_pref=('w_pref', 'mean'), w_non=('w_non', 'mean'), n_units=('n_units', 'mean'), share_task1=('task', lambda t: float((t == 1).mean())))
+    return add_animal(P)
+
+def common_sessions(C):
+    """The sessions that enter the three-point panels (TD-only, random and TI-only all decodable), per dataset: the one session set
+    used in every decoding panel of Figures 4 and S4."""
+    return {name: set(d.pivot(index='sid', columns='pop', values=['within_cd', 'across_cd']).dropna().index) for name, d in C.groupby('dataset', sort=False)}
+
 N_SWEEP = 10; SWEEP_K = np.arange(0, N_SWEEP + 1, 2)
 
 def _sweep_job(name, sid, seed, e, six, Ls, S):

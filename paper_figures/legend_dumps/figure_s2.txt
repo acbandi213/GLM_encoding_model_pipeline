@@ -1,0 +1,550 @@
+
+######## CELL 0 [markdown] ########
+# Figure S2 — Population decoding within and across task (supplement to Figure 2)
+
+One cell per panel; the plotting function is defined inside the cell. Every panel uses the Figure 2 decoder (per-task z-score,
+mean-difference coding direction, 5-fold CV within task, frozen rule across task); `setup_fig2.py` (unchanged) builds `PG`.
+Mouse = 39 sessions, 7 mice; macaque = 48 FEF probes in 26 sessions, probes of a session averaged before any test.
+
+| panel | content | output |
+|---|---|---|
+| a | within (W) vs across (A) task accuracy, each animal separately | `figs2_a_within_across_per_animal.svg` |
+| b | within vs across accuracy through the trial, both species | `figs2_b_time_resolved.svg` |
+| c | FEF: 90° vs 270° (the vertical targets, excluded from the hemifield decoder) | `figs2_c_fef_vertical.svg` |
+| d | FEF: 8-direction linear SVM, within vs across task per session | `figs2_d_fef_8dir_svm.svg` |
+| e, f | task identity decoding and the angle between the task axis and the choice / hemifield axes | `figs2_e_task_axis_mouse.svg`, `figs2_f_task_axis_fef.svg` |
+| g | mouse: decoder trained on correct trials, scored on correct and error trials (choice, not stimulus side) | `figs2_g_error_trials_mouse.svg` |
+| h | accuracy vs number of neurons (random subsets), both species | `figs2_h_population_size.svg` |
+
+
+######## CELL 1 [code] ########
+# ── setup: output folder, the Figure 2 loaders / decoder (setup_fig2.py builds PG for both species), paper colours ──
+import os, sys
+ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'
+sys.path.insert(0, ROOT + '/paper_figures')
+from paper_style import figure_dir
+fig_dir = figure_dir('figure_s2')
+%run -i "{ROOT}/analysis/paper/setup_fig2.py"
+from paper_style import *                       # colours + rcParams (after the setup so they take precedence)
+from scipy import stats
+from sklearn.model_selection import StratifiedKFold
+
+---- OUTPUT (stream:stdout) ----
+figures -> /Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model/paper_figures/figures/figure_s2/
+FEF results -> /Volumes/Akhil Data/Akhil/FEF_Data/model_results_v2
+primary convention: per_context-meandiff-rc-corrected
+✓ mouse: 39 sessions, 7 mice (not in the GLM session registry, dropped: KO-6-00_2026-04-06)
+mouse: 39 units, 7 animals, 39 sessions
+fef: 48 units, 2 animals, 26 sessions
+[loaders: 20.6 s]
+── Mouse PPC — primary convention per_context-meandiff-rc-corrected, window "premove" ──
+  39 units -> 39 sessions, 7 animals; neurons per unit 692–2325
+  within 0.91 ± 0.01   across 0.83 ± 0.01   gen index median 0.86 [0.70, 0.94]
+── Macaque FEF — primary convention per_context-meandiff-rc-corrected, window "move" ──
+  48 units -> 26 sessions, 2 animals; neurons per unit 11–494
+  within 0.85 ± 0.02   across 0.63 ± 0.02   gen index median 0.35 [0.18, 0.57]
+legacy mouse (pooled-dprime-norc-corrected): within 0.90 ± 0.01  across 0.81 ± 0.01
+legacy fef (per_context-meandiff-rc-corrected): within 0.85 ± 0.02  across 0.63 ± 0.02
+[build + core: 55.9 s]
+
+
+######## CELL 2 [markdown] ########
+### Bar-panel helper shared by a, c, e, f, g
+
+Grey bars = mean ± SEM over sessions, thin grey lines join one session's values, black points = sessions (mice circles; monkey S circles, monkey Y squares), dashed = chance, brackets = paired test (mouse t-test, macaque Wilcoxon).
+
+
+######## CELL 3 [code] ########
+YLIM, YTICKS = (0, 1.15), [0, 0.25, 0.5, 0.75, 1.0]
+TESTS = {'mouse': 'ttest', 'fef': 'wilcoxon'}
+
+def _ptxt(p):
+    return 'n/a' if not np.isfinite(p) else ('p < 0.001' if p < 0.001 else f'p = {p:.3f}')
+
+def paired_p(a, b, test):
+    a, b = np.asarray(a, float), np.asarray(b, float); ok = np.isfinite(a) & np.isfinite(b)
+    if ok.sum() < 3:
+        return np.nan
+    return stats.ttest_rel(a[ok], b[ok]).pvalue if test == 'ttest' else stats.wilcoxon(a[ok], b[ok]).pvalue
+
+def one_p(a, mu, test):
+    a = np.asarray(a, float); a = a[np.isfinite(a)]
+    if a.size < 3:
+        return np.nan
+    return stats.ttest_1samp(a, mu).pvalue if test == 'ttest' else stats.wilcoxon(a - mu).pvalue
+
+def plot_bars(sess, ax, cols, names, title='', test='ttest', chance=0.5, pairs=((0, 1),), x=None, seed=0,
+              connect=True, ylim=YLIM, yticks=YTICKS, ptxt_size=5, verbose=True):
+    """sess: one row per session with columns `cols` and 'animal'. Rows with a missing value in `cols` are dropped."""
+    rng = np.random.default_rng(seed)
+    d = sess.dropna(subset=list(cols))
+    V = d[list(cols)].to_numpy(float)
+    n = len(d)
+    x = np.arange(len(cols), dtype=float) if x is None else np.asarray(x, float)
+    means, sems = V.mean(0), V.std(0, ddof=1) / np.sqrt(n)
+    ax.bar(x, means, yerr=sems, width=0.6, color='lightgray', edgecolor='black', lw=0.5, capsize=2, zorder=1)
+    jit = rng.normal(0, 0.04, n)
+    if connect:
+        for i in range(n):
+            ax.plot(x + jit[i], V[i], color='gray', lw=0.4, alpha=0.6, zorder=2)
+    marks = np.array([MK_STYLE[a]['marker'] if a in MK_STYLE else 'o' for a in d['animal']])
+    for mk in dict.fromkeys(marks.tolist()):
+        m = marks == mk
+        for j, xi in enumerate(x):
+            ax.scatter(xi + jit[m], V[m, j], s=7, marker=mk, color='black', alpha=0.8, lw=0, zorder=3)
+    if chance is not None:
+        ax.axhline(chance, ls='--', color='black', lw=1, alpha=0.7, zorder=0)
+    out = {}
+    for k, (i, j) in enumerate(pairs):
+        p = paired_p(V[:, i], V[:, j], test); out[(cols[i], cols[j])] = p
+        y = min(np.nanmax(V[:, [i, j]]) + 0.05 + 0.09 * k, ylim[1] - 0.04)
+        ax.plot([x[i], x[i], x[j], x[j]], [y - 0.01, y, y, y - 0.01], 'k-', lw=0.8)
+        ax.text(0.5 * (x[i] + x[j]), y + 0.01, _ptxt(p), ha='center', va='bottom', fontsize=ptxt_size)
+    ax.set_xticks(x); ax.set_xticklabels(names, fontsize=5)
+    ax.set_xlim(x[0] - 0.6, x[-1] + 0.6); ax.set_ylim(*ylim); ax.set_yticks(yticks)
+    ax.tick_params(axis='y', labelsize=5)
+    if title:
+        ax.set_title(title, fontsize=6)
+    if verbose:
+        txt = ', '.join(f'{nm.replace(chr(10), " ")} {m_:.3f} ± {s_:.3f}' for nm, m_, s_ in zip(names, means, sems))
+        print(f'  {title}: {txt}; n = {n} sessions')
+        for (a, b), p in out.items():
+            print(f'    {a} vs {b}: paired {test} {_ptxt(p)}')
+    return dict(means=means, sems=sems, n=n, p=out)
+
+
+######## CELL 4 [markdown] ########
+## Fig S2 a · within vs across task, each animal
+
+The Figure 2 session values split by animal; p = paired test within the animal, shown with ≥ 3 sessions; n = sessions.
+
+
+######## CELL 5 [code] ########
+MOUSE_ORDER = list(MOUSE_PALETTE)            # IS-2-1L … KO-6-00, as in Fig. 2
+FEF_ORDER = ['S', 'Y']
+
+def per_animal_panel(sess, ax, order, test, label_fn, gap=2.6):
+    rows = []
+    for k, an in enumerate(order):
+        d = sess[sess.animal == an]
+        x0 = gap * k
+        r = plot_bars(d, ax, ['within', 'across'], ['W', 'A'], test=test, x=[x0, x0 + 1], pairs=((0, 1),) if len(d) >= 3 else (),
+                      seed=k, verbose=False, ptxt_size=4)
+        ax.text(x0 + 0.5, -0.2, f'{label_fn(an)}\nn = {len(d)}', ha='center', va='top', fontsize=4.5, transform=ax.get_xaxis_transform())
+        rows.append(dict(animal=an, n=len(d), within=r['means'][0], across=r['means'][1],
+                         p=r['p'].get(('within', 'across'), np.nan), all_sessions_lower=int((d.across < d.within).sum())))
+    ax.set_xlim(-0.6, gap * (len(order) - 1) + 1.6)
+    xt = np.ravel([[gap * k, gap * k + 1] for k in range(len(order))])
+    ax.set_xticks(xt); ax.set_xticklabels(['W', 'A'] * len(order), fontsize=4.5)
+    ax.tick_params(axis='x', pad=1)
+    return pd.DataFrame(rows)
+
+def plot_per_animal(fname='figs2_a_within_across_per_animal'):
+    fig, axs = plt.subplots(1, 2, figsize=(4.2, 1.45), dpi=150, gridspec_kw=dict(width_ratios=[7, 2.3]))
+    tab_m = per_animal_panel(PG['mouse']['sess'], axs[0], MOUSE_ORDER, 'ttest', lambda a: a)
+    tab_f = per_animal_panel(PG['fef']['sess'], axs[1], FEF_ORDER, 'wilcoxon', lambda a: f'Monkey {a}')
+    axs[0].set_title('Mouse PPC', fontsize=6); axs[1].set_title('Macaque FEF', fontsize=6)
+    axs[0].set_ylabel('Decoding accuracy', fontsize=6); axs[1].set_yticklabels([])
+    plt.tight_layout(w_pad=1.0)
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+    return tab_m, tab_f
+
+tab_m, tab_f = plot_per_animal()
+for name, tab in (('Mouse PPC', tab_m), ('Macaque FEF', tab_f)):
+    print(f'── {name} (W = within task, A = across task) ──')
+    print(tab.assign(p=tab.p.map(_ptxt)).to_string(index=False, float_format=lambda v: f'{v:.3f}'))
+    print(f'  within > across in {(tab.within > tab.across).sum()}/{len(tab)} animals (animal means)')
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+── Mouse PPC (W = within task, A = across task) ──
+ animal  n  within  across         p  all_sessions_lower
+IS-2-1L 14   0.934   0.832 p < 0.001                  14
+IS-3-1R  2   0.896   0.869       n/a                   2
+JP-2-1L  6   0.866   0.778 p = 0.029                   6
+KA-1-00  2   0.852   0.783       n/a                   2
+KA-2-00  3   0.864   0.800 p = 0.190                   3
+KO-5-1L  8   0.924   0.876 p = 0.039                   8
+KO-6-00  4   0.894   0.826 p = 0.187                   3
+  within > across in 7/7 animals (animal means)
+── Macaque FEF (W = within task, A = across task) ──
+animal  n  within  across         p  all_sessions_lower
+     S 16   0.894   0.679 p < 0.001                  16
+     Y 10   0.769   0.551 p = 0.002                  10
+  within > across in 2/2 animals (animal means)
+
+
+######## CELL 6 [markdown] ########
+## Fig S2 b · within vs across task through the trial
+
+At every time bin the features are that bin's z-scored activity (mouse ± 2 frames), recentred per task. Black = within task (CV), grey = across task (frozen rule), mean ± SEM over sessions.
+
+
+######## CELL 7 [code] ########
+def pg_time_resolved(units, n_splits=N_SPLITS):
+    W, A = [], []
+    for u in units:
+        cfg, conv = u['cfg'], u['conv']; c1, c2 = cfg['ctx']; wt = conv['axis']; L = u['lab']
+        T = u['X'][c1].shape[1]
+        folds = {c: pg_folds(L[c], n_splits, cfg['seed']) for c in (c1, c2)}
+        w_t, a_t = np.full(T, np.nan), np.full(T, np.nan)
+        for t in range(T):
+            F = {c: pg_time_features(u, c, t) for c in (c1, c2)}
+            w_t[t] = np.nanmean([pg_within(F[c], L[c], wt, folds[c]) for c in (c1, c2)])
+            a_t[t] = np.nanmean([pg_across(F[c1], L[c1], F[c2], L[c2], wt), pg_across(F[c2], L[c2], F[c1], L[c1], wt)])
+        W.append(w_t); A.append(a_t)
+    return np.array(W), np.array(A)
+
+def pg_session_avg(units, M):
+    """Average rows of M (one per unit) over probes of the same session; identity for the mouse."""
+    keys = np.asarray([u['session'] for u in units], dtype=object)
+    uniq = list(dict.fromkeys(keys.tolist()))
+    return np.stack([np.nanmean(M[keys == k], axis=0) for k in uniq])
+
+for tag in PG:
+    P = PG[tag]
+    W, A = pg_time_resolved(P['units'])
+    P['time_within'], P['time_across'] = pg_session_avg(P['units'], W), pg_session_avg(P['units'], A)
+def pg_time_resolved_axis(W, A, cfg, ax, legend_loc='upper left'):
+    t = cfg['t']
+    for M, col, name in ((W, 'black', 'Within'), (A, 'gray', 'Across')):
+        m = np.nanmean(M, 0); s = np.nanstd(M, 0) / np.sqrt(np.isfinite(M).sum(0))
+        ax.plot(t, m, color=col, lw=1, label=name)
+        ax.fill_between(t, m - s, m + s, color=col, alpha=0.3, lw=0)
+    ax.axhline(0.5, ls='--', color='black', alpha=0.7, lw=1)
+    for v in cfg.get('t_vlines', ()):
+        ax.axvline(v, color='gray', ls='--', alpha=0.5, lw=1)
+    ax.set_xticks(cfg['t_ticks']); ax.set_xticklabels(cfg['t_ticklabels'], fontsize=4 if cfg['tag'] == 'mouse' else 5)
+    ax.set_ylabel('Decoding Accuracy', fontsize=6)
+    ax.set_ylim(0.4, 1.0); ax.tick_params(axis='y', labelsize=5)
+    if legend_loc:
+        ax.legend(frameon=False, fontsize=5, loc=legend_loc)
+    ax.set_title(f'{cfg["title"]}', fontsize=6)
+    for wname, w in cfg['windows'].items():
+        a, b = w['bins']
+        gap = np.nanmean(W[:, a:b] - A[:, a:b], 1)
+        print(f'  {cfg["title"]} window "{wname}" ({w["label"]}): within {np.nanmean(W[:, a:b]):.3f}, across {np.nanmean(A[:, a:b]):.3f}, '
+              f'within − across {np.nanmean(gap):.3f} ± {np.nanstd(gap) / np.sqrt(np.isfinite(gap).sum()):.3f}')
+
+def plot_time_resolved(fname='figs2_b_time_resolved'):
+    fig, axs = plt.subplots(1, 2, figsize=(2.9, 1.15), dpi=150)
+    for ax, tag in zip(axs, PG):
+        pg_time_resolved_axis(PG[tag]['time_within'], PG[tag]['time_across'], PG[tag]['cfg'], ax=ax, legend_loc='upper left' if tag == 'mouse' else None)
+    plt.tight_layout()
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+
+plot_time_resolved()
+
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC window "premove" (−2 to −1 s before turn): within 0.903, across 0.823, within − across 0.080 ± 0.010
+  Mouse PPC window "move" (turn onset to +1 s): within 0.987, across 0.956, within − across 0.031 ± 0.007
+  Macaque FEF window "move" (±50 ms around movement onset): within 0.752, across 0.565, within − across 0.187 ± 0.013
+  Macaque FEF window "premove" (−200 to 0 ms before movement): within 0.643, across 0.518, within − across 0.125 ± 0.012
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 8 [markdown] ########
+## Fig S2 c · FEF, 90° vs 270°
+
+Up vs down targets, same decoder and window; probes need ≥ 20 trials with ≥ 8 per class in each task.
+
+
+######## CELL 9 [code] ########
+RAW['fef_vert'] = load_fef_raw(vert_labels, 20, 8, var='vertical')
+R_VERT = pg_headline('fef', raw=RAW['fef_vert'], keep_X=False)
+def plot_fef_vertical(fname='figs2_c_fef_vertical'):
+    fig, ax = plt.subplots(figsize=(1.2, 1.3), dpi=150)
+    plot_bars(R_VERT['sess'], ax, ['within', 'across'], ['Within\ntask', 'Across\ntask'], title='FEF: 90° vs 270°', test='wilcoxon')
+    ax.set_ylabel('Decoding accuracy', fontsize=6)
+    plt.tight_layout()
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+
+plot_fef_vertical()
+
+---- OUTPUT (stream:stdout) ----
+  FEF Ya_250429_s385 lFEF EXCLUDED (gates): {'n_units': 68, 'n_S': 16, 'min_S': 6, 'n_P': 392, 'min_P': 196}
+  FEF: 90° vs 270°: Within task 0.871 ± 0.020, Across task 0.659 ± 0.024; n = 25 sessions
+    within vs across: paired wilcoxon p < 0.001
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 10 [markdown] ########
+## Fig S2 d · FEF, 8 directions (linear SVM)
+
+Precomputed 8-way SVM accuracies (`WP3/decoding.csv`), probes averaged per session. x = within task (mean of saccade and pursuit), y = across task (mean of both directions); dashed = chance (1/8).
+
+
+######## CELL 11 [code] ########
+def scatter_8dir(dec, ax, title, chance=1 / 8, lim=0.9, markers={'S': 'o', 'Y': 's'}, test='wilcoxon'):
+    d = dec.copy()
+    d['within'] = 0.5 * (d.within_sac + d.within_pur)
+    d['across'] = 0.5 * (d.cross_sp + d.cross_ps)
+    unit = 'probes'
+    if 'session' in d.columns:
+        d = d.groupby(['monkey', 'session'], as_index=False)[['within', 'across']].mean()
+        unit = 'sessions'
+    for mk, m in d.groupby('monkey'):
+        ax.scatter(m.within, m.across, s=8, marker=markers.get(mk, 'o'), color='black', alpha=0.8, lw=0,
+                   label=f'Monkey {mk}', zorder=3)
+    ax.plot([0, lim], [0, lim], 'k-', alpha=0.5, lw=0.8, zorder=1)
+    ax.axhline(chance, color='black', ls='--', lw=1, alpha=0.7, zorder=0)
+    ax.axvline(chance, color='black', ls='--', lw=1, alpha=0.7, zorder=0)
+    p = stats.ttest_rel(d.within, d.across).pvalue if test == 'ttest' else stats.wilcoxon(d.within, d.across).pvalue
+    ax.set_xlim(0, lim); ax.set_ylim(0, lim); ax.set_aspect('equal')
+    ax.set_xticks([0, 0.25, 0.5, 0.75]); ax.set_yticks([0, 0.25, 0.5, 0.75])
+    ax.tick_params(labelsize=5)
+    ax.set_xlabel('Within-task accuracy', fontsize=5); ax.set_ylabel('Across-task accuracy', fontsize=5)
+    ax.set_title(title, fontsize=6)
+    ax.legend(frameon=False, fontsize=4, loc='upper left', handletextpad=0.2, borderpad=0.2)
+    print(f'  {title}: within {d.within.mean():.3f} ± {d.within.sem():.3f}, across {d.across.mean():.3f} ± '
+          f'{d.across.sem():.3f}, chance {chance:.3f}, {test} {_ptxt(p)}, n = {len(d)} {unit}; '
+          f'{int((d.across > chance).sum())}/{len(d)} above chance across')
+    return d, p
+
+def plot_fef_8dir(fname='figs2_d_fef_8dir_svm'):
+    fig, ax = plt.subplots(figsize=(1.35, 1.3), dpi=150)
+    dec = pd.read_csv(os.path.join(C.RESULTS_DIR, 'WP3', 'decoding.csv'))       # precomputed 8-way SVM accuracies, one row per probe
+    scatter_8dir(dec, ax, 'FEF: 8 directions (SVM)')
+    plt.tight_layout()
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+
+plot_fef_8dir()
+
+---- OUTPUT (stream:stdout) ----
+  FEF: 8 directions (SVM): within 0.430 ± 0.033, across 0.172 ± 0.008, chance 0.125, wilcoxon p < 0.001, n = 26 sessions; 22/26 above chance across
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 12 [markdown] ########
+## Fig S2 e, f · the task axis
+
+The same decoder for the task (pooled z-score, no recentring, so the offset between tasks is kept), 5-fold CV; |cos| between the task axis and each task's choice / hemifield axis against a label-shuffle null (50 shuffles). Dotted = the majority-task rate.
+
+
+######## CELL 13 [code] ########
+def pg_context(units, n_shuf=N_SHUF_WEIGHTS, n_splits=N_SPLITS):
+    rows = []
+    for u in units:
+        cfg, conv = u['cfg'], u['conv']; c1, c2 = cfg['ctx']; wt = conv['axis']
+        rng = np.random.default_rng(cfg['seed'])
+        Xc, L = u['Xctx'], u['lab']
+        Xall = np.concatenate([Xc[c1], Xc[c2]])
+        lc = np.r_[np.zeros(len(Xc[c1]), int), np.ones(len(Xc[c2]), int)]
+        ctx_acc = pg_within(Xall, lc, wt, pg_folds(lc, n_splits, cfg['seed']))
+        w_ctx = pg_axis(Xall, lc, wt)
+        w1, w2 = pg_axis(Xc[c1], L[c1], wt), pg_axis(Xc[c2], L[c2], wt)
+        obs = 0.5 * (abs(pg_cos(w1, w_ctx)) + abs(pg_cos(w2, w_ctx)))
+        null = np.nanmean([0.5 * (abs(pg_cos(pg_axis(Xc[c1], rng.permutation(L[c1]), wt), w_ctx))
+                                  + abs(pg_cos(pg_axis(Xc[c2], rng.permutation(L[c2]), wt), w_ctx))) for _ in range(n_shuf)])
+        rows.append(dict(**pg_meta(u), ctx_acc=ctx_acc, ctx_majority=max(lc.mean(), 1 - lc.mean()),
+                         cos_var_ctx=obs, cos_var_ctx_null=null))
+    return pd.DataFrame(rows)
+
+for tag in PG:                                   # session-level task-axis table per species
+    P = PG[tag]
+    P['context_sess'] = P['sess'][SESSION_KEYS + ['within', 'across']].merge(pg_session_level(pg_context(P['units'])), on=SESSION_KEYS)
+
+def plot_task_axis(tag, fname=None):
+    """Left: choice / hemifield within and across task next to task-identity decoding (dotted = majority-task rate).
+    Right: |cos| between the task axis and the choice / hemifield axes against a label-shuffle null."""
+    P, cfg = PG[tag], PG[tag]['cfg']; d = P['context_sess']; var = 'Choice' if tag == 'mouse' else 'Hemifield'
+    fig, axs = plt.subplots(1, 2, figsize=(2.5, 1.3), dpi=150, gridspec_kw=dict(width_ratios=[1.6, 1]))
+    plot_bars(d, axs[0], ['within', 'across', 'ctx_acc'], [f'{var}\nwithin', f'{var}\nacross', 'Task\nidentity'], title=cfg['title'], test=TESTS[tag], pairs=())
+    axs[0].hlines(d['ctx_majority'].mean(), 1.6, 2.4, color='black', ls=':', lw=1)
+    plot_bars(d, axs[1], ['cos_var_ctx', 'cos_var_ctx_null'], ['Data', 'Shuffle'], title='', test=TESTS[tag], chance=None, ylim=(0, 0.62), yticks=[0, 0.25, 0.5])
+    axs[1].set_ylabel(f'|cos| ({var.lower()}, task)', fontsize=5); axs[0].set_ylabel('Decoding accuracy', fontsize=6)
+    plt.tight_layout(w_pad=0.8)
+    plt.savefig(fig_dir + (fname or f'figs2_{"e" if tag == "mouse" else "f"}_task_axis_{tag}') + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+
+for tag in ('mouse', 'fef'):
+    plot_task_axis(tag)
+
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC: Choice within 0.906 ± 0.008, Choice across 0.829 ± 0.013, Task identity 0.893 ± 0.013; n = 39 sessions
+  : Data 0.161 ± 0.012, Shuffle 0.075 ± 0.002; n = 39 sessions
+    cos_var_ctx vs cos_var_ctx_null: paired ttest p < 0.001
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Macaque FEF: Hemifield within 0.846 ± 0.017, Hemifield across 0.630 ± 0.017, Task identity 0.977 ± 0.006; n = 26 sessions
+  : Data 0.202 ± 0.019, Shuffle 0.110 ± 0.007; n = 26 sessions
+    cos_var_ctx vs cos_var_ctx_null: paired wilcoxon p < 0.001
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 14 [markdown] ########
+## Fig S2 g · mouse error trials
+
+Trained on correct trials only (choice = stimulus side there), scored against the choice on held-out correct and error trials: within task by 5-fold CV (folds stratified on choice × outcome), across task with the frozen rule from all correct trials of the other task. A session contributes an error-trial number only with ≥ `MIN_ERR` error trials in that task.
+
+
+######## CELL 15 [code] ########
+def pg_error_trials_correct_trained(units, min_err=MIN_ERR, n_splits=N_SPLITS):
+    rows = []
+    for u in units:
+        cfg, conv = u['cfg'], u['conv']; c1, c2 = cfg['ctx']; wt = conv['axis']
+        Xw, L, O = u['Xwin'], u['lab'], u['out']
+        res = {k: [] for k in ('within_correct', 'within_error', 'across_correct', 'across_error')}
+        n_err = {c: int((O[c] == 0).sum()) for c in (c1, c2)}
+        for a, b in ((c1, c2), (c2, c1)):
+            ca = O[a] == 1
+            rule = pg_rule(Xw[a][ca], L[a][ca], wt) if len(np.unique(L[a][ca])) == 2 else None
+            for oc, key in ((1, 'across_correct'), (0, 'across_error')):
+                m = O[b] == oc
+                res[key].append(pg_score(Xw[b][m], L[b][m], *rule) if rule is not None and m.sum() >= min_err else np.nan)
+            strat = 2 * L[a] + O[a]
+            strat = strat if np.bincount(strat).min() >= n_splits and len(np.unique(strat)) == 4 else L[a]
+            hit, oc_te = [], []
+            for tr, te in StratifiedKFold(n_splits, shuffle=True, random_state=cfg['seed']).split(Xw[a], strat):
+                trc = tr[O[a][tr] == 1]
+                w, thr, sg = pg_rule(Xw[a][trc], L[a][trc], wt)
+                hit.append((sg * (Xw[a][te] @ w) > sg * thr).astype(int) == L[a][te]); oc_te.append(O[a][te])
+            hit, oc_te = np.concatenate(hit), np.concatenate(oc_te)
+            res['within_correct'].append(hit[oc_te == 1].mean())
+            res['within_error'].append(hit[oc_te == 0].mean() if (oc_te == 0).sum() >= min_err else np.nan)
+        rows.append(dict(**pg_meta(u), n_err_1=n_err[c1], n_err_2=n_err[c2], **{k: np.nanmean(v) for k, v in res.items()}))
+    return pd.DataFrame(rows)
+
+ERRS = pg_session_level(pg_error_trials_correct_trained(PG['mouse']['units']))
+print(f"error trials per task: median {np.median(np.r_[ERRS.n_err_1, ERRS.n_err_2]):.0f}, "
+      f"min {np.min(np.r_[ERRS.n_err_1, ERRS.n_err_2]):.0f}; sessions with an error-trial number: "
+      f"within {ERRS.within_error.notna().sum()}/{len(ERRS)}, across {ERRS.across_error.notna().sum()}/{len(ERRS)}")
+def plot_error_trials(fname='figs2_g_error_trials_mouse'):
+    fig, ax = plt.subplots(figsize=(1.6, 1.3), dpi=150)
+    cols = ['within_correct', 'within_error', 'across_correct', 'across_error']
+    plot_bars(ERRS, ax, cols, ['Within\ncorrect', 'Within\nerror', 'Across\ncorrect', 'Across\nerror'], title='Mouse PPC: trained on correct trials', test='ttest', pairs=((0, 1), (2, 3)))
+    ax.set_ylabel('Choice decoding accuracy', fontsize=6)
+    plt.tight_layout()
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+
+plot_error_trials()
+for col in ('within_error', 'across_error'):
+    v = ERRS[col].dropna()
+    per_an = ERRS.groupby('animal')[col].mean()
+    print(f'  {col}: {v.mean():.3f} vs chance 0.5: t-test {_ptxt(one_p(v, 0.5, "ttest"))}; '
+          f'{(v > 0.5).sum()}/{len(v)} sessions and {(per_an > 0.5).sum()}/{per_an.notna().sum()} mice above 0.5')
+
+---- OUTPUT (stream:stdout) ----
+error trials per task: median 30, min 0; sessions with an error-trial number: within 39/39, across 39/39
+  Mouse PPC: trained on correct trials: Within correct 0.941 ± 0.006, Within error 0.717 ± 0.027, Across correct 0.844 ± 0.013, Across error 0.771 ± 0.019; n = 39 sessions
+    within_correct vs within_error: paired ttest p < 0.001
+    across_correct vs across_error: paired ttest p < 0.001
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  within_error: 0.717 vs chance 0.5: t-test p < 0.001; 35/39 sessions and 6/7 mice above 0.5
+  across_error: 0.771 vs chance 0.5: t-test p < 0.001; 38/39 sessions and 7/7 mice above 0.5
+
+
+######## CELL 16 [markdown] ########
+## Fig S2 h · accuracy vs number of neurons
+
+In each session n neurons are drawn at random (`N_REP_POP` draws per n), within and across decoding rerun on the draw and averaged; mean ± SEM over the sessions with ≥ n neurons. Sizes reached by fewer than half of the sessions are not plotted (printed).
+
+
+######## CELL 17 [code] ########
+N_GRID = (5, 10, 20, 40, 80, 160, 320)
+
+def pg_popsize(units, n_grid=N_GRID, n_rep=N_REP_POP, n_splits=N_SPLITS):
+    rows = []
+    for u in units:
+        cfg, conv = u['cfg'], u['conv']; c1, c2 = cfg['ctx']; wt = conv['axis']
+        rng = np.random.default_rng(cfg['seed'])
+        Xw, L = u['Xwin'], u['lab']
+        N = Xw[c1].shape[1]
+        f1, f2 = pg_folds(L[c1], n_splits, cfg['seed']), pg_folds(L[c2], n_splits, cfg['seed'])
+        for n in [g for g in n_grid if g <= N]:
+            wv, av = [], []
+            for _ in range(n_rep):
+                idx = rng.choice(N, n, replace=False)
+                X1, X2 = Xw[c1][:, idx], Xw[c2][:, idx]
+                wv.append(np.nanmean([pg_within(X1, L[c1], wt, f1), pg_within(X2, L[c2], wt, f2)]))
+                av.append(np.nanmean([pg_across(X1, L[c1], X2, L[c2], wt), pg_across(X2, L[c2], X1, L[c1], wt)]))
+            rows.append(dict(**pg_meta(u), n=n, within=np.mean(wv), across=np.mean(av)))
+    df = pd.DataFrame(rows)
+    df['gap'] = df['within'] - df['across']
+    return df
+
+for tag in PG:
+    P = PG[tag]
+    P['popsize_sess'] = pg_session_level(pg_popsize(P['units']), extra_keys=('n',))
+    P['popsize_sess'] = pg_add_gen_index(P['popsize_sess'], verbose=False)
+def plot_population_size(fname='figs2_h_population_size'):
+  fig, axs = plt.subplots(1, 2, figsize=(2.9, 1.25), dpi=150, sharey=True)
+  for ax, tag in zip(axs, PG):
+      ps, cfg = PG[tag]['popsize_sess'], PG[tag]['cfg']
+      n_sess = PG[tag]['sess'].shape[0]
+      cnt = ps.groupby('n').size()
+      keep = [n for n in sorted(cnt.index) if cnt[n] >= n_sess / 2]
+      g = ps[ps.n.isin(keep)].groupby('n')
+      for col, colr, name in (('within', 'black', 'Within'), ('across', 'gray', 'Across')):
+          ax.errorbar(keep, g[col].mean()[keep], g[col].sem()[keep], color=colr, marker='o', ms=2, lw=1, capsize=1.5, label=name)
+      ax.axhline(0.5, ls='--', color='black', alpha=0.7, lw=1)
+      ax.set_xscale('log', base=2); ax.set_xticks(keep); ax.set_xticklabels([str(n) for n in keep], fontsize=5)
+      ax.xaxis.set_minor_locator(mpl.ticker.NullLocator())
+      ax.set_xlabel('Neurons (random subset)', fontsize=6); ax.set_ylim(0.4, 1.0); ax.tick_params(axis='y', labelsize=5)
+      ax.set_title(cfg['title'], fontsize=6)
+      print(f'── {cfg["title"]} ──')
+      for n in sorted(cnt.index):
+          r = ps[ps.n == n]
+          flag = '' if n in keep else '   (not plotted: fewer than half the sessions)'
+          print(f'  n = {n:3d}: within {r.within.mean():.3f}  across {r.across.mean():.3f}  gap {r.gap.mean():.3f} ± {r.gap.sem():.3f}  '
+                f'gen index median {np.nanmedian(r.gen_index):.2f}  ({len(r)} sessions){flag}')
+  axs[0].set_ylabel('Decoding accuracy', fontsize=6)
+  axs[0].legend(frameon=False, fontsize=5, loc='upper left')
+  plt.tight_layout()
+  plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+  plt.show()
+
+plot_population_size()
+
+# the species comparison at matched population size (sessions, not neurons, are the unit)
+print('── mouse vs macaque at the same number of neurons (Mann–Whitney over sessions) ──')
+for n in (20, 40, 80, 160):
+    m, f = (PG[t]['popsize_sess'] for t in ('mouse', 'fef'))
+    m, f = m[m.n == n], f[f.n == n]
+    for col in ('within', 'across', 'gen_index'):
+        p = stats.mannwhitneyu(m[col].dropna(), f[col].dropna()).pvalue
+        print(f'  n = {n:3d} {col:9s}: mouse {np.nanmedian(m[col]):.3f} (n={m[col].notna().sum()})  '
+              f'macaque {np.nanmedian(f[col]):.3f} (n={f[col].notna().sum()})  {_ptxt(p)}')
+
+---- OUTPUT (stream:stdout) ----
+── Mouse PPC ──
+  n =   5: within 0.645  across 0.592  gap 0.053 ± 0.005  gen index median 0.65  (39 sessions)
+  n =  10: within 0.693  across 0.622  gap 0.071 ± 0.007  gen index median 0.63  (39 sessions)
+  n =  20: within 0.752  across 0.666  gap 0.086 ± 0.007  gen index median 0.64  (39 sessions)
+  n =  40: within 0.806  across 0.710  gap 0.096 ± 0.009  gen index median 0.72  (39 sessions)
+  n =  80: within 0.847  across 0.750  gap 0.097 ± 0.009  gen index median 0.72  (39 sessions)
+  n = 160: within 0.878  across 0.781  gap 0.096 ± 0.010  gen index median 0.77  (39 sessions)
+  n = 320: within 0.893  across 0.804  gap 0.089 ± 0.010  gen index median 0.82  (39 sessions)
+── Macaque FEF ──
+  n =   5: within 0.576  across 0.521  gap 0.056 ± 0.005  gen index median 0.30  (26 sessions)
+  n =  10: within 0.623  across 0.532  gap 0.091 ± 0.007  gen index median 0.29  (26 sessions)
+  n =  20: within 0.668  across 0.549  gap 0.119 ± 0.010  gen index median 0.31  (26 sessions)
+  n =  40: within 0.725  across 0.568  gap 0.158 ± 0.012  gen index median 0.26  (26 sessions)
+  n =  80: within 0.779  across 0.588  gap 0.191 ± 0.016  gen index median 0.28  (25 sessions)
+  n = 160: within 0.827  across 0.592  gap 0.235 ± 0.024  gen index median 0.25  (23 sessions)
+  n = 320: within 0.891  across 0.687  gap 0.205 ± 0.024  gen index median 0.50  (10 sessions)   (not plotted: fewer than half the sessions)
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+── mouse vs macaque at the same number of neurons (Mann–Whitney over sessions) ──
+  n =  20 within   : mouse 0.754 (n=39)  macaque 0.684 (n=26)  p < 0.001
+  n =  20 across   : mouse 0.655 (n=39)  macaque 0.537 (n=26)  p < 0.001
+  n =  20 gen_index: mouse 0.640 (n=39)  macaque 0.311 (n=26)  p < 0.001
+  n =  40 within   : mouse 0.806 (n=39)  macaque 0.748 (n=26)  p < 0.001
+  n =  40 across   : mouse 0.699 (n=39)  macaque 0.554 (n=26)  p < 0.001
+  n =  40 gen_index: mouse 0.716 (n=39)  macaque 0.264 (n=26)  p < 0.001
+  n =  80 within   : mouse 0.863 (n=39)  macaque 0.789 (n=25)  p = 0.006
+  n =  80 across   : mouse 0.736 (n=39)  macaque 0.556 (n=25)  p < 0.001
+  n =  80 gen_index: mouse 0.724 (n=39)  macaque 0.285 (n=25)  p < 0.001
+  n = 160 within   : mouse 0.885 (n=39)  macaque 0.860 (n=23)  p = 0.060
+  n = 160 across   : mouse 0.774 (n=39)  macaque 0.558 (n=23)  p < 0.001
+  n = 160 gen_index: mouse 0.774 (n=39)  macaque 0.249 (n=23)  p < 0.001
+

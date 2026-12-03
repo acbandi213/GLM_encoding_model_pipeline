@@ -1,0 +1,417 @@
+
+######## CELL 0 [markdown] ########
+# Figure 2 — Choice representations within and across tasks
+
+One cell per panel; the plotting function is defined inside the cell. Mouse and macaque versions of a panel share a cell
+(the function is called once per species). Panels **a, b** are Illustrator schematics.
+
+| panel | content | output |
+|---|---|---|
+| c, g | four example neurons (two Right-, two Left-preferring) and the sorted coding-direction weights | `fig2_c_example_neurons_cd_mouse.svg`, `fig2_g_example_neurons_cd_fef.svg` |
+| d, h | single-trial CD projections through time, within and across task | `fig2_d_cd_projections_mouse.svg`, `fig2_h_cd_projections_fef.svg` |
+| e, i | pooled projection histograms, within and across task | `fig2_e_projection_hist_mouse.svg`, `fig2_i_projection_hist_fef.svg` |
+| f, j | axis alignment (split-half) and decoding accuracy, within vs across | `fig2_f_alignment_decoding_mouse.svg`, `fig2_j_alignment_decoding_fef.svg` |
+
+Data and decoders come from `analysis/paper/setup_fig2.py` (unchanged), which builds `PG` for both species.
+
+
+######## CELL 1 [code] ########
+# ── setup: output folder, shared loaders / decoders (setup_fig2.py builds PG), paper colours ──
+import os, sys
+ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'
+sys.path.insert(0, ROOT + '/paper_figures')
+from paper_style import figure_dir
+fig_dir = figure_dir('figure_2')
+%run -i "{ROOT}/analysis/paper/setup_fig2.py"
+from paper_style import *                       # colours + rcParams (after the setup so they take precedence)
+from scipy.ndimage import gaussian_filter1d
+SPECIES = {'mouse': dict(title='Mouse PPC', test='ttest'), 'fef': dict(title='Macaque FEF', test='wilcoxon')}
+
+---- OUTPUT (stream:stdout) ----
+figures -> /Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model/paper_figures/figures/figure_2/
+FEF results -> /Volumes/Akhil Data/Akhil/FEF_Data/model_results_v2
+primary convention: per_context-meandiff-rc-corrected
+✓ mouse: 39 sessions, 7 mice (not in the GLM session registry, dropped: KO-6-00_2026-04-06)
+mouse: 39 units, 7 animals, 39 sessions
+fef: 48 units, 2 animals, 26 sessions
+[loaders: 48.0 s]
+── Mouse PPC — primary convention per_context-meandiff-rc-corrected, window "premove" ──
+  39 units -> 39 sessions, 7 animals; neurons per unit 692–2325
+  within 0.91 ± 0.01   across 0.83 ± 0.01   gen index median 0.86 [0.70, 0.94]
+── Macaque FEF — primary convention per_context-meandiff-rc-corrected, window "move" ──
+  48 units -> 26 sessions, 2 animals; neurons per unit 11–494
+  within 0.85 ± 0.02   across 0.63 ± 0.02   gen index median 0.35 [0.18, 0.57]
+legacy mouse (pooled-dprime-norc-corrected): within 0.90 ± 0.01  across 0.81 ± 0.01
+legacy fef (per_context-meandiff-rc-corrected): within 0.85 ± 0.02  across 0.63 ± 0.02
+[build + core: 116.5 s]
+
+
+######## CELL 2 [markdown] ########
+### Shared by c, d, g, h: the example unit per species
+
+The schematic shows one direction (train on task 1, test on task 2). Among units that decode well within the training task,
+the one whose across-task accuracy is closest to half-way between chance and its within accuracy is picked (an illustrative
+partial-generalization example, not the typical unit). Edit `SCHEMATIC_EXAMPLE` to pick another unit by name.
+
+
+######## CELL 3 [code] ########
+def pg_pick_partial_dir(P, train, target_gen=0.5, min_within=0.75, min_across=0.6, min_trials=40, n_show=6):
+    """Per unit, within-context CV accuracy in `train` and across accuracy train -> other context; rank by
+    |gen_index - target_gen| among units passing the gates (both contexts >= min_trials), ties toward more trials."""
+    rows = []
+    for u in P['units']:
+        cfg = u['cfg']; wt = u['conv']['axis']; c1, c2 = cfg['ctx']
+        a, b = (c1, c2) if train == c1 else (c2, c1)
+        Xw, L = u['Xwin'], u['lab']
+        wi = pg_within(Xw[a], L[a], wt, pg_folds(L[a], N_SPLITS, cfg['seed']))
+        ac = pg_across(Xw[a], L[a], Xw[b], L[b], wt)
+        rows.append(dict(**pg_meta(u), train=a, test=b, within_dir=wi, across_dir=ac, n_train=L[a].size, n_test=L[b].size))
+    d = pd.DataFrame(rows)
+    d['gen_dir'] = np.where(d.within_dir > MIN_WITHIN, (d.across_dir - 0.5) / (d.within_dir - 0.5), np.nan)
+    d['n_min'] = d[['n_train', 'n_test']].min(1)
+    ok = (d.within_dir >= min_within) & (d.across_dir >= min_across) & (d.n_min >= min_trials) & d.gen_dir.notna()
+    d = d[ok].copy(); d['dist'] = (d.gen_dir - target_gen).abs()
+    d = d.sort_values(['dist', 'n_min'], ascending=[True, False]).reset_index(drop=True)
+    print(d[['unit', 'animal', 'train', 'within_dir', 'across_dir', 'gen_dir', 'n_train', 'n_test']].head(n_show).to_string(index=False))
+    return d
+
+def pg_projections(u, train, test):
+    """(trials, time) projection of every test-context trial on the train-context axis, label-free centred."""
+    w = pg_axis(u['Xwin'][train], u['lab'][train], u['conv']['axis'])
+    P = np.einsum('itn,n->it', u['X'][test].astype(np.float64), w)
+    return P - P.mean(), u['lab'][test]
+
+def pg_time_axis(ax, u, xlabels=True):
+    cfg = u['cfg']; t = cfg['t']; a, b = u['window']['bins']
+    ax.axvspan(t[a], t[b - 1], color='gray', alpha=0.2, lw=0)
+    for v in cfg['t_vlines']:
+        ax.axvline(v, color='gray', ls='--', alpha=0.5, lw=0.8)
+    ax.set_xticks(cfg['t_ticks']); ax.set_xticklabels(cfg['t_ticklabels'] if xlabels else [])
+    ax.tick_params(axis='x', labelsize=4); ax.tick_params(axis='y', labelsize=5)
+    if xlabels and cfg['tag'] == 'fef':
+        ax.set_xlabel(cfg['t_label'], fontsize=5)
+
+SCHEMATIC_TRAIN = {'mouse': 'V', 'fef': 'S'}          # training task per species (task 1)
+SCHEMATIC_GATES = {'mouse': dict(min_within=0.80, min_across=0.60, min_trials=40),
+                   'fef':   dict(min_within=0.70, min_across=0.55, min_trials=40)}
+SCHEMATIC_CANDIDATES, SCHEMATIC_EXAMPLE, UNIT = {}, {}, {}
+for tag in PG:
+    P = PG[tag]; cfg = P['cfg']; tr = SCHEMATIC_TRAIN[tag]; te = [c for c in cfg['ctx'] if c != tr][0]
+    print(f'── {cfg["title"]}: train {tr} -> test {te} ──')
+    SCHEMATIC_CANDIDATES[tag] = pg_pick_partial_dir(P, tr, **SCHEMATIC_GATES[tag])
+    SCHEMATIC_EXAMPLE[tag] = SCHEMATIC_CANDIDATES[tag]['unit'].iloc[0]          # rank-1 candidate; edit to pick another
+    UNIT[tag] = [v for v in P['units'] if v['name'] == SCHEMATIC_EXAMPLE[tag]][0]
+print({tag: SCHEMATIC_EXAMPLE[tag] for tag in PG})
+
+---- OUTPUT (stream:stdout) ----
+── Mouse PPC: train V -> test A ──
+      unit  animal train  within_dir  across_dir  gen_dir  n_train  n_test
+session 11 IS-2-1L     V    0.945455    0.692308 0.431711      109     130
+session 18 JP-2-1L     V    0.951282    0.686275 0.412767       61     102
+ session 0 IS-2-1L     V    0.875714    0.724551 0.597664      104     167
+session 16 JP-2-1L     V    0.843333    0.637681 0.401013       77     138
+session 17 JP-2-1L     V    0.909881    0.662500 0.396456      112     160
+session 25 KA-2-00     V    0.872177    0.726190 0.607749      157      84
+── Macaque FEF: train S -> test P ──
+                     unit animal train  within_dir  across_dir  gen_dir  n_train  n_test
+kendra_scrappy_0137a lFEF      S     S    1.000000    0.733945 0.467890      299     327
+kendra_scrappy_0160a rFEF      S     S    0.995833    0.727654 0.459133      240     716
+kendra_scrappy_0136a rFEF      S     S    0.993333    0.722222 0.450450      300     504
+kendra_scrappy_0144a lFEF      S     S    0.993333    0.696045 0.397389      300     885
+kendra_scrappy_0159a rFEF      S     S    1.000000    0.677925 0.355850      300     829
+kendra_scrappy_0147a rFEF      S     S    1.000000    0.670157 0.340314      450     382
+{'mouse': 'session 11', 'fef': 'kendra_scrappy_0137a lFEF'}
+
+
+######## CELL 4 [markdown] ########
+## Fig 2 c, g · example neurons and the sorted coding-direction weights
+
+Left: the two strongest Right-preferring and the two strongest Left-preferring neurons of the example unit (training task),
+trial-averaged. Right: the coding direction (mean Right − mean Left of window activity), one weight per neuron, sorted;
+the four example neurons are marked.
+
+
+######## CELL 5 [code] ########
+def plot_example_neurons_cd(tag, n_ex=2, fname=None):
+    u = UNIT[tag]; cfg = u['cfg']; tr = SCHEMATIC_TRAIN[tag]; t = cfg['t']; sm = cfg['smooth']; wt = u['conv']['axis']
+    L1 = u['lab'][tr]
+    w = pg_axis(u['Xwin'][tr], L1, wt)
+    order = np.argsort(w)[::-1]
+    ex = list(order[:n_ex]) + list(order[-n_ex:])                      # strongest Right-, then Left-preferring
+    ex_col = [C_RIGHT] * n_ex + [C_LEFT] * n_ex
+    fig, axs = plt.subplots(1, 2, figsize=(2.8, 1.25), dpi=150, gridspec_kw=dict(width_ratios=[1.1, 0.75]))
+
+    # (1) single-neuron activity by choice, training task, stacked
+    ax = axs[0]
+    X1 = u['X'][tr].astype(np.float64)
+    traces = {n: {v: X1[L1 == v][:, :, n].mean(0) for v in (0, 1)} for n in ex}
+    if sm:
+        traces = {n: {v: gaussian_filter1d(m, sm) for v, m in d.items()} for n, d in traces.items()}
+    span = max(max(d[0].max(), d[1].max()) - min(d[0].min(), d[1].min()) for d in traces.values())
+    step = 1.15 * span
+    for k, (n, mk) in enumerate(zip(ex, ex_col)):
+        off = -k * step
+        for v, col, name in ((1, C_RIGHT, cfg['class_names'][1]), (0, C_LEFT, cfg['class_names'][0])):
+            ax.plot(t, traces[n][v] + off, color=col, lw=0.8, label=name if k == 0 else None)
+        ax.axhline(off, color='lightgray', lw=0.4, zorder=0)
+        ax.plot(t[0], off + 0.5 * span, marker='o', color=mk, ms=2, clip_on=False)
+        ax.text(t[0], off + 0.5 * span, f'  neuron {n}', fontsize=4, va='center')
+    pg_time_axis(ax, u)
+    ax.set_yticks([]); ax.set_ylabel('Activity', fontsize=5)
+    ax.legend(fontsize=4, frameon=False, loc='upper right')
+
+    # (2) the CD weight vector, sorted
+    ax = axs[1]
+    ws = w[order]; x = np.arange(w.size)
+    ax.fill_between(x, ws, 0, where=ws >= 0, color=C_RIGHT, alpha=0.5, lw=0)
+    ax.fill_between(x, ws, 0, where=ws < 0, color=C_LEFT, alpha=0.5, lw=0)
+    ax.axhline(0, color='black', lw=0.4)
+    for n, mk in zip(ex, ex_col):
+        ax.plot(np.flatnonzero(order == n)[0], w[n], marker='o', color=mk, ms=2.5, mec='black', mew=0.3)
+    ax.set_xlabel(f'Neurons, sorted (n = {w.size})', fontsize=5); ax.set_ylabel('Coding direction weight', fontsize=5)
+    ax.set_xticks([]); ax.set_yticks([])
+    plt.tight_layout(w_pad=0.6)
+    plt.savefig(fig_dir + (fname or f'fig2_{"c" if tag == "mouse" else "g"}_example_neurons_cd_{tag}') + '.svg',
+                bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+    return ex
+
+for tag in ('mouse', 'fef'):
+    plot_example_neurons_cd(tag)
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 6 [markdown] ########
+## Fig 2 d, h · single-trial CD projections through time, within and across task
+
+Every trial of the example unit projected on the task-1 coding direction (thin lines: at most 40 per choice, drawn at
+random; means ± SEM and the accuracy use all trials). Left: task-1 trials (train = test, cross-validated). Right: task-2
+trials on the same CD with the same threshold (dashed).
+
+
+######## CELL 7 [code] ########
+def pg_proj_panel(ax, u, train, test, max_lines=40, seed=0):
+    cfg = u['cfg']; t = cfg['t']; a, b = u['window']['bins']; wt = u['conv']['axis']
+    msig = 3 if cfg['tag'] == 'mouse' else 0
+    rng = np.random.default_rng(seed)
+    P, L = pg_projections(u, train, test)
+    thr = 0.5 * (P[L == 0][:, a:b].mean() + P[L == 1][:, a:b].mean())
+    pmax = 0.0
+    for v, col in ((1, C_RIGHT), (0, C_LEFT)):
+        idx = np.flatnonzero(L == v)
+        show = idx if idx.size <= max_lines else rng.choice(idx, max_lines, replace=False)
+        for k in show:
+            ax.plot(t, P[k], color=col, alpha=min(0.15, 6.0 / show.size), lw=0.4)
+        m = P[idx].mean(0); s = P[idx].std(0) / np.sqrt(idx.size)
+        ax.plot(t, gaussian_filter1d(m, msig) if msig else m, color=col, lw=1)
+        ax.fill_between(t, m - s, m + s, color=col, alpha=0.35, lw=0)
+        pmax = max(pmax, np.abs(m + s).max(), np.abs(m - s).max())
+    ax.axhline(thr, color='black', ls='--', lw=0.7)
+    pg_time_axis(ax, u)
+    if train == test:
+        acc = pg_within(u['Xwin'][train], u['lab'][train], wt, pg_folds(u['lab'][train], N_SPLITS, cfg['seed'])); txt = 'within'
+    else:
+        acc = pg_across(u['Xwin'][train], u['lab'][train], u['Xwin'][test], u['lab'][test], wt); txt = 'across'
+    ax.text(0.03, 0.97, f'{100 * acc:.0f}% correct\n({txt}, {P.shape[0]} trials)', transform=ax.transAxes, fontsize=4, va='top')
+    return pmax
+
+def plot_cd_projections(tag, max_lines=40, fname=None):
+    u = UNIT[tag]; cfg = u['cfg']; tr = SCHEMATIC_TRAIN[tag]; te = [c for c in cfg['ctx'] if c != tr][0]
+    fig, axs = plt.subplots(1, 2, figsize=(3.0, 1.25), dpi=150)
+    pmax = 0.0
+    for ax, test_ctx, title in zip(axs, (tr, te), ('Within task', 'Across task')):
+        pmax = max(pmax, pg_proj_panel(ax, u, tr, test_ctx, max_lines=max_lines))
+        ax.set_title(title, fontsize=6)
+    axs[0].set_ylabel(f'CD$_{{{cfg["var"]}}}$ projection (a.u.)', fontsize=5)
+    for ax in axs:
+        ax.set_ylim(-1.3 * pmax, 1.3 * pmax); ax.set_yticks([])
+    plt.tight_layout(w_pad=0.6)
+    plt.savefig(fig_dir + (fname or f'fig2_{"d" if tag == "mouse" else "h"}_cd_projections_{tag}') + '.svg',
+                bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+
+for tag in ('mouse', 'fef'):
+    plot_cd_projections(tag)
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 8 [markdown] ########
+## Fig 2 e, i · pooled projection histograms, within and across task
+
+Signed, threshold-centred CD projections of every trial of every session (both directions, task 1 → 2 and 2 → 1,
+pooled; each direction in units of the training-task SD). Within: held-out projections under matched folds. Across: each
+test-task trial scored by one fold's rule. FEF sessions with two probes count once in total (trial weights).
+
+
+######## CELL 9 [code] ########
+def pg_hist_data(u, direction='both', cv=True, standardize=True, n_splits=N_SPLITS, across_fold='assign'):
+    cfg, conv = u['cfg'], u['conv']; c1, c2 = cfg['ctx']; wt = conv['axis']
+    Xw, L = u['Xwin'], u['lab']
+    dirs = ((c1, c2), (c2, c1)) if direction == 'both' else (tuple(direction),)
+    out = {'within': ([], []), 'across': ([], [])}
+    for a, b in dirs:
+        w, thr, sg = pg_rule(Xw[a], L[a], wt)
+        scale = (Xw[a] @ w).std() if standardize else 1.0
+        folds = pg_folds(L[a], n_splits, cfg['seed']) if cv else None
+        folds_b = pg_folds(L[b], n_splits, cfg['seed']) if cv else None
+        if folds is not None and folds_b is not None:
+            p_in = np.full(L[a].size, np.nan)
+            p_out = np.full(L[b].size, np.nan) if across_fold == 'assign' else np.zeros(L[b].size)
+            for (tr, te), (_, te_b) in zip(folds, folds_b):
+                w_f, thr_f, sg_f = pg_rule(Xw[a][tr], L[a][tr], wt)
+                p_in[te] = sg_f * (Xw[a][te] @ w_f - thr_f)
+                if across_fold == 'assign':
+                    p_out[te_b] = sg_f * (Xw[b][te_b] @ w_f - thr_f)
+                else:
+                    p_out += sg_f * (Xw[b] @ w_f - thr_f) / len(folds)
+        else:
+            p_in = sg * (Xw[a] @ w - thr); p_out = sg * (Xw[b] @ w - thr)
+        out['within'][0].append(p_in / scale);  out['within'][1].append(L[a])
+        out['across'][0].append(p_out / scale); out['across'][1].append(L[b])
+    return {k: (np.concatenate(v[0]), np.concatenate(v[1])) for k, v in out.items()}
+
+def pg_hist_data_pooled(units, **kw):
+    """pg_hist_data for every unit, concatenated, with trial weight = 1 / (units from the same session)."""
+    n_per_sess = pd.Series([u['session'] for u in units]).value_counts()
+    Ds, W = [], []
+    for u in units:
+        D = pg_hist_data(u, **kw); Ds.append(D)
+        W.append({k: np.full(D[k][0].size, 1.0 / n_per_sess[u['session']]) for k in D})
+    return {k: (np.concatenate([D[k][0] for D in Ds]), np.concatenate([D[k][1] for D in Ds]),
+                np.concatenate([w[k] for w in W])) for k in Ds[0]}
+
+def plot_projection_hist(tag, n_edges=41, xlim_pct=99.5, fname=None):
+    P = PG[tag]; cfg = P['cfg']
+    D = pg_hist_data_pooled(P['units'])
+    lim = 1.05 * np.nanpercentile(np.abs(np.concatenate([D[k][0] for k in D])), xlim_pct)
+    D = {k: (np.clip(v[0], -lim, lim), *v[1:]) for k, v in D.items()}
+    edges = np.linspace(-lim, lim, n_edges); ctr = 0.5 * (edges[1:] + edges[:-1]); wd = edges[1] - edges[0]
+    fig, axs = plt.subplots(1, 2, figsize=(2.9, 1.15), dpi=150, sharey=True)
+    ymax = 0.0
+    for ax, key, title in zip(axs, ('within', 'across'), ('Within task', 'Across task')):
+        p, lab, wts = D[key]
+        acc = float(np.average((p > 0) == lab, weights=wts))
+        for v, colr, cname in ((1, C_RIGHT, cfg['class_names'][1]), (0, C_LEFT, cfg['class_names'][0])):
+            n, _ = np.histogram(p[lab == v], bins=edges, weights=wts[lab == v])
+            ax.bar(ctr, n, width=wd, color=colr, alpha=0.45, lw=0, label=cname)
+            ax.step(edges, np.r_[n, n[-1]], where='post', color=colr, lw=0.5)
+            ymax = max(ymax, n.max())
+            ax.plot(np.average(p[lab == v], weights=wts[lab == v]), 0, marker='^', color=colr, ms=3, clip_on=False, zorder=5)
+        ax.axvline(0, color='black', ls='--', lw=0.8)
+        ax.set_title(title, fontsize=6)
+        ax.text(0.03, 0.97, f'{100 * acc:.0f}% correct\nn = {wts.sum():.0f}', transform=ax.transAxes, fontsize=4, va='top')
+        ax.set_xlim(-2.5, 2.5)
+        ax.set_xlabel('CD$_{choice}$ projection (a.u.)', fontsize=5)
+        ax.tick_params(labelsize=5)
+        print(f'  {cfg["title"]} pooled {key}: {acc:.3f} (n = {wts.sum():.0f} trials)')
+    axs[0].set_ylim(0, 1.15 * ymax); axs[0].set_ylabel('Trials', fontsize=6)
+    axs[0].legend(fontsize=4, frameon=False, loc='upper right')
+    plt.tight_layout()
+    plt.savefig(fig_dir + (fname or f'fig2_{"e" if tag == "mouse" else "i"}_projection_hist_{tag}') + '.svg',
+                bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+
+for tag in ('mouse', 'fef'):
+    plot_projection_hist(tag)
+
+---- OUTPUT (stream:stdout) ----
+  Mouse PPC pooled within: 0.904 (n = 8273 trials)
+  Mouse PPC pooled across: 0.816 (n = 8273 trials)
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+  Macaque FEF pooled within: 0.813 (n = 27186 trials)
+  Macaque FEF pooled across: 0.602 (n = 27186 trials)
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 10 [markdown] ########
+## Fig 2 f, j · axis alignment and decoding accuracy, within vs across task
+
+Left: cosine between coding directions fit on two halves of the same task (the split-half ceiling) vs between the two
+tasks' coding directions. Right: decoding accuracy within task (cross-validated) vs across task (train on one task, test on
+the other; both directions averaged). Bars = mean ± SEM over sessions, grey lines = sessions, bracket = paired test
+(t-test for the mouse, Wilcoxon for the macaque).
+
+
+######## CELL 11 [code] ########
+def pg_alignment(units, n_rep=N_REP_ALIGN):
+    rows = []
+    for u in units:
+        cfg, conv = u['cfg'], u['conv']; c1, c2 = cfg['ctx']; wt = conv['axis']
+        rng = np.random.default_rng(cfg['seed'])
+        Xw, L = u['Xwin'], u['lab']
+        w1, w2 = pg_axis(Xw[c1], L[c1], wt), pg_axis(Xw[c2], L[c2], wt)
+        within_h, across_h, shuf = [], [], []
+        for _ in range(n_rep):
+            a1, b1 = pg_half_split(L[c1], rng); a2, b2 = pg_half_split(L[c2], rng)
+            w1a, w1b = pg_axis(Xw[c1][a1], L[c1][a1], wt), pg_axis(Xw[c1][b1], L[c1][b1], wt)
+            w2a, w2b = pg_axis(Xw[c2][a2], L[c2][a2], wt), pg_axis(Xw[c2][b2], L[c2][b2], wt)
+            within_h.append(0.5 * (pg_cos(w1a, w1b) + pg_cos(w2a, w2b)))
+            across_h.append(0.5 * (pg_cos(w1a, w2a) + pg_cos(w1b, w2b)))
+            shuf.append(pg_cos(w1, pg_axis(Xw[c2], rng.permutation(L[c2]), wt)))
+        rows.append(dict(**pg_meta(u), cos_full=pg_cos(w1, w2), cos_within=np.nanmean(within_h),
+                         cos_across=np.nanmean(across_h), cos_shuffle=np.nanmean(shuf)))
+    df = pd.DataFrame(rows); df['align_index'] = df['cos_across'] / df['cos_within']
+    return df
+
+for tag in PG:                                   # session-level alignment table per species
+    PG[tag]['align_sess'] = pg_session_level(pg_alignment(PG[tag]['units']))
+
+_ptxt = lambda p: 'n/a' if not np.isfinite(p) else ('p < 0.001' if p < 0.001 else f'p = {p:.3f}')
+
+def paired_bars(ax, a, b, names, test, chance=None, seed=0):
+    """Grey bars = mean ± SEM over sessions, grey lines = paired sessions, black dots = sessions, bracket = paired test."""
+    rng = np.random.default_rng(seed); a, b = np.asarray(a, float), np.asarray(b, float); x = np.array([0.0, 1.0])
+    means = np.array([a.mean(), b.mean()]); sems = np.array([a.std(ddof=1), b.std(ddof=1)]) / np.sqrt(len(a))
+    ax.bar(x, means, yerr=sems, width=0.6, color='lightgray', edgecolor='black', lw=0.5, capsize=2, zorder=1)
+    jit = rng.normal(0, 0.04, len(a))
+    for i in range(len(a)):
+        ax.plot(x + jit[i], [a[i], b[i]], color='gray', lw=0.4, alpha=0.6, zorder=2)
+    for xi, v in zip(x, (a, b)):
+        ax.scatter(xi + jit, v, s=7, color='black', alpha=0.8, lw=0, zorder=3)
+    if chance is not None:
+        ax.axhline(chance, ls='--', color='black', lw=1, alpha=0.7, zorder=0)
+    p = stats.ttest_rel(a, b).pvalue if test == 'ttest' else stats.wilcoxon(a, b).pvalue
+    y = max(a.max(), b.max()) + 0.05
+    ax.plot([0, 0, 1, 1], [y - 0.01, y, y, y - 0.01], 'k-', lw=0.8)
+    ax.text(0.5, y + 0.01, _ptxt(p), ha='center', va='bottom', fontsize=5)
+    ax.set_xticks(x); ax.set_xticklabels(names, fontsize=5)
+    ax.set_xlim(-0.6, 1.6); ax.set_ylim(0, 1.15); ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.tick_params(axis='y', labelsize=5); ax.tick_params(axis='x', labelsize=5)
+    print(f'    {names[0]} {means[0]:.3f} ± {sems[0]:.3f}, {names[1]} {means[1]:.3f} ± {sems[1]:.3f}, '
+          f'diff {np.mean(b - a):+.3f}, {test} {_ptxt(p)}, n = {len(a)} sessions'.replace('\n', ' '))
+
+def plot_alignment_decoding(tag, fname=None):
+    spec = SPECIES[tag]; al = PG[tag]['align_sess'].dropna(subset=['cos_within', 'cos_across'])
+    se = PG[tag]['sess'].dropna(subset=['within', 'across'])
+    print(f'── {spec["title"]} ──')
+    fig, axs = plt.subplots(1, 2, figsize=(2.9, 1.15), dpi=150)
+    paired_bars(axs[0], al['cos_within'], al['cos_across'], ('Within\n(split-half)', 'Across'), spec['test'])
+    paired_bars(axs[1], se['within'], se['across'], ('Within\ntask', 'Across\ntask'), spec['test'], chance=0.5)
+    axs[0].set_ylabel('Axis alignment', fontsize=6); axs[1].set_ylabel('Decoding accuracy', fontsize=6)
+    plt.tight_layout(w_pad=1.2)
+    plt.savefig(fig_dir + (fname or f'fig2_{"f" if tag == "mouse" else "j"}_alignment_decoding_{tag}') + '.svg',
+                bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+
+for tag in ('mouse', 'fef'):
+    plot_alignment_decoding(tag)
+
+---- OUTPUT (stream:stdout) ----
+── Mouse PPC ──
+    Within (split-half) 0.624 ± 0.015, Across 0.401 ± 0.021, diff -0.223, ttest p < 0.001, n = 39 sessions
+    Within task 0.906 ± 0.008, Across task 0.829 ± 0.013, diff -0.077, ttest p < 0.001, n = 39 sessions
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+── Macaque FEF ──
+    Within (split-half) 0.713 ± 0.039, Across 0.140 ± 0.019, diff -0.573, wilcoxon p < 0.001, n = 26 sessions
+    Within task 0.846 ± 0.017, Across task 0.630 ± 0.017, diff -0.216, wilcoxon p < 0.001, n = 26 sessions
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 12 [code] ########
+

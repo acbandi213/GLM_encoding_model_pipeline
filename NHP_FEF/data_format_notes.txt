@@ -1,0 +1,73 @@
+DATA FORMAT NOTES
+=================
+Top-level variable: S (MATLAB struct)
+--------------------------------------
+Brief description of what S represents:
+
+FIELDS OF S
+-----------
+Field name        | Type/Size         | Description
+-------------------------------------------------------------
+ sess_name         |     char          | name of session, 'EXPERIMENTER_SUBJECT_NUMBER'
+ sorting           |     struct        | raw outputs of spike sorting
+ mdir1             |     struct        | data from memory-guided saccade (mdir) task
+ purs1             |     struct        | data from step-ramp pursuit (purs) task 
+
+NESTED / SUB-STRUCTS (if any)
+------------------------------
+S.mdir1.tbl   -   per-trial (row) table format of memory-guided saccade data 
+S.purs1.tbl   -   per-trial (row) table format of step-ramp pursuit data
+
+ACRONYMS / ABBREVIATIONS
+-------------------------
+mdir   = memory-guided saccade
+purs   = step-ramp pursuit
+fix    = fixation
+targ   = target
+pos    = position
+vel    = velocity
+acc    = acceleration
+
+
+COLUMNS OF S.mdir1.tbl AND S.purs1.tbl
+----------------------------------------
+
+Shared columns (present in both tables)
+-----------------------------------------
+Column name        | Type/Units        | Description
+-------------------------------------------------------------
+  trialName        |   categorical     | name of trial, in chronological order
+  xmlName          |   categorical     | name of task xml file
+  angle            |   double, deg     | condition, target direction (0 deg = right)
+  result           |   categorical     | trial outcome
+  eyePos           |   double, deg     | eye position, 1-ms resolution
+  eyeVel           |   double, deg/s   | eye velocity, 1-ms resolution
+  eyeAcc           |   double, deg/s^2 | eye acceleration, 1-ms resolution
+  spiketimes_1     |   cell array      | probe 1 spike times, (nNeurons x 1)
+  spiketimes_2     |   cell array      | probe 2 spike times, (nNeurons x 1)
+  spiketimes_1{1}  |   double, ms      | probe 1 spike times, for neuron 1
+  
+  
+  
+
+
+S.mdir1.tbl only
+-------------------
+Column name        | Type/Units        | Description
+-------------------------------------------------------------
+  distance         |   double, deg     | condition, target amplitude/eccentricity
+  TARG_ON{1}       |   cell array, ms  | stimulus/target onset, aligned to START_TRIAL
+  saccadeOnset     |   double, ms      | saccade/movement onset, aligned to START_TRIAL
+
+
+
+S.purs1.tbl only
+-------------------
+Column name        | Type/Units        | Description
+-------------------------------------------------------------
+  speed            |   double, deg/s   | condition, target speed 
+  jump             |   double, sign    | condition, direction of target jump (-1 = backwards, 0 = no jump, 1 = forwards)
+  PURSUIT_TARG_ON  |   double, ms      | stimulus/target onset, aligned to START_TRIAL
+  pursuitOnset     |   double, ms      | pursuit/movement onset, aligned to START_TRIAL
+
+

@@ -1,0 +1,707 @@
+
+######## CELL 0 [markdown] ########
+# Figure 3 — An encoding model identifies choice neurons in both species
+
+One cell per panel; the plotting function is defined inside the cell. Panels **a** (encoding model) and **b** (lesion) are
+Illustrator schematics.
+
+| panel | content | output |
+|---|---|---|
+| c | share of task-responsive neurons whose dominant predictor class is choice (mouse) / direction (macaque) | `fig3_c_choice_fraction_donut.svg` |
+| d, f | one Left- and one Right-preferring choice neuron: neural activity, full model, full − choice, full − kinematics | `fig3_d_glm_lesion_examples_mouse.svg`, `fig3_f_glm_lesion_examples_fef.svg` |
+| e, g | four choice neurons by task (TI, Int, Int, TD along the index), Left / Right | `fig3_e_example_neurons_mouse.svg`, `fig3_g_example_neurons_fef.svg` |
+
+`setup_glm.py` supplies the per-neuron GLM tables (`POP`), `setup_population.py` the choice / direction population with
+the index and TI / Int / TD labels (`RES`, `MOUSE`, `FEF`); both unchanged. GLM lesion refits for panels d, f are cached in
+`analysis/notebooks/example_neurons_cache/` (20-60 s each if missing).
+
+
+######## CELL 1 [code] ########
+# ── setup: output folder, the GLM tables (setup_glm.py: POP) and the choice population with TI / TD labels (setup_population.py) ──
+import os, sys
+ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'
+sys.path.insert(0, ROOT + '/paper_figures')
+from paper_style import figure_dir
+fig_dir = figure_dir('figure_3')
+%run -i "{ROOT}/analysis/paper/setup_glm.py"
+%run -i "{ROOT}/analysis/paper/setup_population.py"
+from paper_style import *                       # colours + rcParams (after the setups so they take precedence)
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from functools import lru_cache
+from scipy.ndimage import gaussian_filter1d
+from matplotlib.ticker import MaxNLocator
+SPECIES = {'mouse': 'Mouse PPC — choice', 'fef': 'Macaque FEF — hemifield'}
+TASK_NAMES = {'mouse': ('Visual', 'Audio'), 'fef': ('Saccade', 'Pursuit')}
+TASK_COLS = (TASK1, TASK2)                      # task 1 pink, task 2 green
+
+---- OUTPUT (stream:stdout) ----
+figures -> /Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model/paper_figures/figures/figure_3/
+mouse data -> /Volumes/Akhil Data/Akhil/ProcessedData
+FEF results -> /Volumes/Akhil Data/Akhil/FEF_Data/model_results_v2
+responsiveness thresholds {'mouse': 0.1, 'fef': 0.05} | mixed margin 0.9
+  FEF: 48 probes, 37,331 neurons, 11,878 pass QC
+── Mouse PPC: 39 sessions (39 sessions), 7 animals, 60,495 neurons; responsive (FDE > 0.1): 25,114 (41.5%)
+   classes among responsive: Choice 8,187 (33%), Kinematics 6,986 (28%), Outcome 5,296 (21%), Mixed 2,087 (8%), Visual 1,636 (7%), Audio 922 (4%)
+   groups lesioned: ['position_only', 'velocity', 'audio_context', 'audio_stim', 'visual_context', 'visual_stim', 'choice_spatial', 'turn_onset', 'outcome']
+── Macaque FEF: 26 sessions (48 probes), 2 animals, 37,331 neurons; responsive (FDE > 0.05): 10,846 (29.1%)
+   classes among responsive: Context 4,541 (42%), Direction 2,931 (27%), Movement 1,624 (15%), Mixed 907 (8%), Kinematics 682 (6%), Target 141 (1%), Reward 20 (0%)
+   groups lesioned: ['direction_shared', 'direction_diff', 'sustained_direction', 'catchup_direction', 'movement', 'go', 'sustained', 'delay', 'eye_position', 'eye_velocity', 'catchup_saccade', 'target', 'stim_offset', 'jump', 'context', 'reward']
+── Mouse PPC · analysed population: 60,495 well-isolated units of 60,495 (ROI curation at segmentation (every fitted ROI passes)); responsive 25,114 (41.5%)
+   classes among responsive: Choice 8,187 (33%), Kinematics 6,986 (28%), Outcome 5,296 (21%), Mixed 2,087 (8%), Visual 1,636 (7%), Audio 922 (4%)
+── Macaque FEF · analysed population: 11,878 well-isolated units of 37,331 (spike-sorting QC: rate >= 0.1 Hz, amplitude cutoff <= 0.1, ISI-violation ratio <= 0.1); responsive 4,151 (34.9%)
+   classes among responsive: Context 1,894 (46%), Direction 1,123 (27%), Movement 540 (13%), Mixed 322 (8%), Kinematics 215 (5%), Target 42 (1%), Reward 15 (0%)
+[load: 3.4 s]
+setup ok
+mouse: 39 sessions; choice neurons 8,187 of 25,114 responsive; per session min 15, median 172
+FEF: 26 sessions; direction neurons 1,123 of 4,151 QC-passed responsive; per session min 2, median 42; hemifield trials per session median 1080
+mouse: sessions with >= 15 group neurons: 39 of 39
+FEF: sessions with >= 15 group neurons: 20 of 26
+Mouse PPC — choice: cuts (TI >=, TD <=) per index half: 0: (0.644, 0.487), 1: (0.647, 0.491), all: (0.644, 0.500)
+Macaque FEF — hemifield: cuts (TI >=, TD <=) per index half: 0: (0.575, 0.465), 1: (0.570, 0.461), all: (0.570, 0.464)
+species                             step     n  dropped  not_QC_gated_reference
+  mouse                     fitted units 60495        0                 60495.0
+  mouse              well-isolated units 60495        0                 60495.0
+  mouse                  task-responsive 25114    35381                 25114.0
+  mouse              Choice lesion class  8187    16927                  8187.0
+  mouse finite snCCGP (enters histogram)  8187        0                     NaN
+    fef                     fitted units 37331        0                 37331.0
+    fef              well-isolated units 11878    25453                 37331.0
+    fef                  task-responsive  4151     7727                 10846.0
+    fef           Direction lesion class  1123     3028                  2931.0
+    fef finite snCCGP (enters histogram)  1123        0                     NaN
+BEH rows: 65
+
+
+######## CELL 2 [markdown] ########
+## Fig 3 c · fraction of task-responsive neurons that are choice neurons
+
+Dominant lesion class = choice (mouse) or direction (macaque) among neurons with a held-out FDE above threshold.
+
+
+######## CELL 3 [code] ########
+def plot_choice_donut(tag, ax):
+    """Share of task-responsive neurons whose dominant lesion class is choice (Direction in FEF)."""
+    cfg = SP[tag]; cc = cfg['choice_class']
+    r = POP[tag][POP[tag].is_responsive]
+    n_ch = int((r.neuron_class == cc).sum()); n_other = len(r) - n_ch
+    ax.pie([n_ch, n_other], startangle=90, colors=['black', '#E6E6E6'],
+           wedgeprops=dict(width=0.38, edgecolor='white', linewidth=0.8))
+    ax.text(0, 0.08, f'{100 * n_ch / len(r):.0f}%', ha='center', va='center', fontsize=8)
+    ax.text(0, -0.22, f'n = {n_ch:,}', ha='center', va='center', fontsize=5)
+    ax.set_title('Mouse' if tag == 'mouse' else 'Macaque', fontsize=7, pad=2)
+    print(f"{cfg['title']}: {n_ch:,} / {len(r):,} task-responsive neurons are {cc} ({100 * n_ch / len(r):.1f}%)")
+
+def plot_fig3_c(fname='fig3_c_choice_fraction_donut'):
+    fig, axs = plt.subplots(2, 1, figsize=(1.5, 2.9), dpi=150)
+    for ax, tag in zip(axs, ('mouse', 'fef')):
+        plot_choice_donut(tag, ax)
+    axs[0].legend(['Choice', 'Other'], frameon=False, fontsize=5, loc='center left', bbox_to_anchor=(0.95, 0.5))
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+
+plot_fig3_c()
+
+---- OUTPUT (stream:stdout) ----
+Mouse PPC: 8,187 / 25,114 task-responsive neurons are Choice (32.6%)
+Macaque FEF: 1,123 / 4,151 task-responsive neurons are Direction (27.1%)
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 4 [markdown] ########
+### Shared by d-g: time-course loaders, example selection, axis helpers
+
+Ranks every neuron of a class by how well it looks like its class (same side in both tasks and matched size for TI, opposite sides for TD; `MIN_DPRIME`, `MIN_WITHIN`, `MIN_SIZE_MATCH`, `INT_RATIO`). `CAND[(species, class)]` is the ranked table; the panels pick a row from it.
+
+
+######## CELL 5 [code] ########
+# ── time-course loaders (mouse: normalised ΔF/F, stitched epochs; FEF: Hz in 25 ms bins around movement onset) ──
+MOUSE_EPOCHS = [(0, 45), (60, 105), (105, 150)]          # stitched: trial start | // | turn onset at stitched frame 90
+
+@lru_cache(maxsize=3)
+def _mouse_session(sid):
+    m, d = sid.split('_', 1)
+    z = np.load(os.path.join(BASE_DATA_PATH, m, d, 'neural_activity_windows_dff.npz'))
+    A = np.concatenate([z[k] for k in ('baseline', 'stimulus', 'choice', 'iti')], 1)            # (all trials, 179, neurons)
+    N = np.zeros_like(A); N[0] = (A[0] - A[0, :15].mean(0)) * 100
+    N[1:] = (A[1:] - A[:-1, -15:].mean(1)[:, None, :]) * 100
+    N = gaussian_filter1d(N, 0.8, axis=1)
+    rows = pd.DataFrame(G0[f'{m}/{d}']['trials']).trial_row.to_numpy()
+    N = N[rows]
+    return np.concatenate([N[:, a:b] for a, b in MOUSE_EPOCHS], 1)                                # (trials, 135, neurons)
+
+def mouse_trace(sid, col):
+    T = _mouse_session(sid)[:, :, col]
+    return T, np.arange(T.shape[1])
+
+def fef_trace(sid, col):
+    e = FEF[sid]; probes = sorted(fdf[fdf.session == sid].probe.unique())
+    probe, u = {v: k for k, v in COL.items() if k[0] in probes}[col]
+    z = np.load(epoch_path(probe), allow_pickle=True)
+    b = np.load(os.path.join(CFG.RESULTS_DIR, 'epochs_binned', os.path.basename(epoch_path(probe))), allow_pickle=True)
+    trunc = np.zeros(len(z['trial_context']), bool)
+    for p in probes:
+        trunc |= np.load(epoch_path(p), allow_pickle=True)['trial_truncated'].astype(bool)
+    ctx = z['trial_context'].astype(int); ang = z['trial_movement_direction']
+    with np.errstate(invalid='ignore'):
+        dirs = np.where(np.isfinite(ang), np.round(ang / 45.0) % 8, -1).astype(int)
+    hemi = np.full(len(ctx), -1); hemi[np.isin(dirs, list(RIGHT))] = 1; hemi[np.isin(dirs, list(LEFT))] = 0
+    ok = (~trunc) & np.isfinite(ang) & np.isin(ctx, [S_CTX, P_CTX]) & (hemi >= 0)
+    assert np.array_equal(hemi[ok], e['y']) and np.array_equal(ctx[ok], e['ctx']), f'{sid}: trial mask differs from the loader'
+    C = b['counts_move_binned'][ok][:, u, :].astype(float); C[C[:, 0] < 0] = np.nan
+    edges = np.asarray(b['bin_edges_ms'], float)
+    return C / (np.diff(edges)[0] / 1000), 0.5 * (edges[1:] + edges[:-1])
+
+def side_means(tag, sid, col, smooth=None):
+    """-> t, {(task 0/1, side 0/1): (mean, sem)} of one neuron's time course."""
+    e = (MOUSE if tag == 'mouse' else FEF)[sid]
+    T, t = (mouse_trace if tag == 'mouse' else fef_trace)(sid, int(col))
+    if smooth:
+        T = gaussian_filter1d(np.nan_to_num(T), smooth, axis=1)
+    out = {}
+    for j in (0, 1):
+        for k in (0, 1):
+            V = T[(e['ctx'] == j + 1) & (e['y'] == k)]
+            out[j, k] = (np.nanmean(V, 0), np.nanstd(V, 0) / np.sqrt(np.isfinite(V).sum(0).clip(1)))
+    return t, out
+
+# ── selection of example neurons: every class member ranked by how well it looks like its class ──
+MIN_DPRIME     = 0.5
+MIN_WITHIN     = 0.70
+MIN_SIZE_MATCH = 0.60
+INT_RATIO      = (0.25, 0.70)
+N_SHORTLIST    = 25
+SMOOTH         = {'mouse': None, 'fef': None}      # extra gaussian smoothing (bins) of the plotted traces; e.g. 1 for FEF
+
+def dprime_table(tag):
+    """Every group neuron with its class, snCCGP, within-task accuracy, and signed Right - Left d' and raw difference per task."""
+    SESS = MOUSE if tag == 'mouse' else FEF
+    d = RES[SPECIES[tag]]['IDX']; d = d[d.half == 'all'].copy()
+    parts = []
+    for sid, g in d.groupby('sid'):
+        e = SESS[sid]; y, c = e['y'], e['ctx']
+        if not all(np.bincount(y[c == k], minlength=2).min() >= MIN_PER for k in (1, 2)):
+            continue
+        X = np.asarray(e['X'][:, g.col.to_numpy()], float); g = g.copy()
+        for k in (1, 2):
+            a, b = X[(c == k) & (y == 1)], X[(c == k) & (y == 0)]
+            g[f'diff{k}'] = a.mean(0) - b.mean(0)
+            g[f'd{k}'] = g[f'diff{k}'] / np.sqrt(0.5 * (a.var(0, ddof=1) + b.var(0, ddof=1)) + 1e-12)
+        parts.append(g)
+    d = pd.concat(parts, ignore_index=True)
+    d['same_side'] = np.sign(d.d1) == np.sign(d.d2)
+    d['dmin'], d['dmax'] = d[['d1', 'd2']].abs().min(1), d[['d1', 'd2']].abs().max(1)
+    d['d_ratio'] = d.dmin / d.dmax
+    return d
+
+def trace_match(tag, sid, col):
+    """Peak Right - Left difference of the plotted time course in each task (signed, at the time of the largest |difference|)."""
+    _, M = side_means(tag, sid, col, SMOOTH[tag])
+    peaks = []
+    for j in (0, 1):
+        diff = M[j, 1][0] - M[j, 0][0]
+        peaks.append(diff[np.nanargmax(np.abs(diff))])
+    p1, p2 = peaks
+    return p1, p2, min(abs(p1), abs(p2)) / max(abs(p1), abs(p2), 1e-12)
+
+def candidate_table(tag, cls, D=None):
+    D = dprime_table(tag) if D is None else D
+    d = D[(D.cls == cls) & (D.sn_within >= MIN_WITHIN) & (D.dmin >= (MIN_DPRIME if cls != 'Int' else 0))].copy()
+    if cls == 'TI':
+        d = d[d.same_side]; d['pre'] = d.dmin
+    elif cls == 'TD':
+        d = d[~d.same_side]; d['pre'] = d.dmin
+    else:
+        d = d[d.same_side & d.d_ratio.between(*INT_RATIO) & (d.dmax >= 2 * MIN_DPRIME)]; d['pre'] = d.dmin
+    d = d.sort_values('pre', ascending=False).head(N_SHORTLIST).sort_values('sid')     # sid order: one session file load per session
+    tm = [trace_match(tag, r.sid, r.col) for r in d.itertuples()]
+    d['peak1'], d['peak2'], d['size_match'] = (np.array(tm).reshape(-1, 3).T if tm else ([], [], []))
+    if cls in ('TI', 'TD'):
+        want_same = cls == 'TI'
+        d = d[((np.sign(d.peak1) == np.sign(d.peak2)) == want_same) & (d.size_match >= MIN_SIZE_MATCH)]   # the plot must agree with d'
+        d['score'] = d.dmin * d.size_match
+    else:
+        d = d[(np.sign(d.peak1) == np.sign(d.peak2)) & d.size_match.between(*INT_RATIO)]
+        d['score'] = d.dmin
+    return d.sort_values('score', ascending=False).reset_index(drop=True)
+
+CAND, DTAB = {}, {}
+for tag in SPECIES:
+    D = DTAB[tag] = dprime_table(tag)
+    for cls in ('TI', 'Int', 'TD'):
+        CAND[tag, cls] = candidate_table(tag, cls, D)
+        n_cls = int((D.cls == cls).sum())
+        print(f'\n── {tag} {cls}: {len(CAND[tag, cls])} eligible of {n_cls} {cls} neurons ──')
+        cols = ['sid', 'col', 'snCCGP', 'sn_within', 'd1', 'd2', 'peak1', 'peak2', 'size_match', 'score']
+        print(CAND[tag, cls][cols].head(8).round(2).to_string())
+
+# ── axis helpers shared by panels d-g ──
+WSPACE, HSPACE = 0.10, 0.55
+PANEL_W, ROW_H = 0.80, 0.80          # inches per task panel / per row
+YLABEL = {'mouse': 'ΔF/F', 'fef': 'Firing rate (Hz)'}
+XTICKS = {'mouse': ([0, 45, 90], ['Trial\nstart', '//', 'Turn\nonset']), 'fef': ([-400, 0, 400], ['−400', '0', '400'])}
+SHOW_CLASS_TAG = False               # True = class name at the left of each row
+
+def set_xt(ax, tag, first=True, bottom=True):
+    """x ticks (labels on the bottom row only); FEF panels after the first column drop the -400 label so neighbouring labels
+    do not collide. Axes are not created with sharex, because shared axes share one tick formatter."""
+    pos, lab = XTICKS[tag]; ax.set_xticks(pos)
+    ax.set_xticklabels(lab if (first or tag == 'mouse') else [''] + list(lab[1:]), fontsize=4)
+    ax.tick_params(axis='x', labelbottom=bottom)
+
+XLABEL = {'mouse': None, 'fef': 'Time from movement onset (ms)'}
+
+def add_xlabel(fig, axs, tag):
+    """One x-axis label centred under the bottom row (FEF only; the mouse axis is labelled by its events)."""
+    if not XLABEL[tag]: return
+    fig.canvas.draw(); rend, inv = fig.canvas.get_renderer(), fig.transFigure.inverted()
+    y = min(ax.get_tightbbox(rend).transformed(inv).y0 for ax in axs[-1])
+    x = 0.5 * (axs[-1, 0].get_position().x0 + axs[-1, -1].get_position().x1)
+    fig.text(x, y - 0.01, XLABEL[tag], fontsize=6, ha='center', va='top')
+
+def row_ticks(top):
+    """Nice y ticks from 0 to the row maximum, shared by both panels of the row."""
+    ticks = MaxNLocator(nbins=2, steps=[1, 2, 2.5, 5, 10], min_n_ticks=2).tick_values(0, top)
+    return ticks[(ticks >= 0) & (ticks <= top * 1.001)]
+
+---- OUTPUT (stream:stdout) ----
+
+── mouse TI: 24 eligible of 2047 TI neurons ──
+                  sid   col  snCCGP  sn_within    d1    d2   peak1   peak2  size_match  score
+0  IS-2-1L_2025-03-20   738    0.94       0.96  3.34  4.05  249.43  247.72        0.99   3.32
+1  IS-2-1L_2025-04-04   408    0.94       0.93  2.69  2.94  130.09  132.05        0.99   2.65
+2  IS-2-1L_2025-03-26   323    0.86       0.96  3.19  3.60   93.80  113.72        0.82   2.63
+3  IS-2-1L_2025-04-09  1357    0.92       0.92  2.97  2.57  143.64  142.54        0.99   2.55
+4  IS-2-1L_2025-04-02   373    0.96       0.95  3.61  3.06   76.87   62.57        0.81   2.49
+5  IS-2-1L_2025-03-20   455    0.90       0.94  2.52  2.92  139.55  135.88        0.97   2.45
+6  IS-2-1L_2025-04-09  1431    0.92       0.94 -2.70 -2.71 -105.06 -117.09        0.90   2.42
+7  IS-2-1L_2025-04-09  1574    0.91       0.91  2.90  2.60  178.04  191.43        0.93   2.41
+
+── mouse Int: 15 eligible of 4093 Int neurons ──
+                  sid   col  snCCGP  sn_within    d1    d2  peak1   peak2  size_match  score
+0  IS-2-1L_2025-03-26  1267    0.52       0.84  0.98  2.45  28.96  110.14        0.26   0.98
+1  IS-2-1L_2025-03-26  1427    0.58       0.70  1.42  0.98  95.58   40.29        0.42   0.98
+2  IS-2-1L_2025-03-26  1096    0.57       0.76  0.92  1.34  60.51   92.83        0.65   0.92
+3  IS-2-1L_2025-05-30   800    0.56       0.76  1.47  0.92  41.82   12.28        0.29   0.92
+4  JP-2-1L_2025-09-16  1258    0.61       0.72 -1.64 -0.88 -46.19  -24.43        0.53   0.88
+5  IS-2-1L_2025-03-26   497    0.62       0.83  0.88  1.67  73.69  129.67        0.57   0.88
+6  IS-2-1L_2025-03-26  1391    0.57       0.81  0.84  1.42  55.31  125.37        0.44   0.84
+7  IS-2-1L_2025-03-26  1231    0.63       0.74  0.80  1.52  30.51   62.61        0.49   0.80
+
+── mouse TD: 8 eligible of 2047 TD neurons ──
+                  sid   col  snCCGP  sn_within    d1    d2  peak1  peak2  size_match  score
+0  IS-2-1L_2025-03-26    64    0.47       0.75 -1.17  0.90 -66.72  76.04        0.88   0.79
+1  IS-2-1L_2025-03-26  1589    0.41       0.76  1.19 -0.85  98.21 -87.20        0.89   0.76
+2  IS-2-1L_2025-04-09   937    0.45       0.71 -0.78  1.16 -43.06  34.51        0.80   0.63
+3  IS-2-1L_2025-03-11  1199    0.40       0.72 -0.91  1.08 -19.17  30.62        0.63   0.57
+4  IS-3-1R_2024-12-24   957    0.21       0.72  1.57 -0.78  91.63 -64.56        0.70   0.55
+5  IS-2-1L_2025-03-20  1560    0.27       0.75 -1.09  0.60 -31.59  26.58        0.84   0.50
+6  IS-2-1L_2025-03-20  1036    0.44       0.73 -0.59  0.74 -18.30  21.89        0.84   0.49
+7  IS-2-1L_2025-03-26  1633    0.25       0.73 -1.24  0.80 -30.22  48.87        0.62   0.49
+
+── fef TI: 12 eligible of 281 TI neurons ──
+     sid   col  snCCGP  sn_within    d1    d2  peak1  peak2  size_match  score
+0  0160a   371    0.71       0.84 -2.88 -1.16 -31.67 -31.40        0.99   1.15
+1  0137a   109    0.77       0.77  1.66  1.11  17.03  16.95        1.00   1.10
+2  0143a   525    0.82       0.82 -2.90 -1.11 -35.47 -38.16        0.93   1.03
+3  0159a  2201    0.73       0.73 -1.57 -1.13 -30.40 -27.27        0.90   1.01
+4  0144a  1022    0.78       0.82 -2.25 -1.34 -51.47 -38.02        0.74   0.99
+5  0147a   329    0.80       0.77 -2.69 -0.88 -37.51 -35.61        0.95   0.84
+6  0158a    84    0.77       0.77 -1.10 -1.71 -18.67 -25.06        0.74   0.82
+7  0144a  1007    0.74       0.78 -2.00 -0.98 -37.60 -27.66        0.74   0.72
+
+── fef Int: 1 eligible of 561 Int neurons ──
+     sid   col  snCCGP  sn_within    d1   d2  peak1  peak2  size_match  score
+0  0159a  2090    0.57        0.8  2.98  1.0  66.67  36.26        0.54    1.0
+
+── fef TD: 4 eligible of 281 TD neurons ──
+              sid  col  snCCGP  sn_within    d1    d2  peak1  peak2  size_match  score
+0           0136a  654    0.23       0.81 -1.86  1.18 -31.20  37.14        0.84   0.99
+1           0138a  775    0.21       0.79  1.72 -1.30  32.60 -21.79        0.67   0.87
+2  Ya_250522_s399  178    0.27       0.73 -1.57  1.10 -19.23  25.60        0.75   0.83
+3           0144a  669    0.25       0.80 -2.80  0.83 -48.80  41.74        0.86   0.71
+
+
+######## CELL 6 [markdown] ########
+## Fig 3 e, g · four example choice neurons, task 1 (top) and task 2 (bottom)
+
+Neurons 1-4 = one TI, two Int (high and low transfer) and one TD neuron, Left (blue) / Right (red) mean ± SEM. `PICK` / `INT_PICK` = rank in the candidate tables (0 = best).
+
+
+######## CELL 7 [code] ########
+INT_HI, INT_LO = (0.35, 0.80), (-0.25, 0.25)
+INT_PICK = {('mouse', 'hi'): 0, ('mouse', 'lo'): 0, ('fef', 'hi'): 0, ('fef', 'lo'): 0}
+
+def int_band_table(tag, band, min_within=MIN_WITHIN):
+    D = DTAB[tag]
+    d = D[(D.cls == 'Int') & (D.sn_within >= min_within) & (D.dmax >= 2 * MIN_DPRIME)].copy()
+    d['rho_d'] = np.sign(d.d1 * d.d2) * d.d_ratio
+    d = d[d.rho_d.between(band[0] - 0.15, band[1] + 0.15)]                   # loose pre-filter on d', exact cut on the traces below
+    d = d.sort_values('dmax', ascending=False).head(N_SHORTLIST).sort_values('sid')
+    tm = [trace_match(tag, r.sid, r.col) for r in d.itertuples()]
+    d['peak1'], d['peak2'], d['size_match'] = (np.array(tm).reshape(-1, 3).T if tm else ([], [], []))
+    d['rho'] = np.sign(d.peak1 * d.peak2) * d.size_match
+    d = d[d.rho.between(*band)].copy(); d['score'] = d.dmax
+    return d.sort_values('score', ascending=False).reset_index(drop=True)
+
+INTB = {}
+for tag in SPECIES:
+    for b, band in (('hi', INT_HI), ('lo', INT_LO)):
+        T = int_band_table(tag, band)
+        if len(T) <= INT_PICK[tag, b]:
+            print(f'{tag} Int-{b}: {len(T)} candidates at sn_within >= {MIN_WITHIN}; relaxing to {MIN_WITHIN - 0.1:.2f}')
+            T = int_band_table(tag, band, MIN_WITHIN - 0.1)
+        INTB[tag, b] = T
+        print(f'\n── {tag} Int-{b}: {len(T)} candidates ──')
+        print(T[['sid', 'col', 'snCCGP', 'sn_within', 'd1', 'd2', 'peak1', 'peak2', 'rho', 'score']].head(6).round(2).to_string())
+COL_W, ROW_H4 = 0.85, 0.80
+PICK = {('mouse', 'TI'): 0, ('mouse', 'Int'): 0, ('mouse', 'TD'): 1,   # rank in CAND (0 = best); mouse TD #1: one clean peak per task
+        ('fef',   'TI'): 0, ('fef',   'Int'): 0, ('fef',   'TD'): 0}
+
+def plot_four(tag, fname=None):
+    picks = [('TI', CAND[tag, 'TI'], PICK[tag, 'TI']), ('Int', INTB[tag, 'hi'], INT_PICK[tag, 'hi']),
+             ('Int', INTB[tag, 'lo'], INT_PICK[tag, 'lo']), ('TD', CAND[tag, 'TD'], PICK[tag, 'TD'])]
+    picks = [(c, T.iloc[k]) for c, T, k in picks if len(T) > k]
+    fig, axs = plt.subplots(2, len(picks), figsize=(COL_W * len(picks) + 0.6, 2 * ROW_H4 + 0.3), dpi=300, squeeze=False)
+    for j, (cls, r) in enumerate(picks):
+        p1, p2 = trace_match(tag, r.sid, r.col)[:2]
+        print(f'{tag} {cls}: {r.sid} neuron {r.col}  snCCGP {r.snCCGP:.2f}  within {r.sn_within:.2f}  '
+              f"d' {r.d1:+.2f} / {r.d2:+.2f}  peak R-L {p1:+.1f} / {p2:+.1f}")
+        t, M = side_means(tag, r.sid, r.col, SMOOTH[tag])
+        top = max(np.nanmax(M[i, k][0] + M[i, k][1]) for i in (0, 1) for k in (0, 1))
+        bot = min(np.nanmin(M[i, k][0] - M[i, k][1]) for i in (0, 1) for k in (0, 1))
+        for i in (0, 1):                                        # row = task
+            ax = axs[i, j]
+            for k in (0, 1):
+                mu, se = M[i, k]
+                ax.plot(t, mu, color=SIDE_COLS[k], lw=1, label=SIDE_NAMES[k])
+                ax.fill_between(t, mu - se, mu + se, color=SIDE_COLS[k], alpha=0.25, lw=0)
+            for s_ in ((45, 90) if tag == 'mouse' else (0,)):
+                ax.axvline(s_, color='gray', ls=':', lw=0.7)
+            ax.set_ylim(min(bot, 0) - 0.04 * top, 1.25 * top); ax.set_yticks(row_ticks(top))
+            ax.tick_params(axis='y', labelsize=6)
+            set_xt(ax, tag, True, i == 1)
+            ax.spines[['top', 'right']].set_visible(False)
+        axs[0, j].set_title(f'Neuron {j + 1}', fontsize=7, pad=3)          # class order: TI, Int, Int, TD
+    for i in (0, 1):
+        axs[i, 0].set_ylabel(YLABEL[tag], fontsize=6)
+        axs[i, 0].text(-0.75, 0.5, TASK_NAMES[tag][i], transform=axs[i, 0].transAxes, rotation=90, fontsize=7,
+                       color=TASK_COLS[i], ha='center', va='center')
+    axs[0, -1].legend(frameon=False, fontsize=5, handlelength=1.2, loc='upper left', bbox_to_anchor=(0.95, 1.05))
+    fig.subplots_adjust(wspace=0.45, hspace=0.35)
+    add_xlabel(fig, axs, tag)
+    plt.savefig(fig_dir + (fname or f'fig3_{"e" if tag == "mouse" else "g"}_example_neurons_{tag}') + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+    return fig
+
+for tag in SPECIES:
+    plot_four(tag)
+
+---- OUTPUT (stream:stdout) ----
+
+── mouse Int-hi: 11 candidates ──
+                  sid   col  snCCGP  sn_within    d1    d2  peak1   peak2   rho  score
+0  IS-2-1L_2025-03-20  1311    0.60       0.80  1.44  2.24  97.27  136.81  0.71   2.24
+1  IS-2-1L_2025-03-13  1079    0.64       0.80 -2.11 -0.67 -78.09  -55.64  0.71   2.11
+2  IS-2-1L_2025-03-12  1056    0.52       0.71 -1.78 -0.64 -51.86  -40.77  0.79   1.78
+3  IS-2-1L_2025-03-26   497    0.62       0.83  0.88  1.67  73.69  129.67  0.57   1.67
+4  JP-2-1L_2025-09-16  1258    0.61       0.72 -1.64 -0.88 -46.19  -24.43  0.53   1.64
+5  IS-2-1L_2025-04-08   151    0.59       0.70  0.49  1.61  21.50   43.23  0.50   1.61
+
+── mouse Int-lo: 8 candidates ──
+                  sid   col  snCCGP  sn_within    d1    d2   peak1   peak2   rho  score
+0  IS-2-1L_2025-03-26  1392    0.57       0.76  0.77  3.23   29.46  134.29  0.22   3.23
+1  IS-2-1L_2025-03-13   702    0.55       0.79 -3.13 -0.58 -249.37  -53.30  0.21   3.13
+2  IS-2-1L_2025-03-26  1292    0.55       0.75  0.32  3.09   12.31  196.10  0.06   3.09
+3  IS-2-1L_2025-03-13   834    0.56       0.71 -2.17 -0.39  -81.76  -15.86  0.19   2.17
+4  IS-2-1L_2025-03-13   903    0.58       0.73  0.24  1.93  -12.85   56.32 -0.23   1.93
+5  IS-2-1L_2025-03-13   605    0.56       0.70 -1.76 -0.34  -40.05   -5.53  0.14   1.76
+
+── fef Int-hi: 1 candidates ──
+     sid   col  snCCGP  sn_within    d1   d2  peak1  peak2   rho  score
+0  0159a  2090    0.57        0.8  2.98  1.0  66.67  36.26  0.54   2.98
+
+── fef Int-lo: 3 candidates ──
+     sid   col  snCCGP  sn_within    d1    d2   peak1  peak2   rho  score
+0  0137a   112    0.56       0.76 -3.19 -0.25  -61.80  11.49 -0.19   3.19
+1  0138a   326    0.52       0.72  2.92  0.26  134.63  12.03  0.09   2.92
+2  0145a  1350    0.53       0.75 -2.28 -0.41  -73.54  -7.54  0.10   2.28
+mouse TI: IS-2-1L_2025-03-20 neuron 738  snCCGP 0.94  within 0.96  d' +3.34 / +4.05  peak R-L +249.4 / +247.7
+mouse Int: IS-2-1L_2025-03-20 neuron 1311  snCCGP 0.60  within 0.80  d' +1.44 / +2.24  peak R-L +97.3 / +136.8
+mouse Int: IS-2-1L_2025-03-26 neuron 1392  snCCGP 0.57  within 0.76  d' +0.77 / +3.23  peak R-L +29.5 / +134.3
+mouse TD: IS-2-1L_2025-03-26 neuron 1589  snCCGP 0.41  within 0.76  d' +1.19 / -0.85  peak R-L +98.2 / -87.2
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+fef TI: 0160a neuron 371  snCCGP 0.71  within 0.84  d' -2.88 / -1.16  peak R-L -31.7 / -31.4
+fef Int: 0159a neuron 2090  snCCGP 0.57  within 0.80  d' +2.98 / +1.00  peak R-L +66.7 / +36.3
+fef Int: 0137a neuron 112  snCCGP 0.56  within 0.76  d' -3.19 / -0.25  peak R-L -61.8 / +11.5
+fef TD: 0136a neuron 654  snCCGP 0.23  within 0.81  d' -1.86 / +1.18  peak R-L -31.2 / +37.1
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 8 [markdown] ########
+## Fig 3 d, f · what the model needs: neural activity, full model, full − choice, full − kinematics
+
+A Left-preferring (top) and a Right-preferring (bottom) choice neuron. Columns: recorded activity, the stored full GLM, and the GLM refit without the choice predictors or without the kinematic predictors (held-out trials, both tasks pooled). `GLM_PICK` = rank among the candidates of each side.
+
+
+######## CELL 9 [code] ########
+import contextlib, io, pickle, time
+from core.session_pipeline import open_glm_stacked_data
+from core.glm_class import make_prediction, deviance
+import core.glm_class as glm_class
+from fef.fit import stacking
+
+GLM_CACHE = os.path.join(ROOT, 'analysis', 'notebooks', 'example_neurons_cache', ''); os.makedirs(GLM_CACHE, exist_ok=True)
+LESION_GROUPS = {'choice':     {'mouse': GC.MERGE['mouse']['Choice'],     'fef': GC.MERGE['fef']['Direction']},
+                 'kinematics': {'mouse': GC.MERGE['mouse']['Kinematics'], 'fef': GC.MERGE['fef']['Kinematics']}}
+GLM_YLABEL = {'mouse': 'Activity (a.u.)', 'fef': 'Firing rate (Hz)'}
+_GLM = {}
+
+def load_glm_session(tag, key):
+    '''X (z-scored design), Y, frame metadata and the stored full fit of one mouse session / FEF probe, task 1 and 2 frames only.'''
+    if (tag, key) in _GLM: return _GLM[tag, key]
+    _GLM.clear()
+    if tag == 'mouse':
+        m, d = key.split('_', 1)
+        with contextlib.redirect_stdout(io.StringIO()):
+            data = open_glm_stacked_data(m, d, print_summary=False)
+        X, Y, meta = data[0], data[1], data[2]; ex = {}
+        p = os.path.join(BASE_DATA_PATH, m, d, 'GLM_uni_results', 'glm_uni_full.pkl')
+    else:
+        s = stacking.load_probe_stack(key); X, Y, meta = s['X'], s['Y'], s['metadata']
+        ex = dict(bin_ms=float(s['provenance']['bin_ms']), win_pre=float(s['provenance']['win_pre']))
+        p = os.path.join(CFG.RESULTS_DIR, 'fits', key, 'GLM_base_results', 'glm_base_full.pkl')
+    keep = np.isin(meta['context'], (1, 2)); X, Y, meta = X[keep], Y[keep], {k: v[keep] for k, v in meta.items()}
+    X, Y = np.asarray(X, float), np.asarray(Y, float)
+    with open(p, 'rb') as f: res = pickle.load(f)
+    assert len(res['combined_test_mask']) == len(X), f'{key}: stored masks do not match the design'
+    if tag == 'fef':
+        ex['move_ms'] = fef_move_ms(key, meta, X, res, ex)
+    _GLM[tag, key] = (X, Y, meta, res, ex)
+    return _GLM[tag, key]
+
+def fef_move_ms(key, meta, X, res, ex):
+    '''Movement onset (ms from target onset) of every model trial, indexed like np.unique(trial_id).'''
+    z = np.load(epoch_path(key), allow_pickle=True)
+    mv_all = z['trial_move_onset_ms'] - z['trial_target_on_ms']
+    ok = ~z['trial_truncated'].astype(bool) & np.isfinite(mv_all)          # the model stack has no trial without a movement onset
+    ec, ea, mv = z['trial_context'][ok], z['trial_angle'][ok] % 360, mv_all[ok]
+    tid = meta['trial_id']; ut, first = np.unique(tid, return_index=True); order = np.argsort(first)
+    sc, sa = meta['context'][first][order], meta['visual_stim'][first][order]
+    out = np.full(len(ut), np.nan); j = 0
+    for i in range(len(sc)):
+        while j < len(ec) and not (ec[j] == sc[i] and np.isclose(ea[j], sa[i])): j += 1
+        assert j < len(ec), f'{key}: model trial {i} not found in the epoch file'
+        out[order[i]] = mv[j]; j += 1
+    # check: the movement kernel switches on a fixed time before movement onset in every trial
+    c = X[:, res['predictor_info']['movement']['start']]; on = c > c.min() + 1e-6
+    st = np.full(len(ut), -1)
+    for i, t_ in enumerate(ut):
+        fr = np.flatnonzero(tid == t_); hit = np.flatnonzero(on[fr])
+        if len(hit): st[i] = hit[0]
+    inner = st > 0
+    lag = ex['win_pre'] + st[inner] * ex['bin_ms'] - out[inner]
+    assert np.std(lag) < ex['bin_ms'], f'{key}: movement onsets do not line up with the movement kernel (sd {np.std(lag):.0f} ms)'
+    return out
+
+def refit_without(tag, X, y, meta, res, lesion):
+    '''The paper's lesion refit (core.session_pipeline.run_lesion_models hyperparameters) with every group of `lesion` removed.'''
+    pinfo = res['predictor_info']; names = list(pinfo); fgs = np.asarray(res['feature_group_size'])
+    assert all(pinfo[g]['end'] - pinfo[g]['start'] == fgs[i] for i, g in enumerate(names)) and fgs.sum() == X.shape[1]
+    drop = [g for g in LESION_GROUPS[lesion][tag] if g in pinfo]
+    keep = np.ones(X.shape[1], bool)
+    for g in drop: keep[pinfo[g]['start']:pinfo[g]['end']] = False
+    fgs_l = np.array([fgs[i] for i, g in enumerate(names) if g not in drop])
+    tr = np.asarray(res['combined_train_mask'], bool)
+    model = glm_class.GLM_CV(n_folds=3, auto_split=True, split_by_group=True, skip_final_fold=True, activation='exp',
+                             loss_type='poisson', regularization='group_lasso', lambda_series=10.0 ** np.linspace(-1, -5, 5),
+                             l1_ratio=0.95, smooth_strength=0.1, optimizer='adam', learning_rate=1e-3,
+                             max_iter_per_lambda=5000, convergence_tol=1e-5)
+    with contextlib.redirect_stdout(io.StringIO()):
+        model.fit(X[tr][:, keep], y[tr][:, None], feature_group_size=fgs_l, group_idx=meta['trial_id'][tr], verbose=False)
+        model.select_model(se_fraction=0., make_fig=False)
+    return keep, np.asarray(model.selected_w, float).ravel(), float(np.asarray(model.selected_w0).ravel()[0]), drop
+
+def glm_predictions(tag, key, col):
+    '''Data, full-model and lesioned (choice, kinematics) predictions on every frame, plus held-out FDEs (refits cached on disk).'''
+    X, Y, meta, res, ex = load_glm_session(tag, key)
+    te = np.asarray(res['combined_test_mask'], bool); y = Y[:, col]
+    fde = lambda p: float(np.ravel(deviance(p[te][:, None], y[te][:, None])[0])[0])
+    out = dict(te=te, y=y)
+    out['full'] = make_prediction(X, np.asarray(res['weights'])[:, [col]], np.asarray(res['w0']).ravel()[[col]], activation='exp').ravel()
+    out['fde_full'] = fde(out['full'])
+    assert np.isclose(out['fde_full'], res['test_frac_dev'][col], atol=1e-4), f'{key} {col}: rebuilt prediction does not reproduce the stored FDE'
+    for lesion in LESION_GROUPS:
+        f = GLM_CACHE + f'{tag}_{key}_{col}' + ('' if lesion == 'choice' else f'_{lesion}') + '.npz'
+        if os.path.exists(f):
+            z = np.load(f); keep, w, b = z['keep'], z['w'], float(z['b'])
+        else:
+            keep, w, b, drop = refit_without(tag, X, y, meta, res, lesion)
+            np.savez(f, keep=keep, w=w, b=b, dropped=np.array(drop))
+        out[lesion] = make_prediction(X[:, keep], w[:, None], np.array([b]), activation='exp').ravel()
+        out['fde_' + lesion] = max(fde(out[lesion]), 0.0)
+    return out
+
+def glm_psth(tag, key, V, frames):
+    '''Trial-averaged Left / Right time course of the frame values V over the frames `frames` -> t, {side: (mean, sem)}.'''
+    X, Y, meta, res, ex = load_glm_session(tag, key)
+    tid = meta['trial_id']; ut, tix = np.unique(tid, return_inverse=True); f = meta['frame_in_trial']
+    if tag == 'mouse':
+        n_x, t = 135, np.arange(135); rel = f - meta['turn_frame_in_trial']
+        xs = [np.where(f < 45, f, -1), np.where((rel >= -45) & (rel < 45), 90 + rel, -1)]   # trial start | turn onset at x = 90
+        tri = pd.DataFrame({'t': tid, 'c': meta['context'], 'ch': meta['choice']}).groupby('t').first().loc[ut]
+        side = tri.ch.to_numpy().astype(int)    # GLM choice = 1 - left_turn (core/prepare_glm_data.prune_task_df): 1 = Right -> side 1
+        scale = 1.0
+    else:
+        n_x = int(round(800 / ex['bin_ms'])); t = -400 + ex['bin_ms'] * (np.arange(n_x) + 0.5)
+        rel = ex['win_pre'] + (f + 0.5) * ex['bin_ms'] - ex['move_ms'][tix]
+        xs = [np.where((rel >= -400) & (rel < 400), np.floor((rel + 400) / ex['bin_ms']), -1).astype(int)]
+        tri = pd.DataFrame({'t': tid, 'c': meta['context'], 'a': meta['visual_stim']}).groupby('t').first().loc[ut]
+        dirs = np.round(tri.a.to_numpy() / 45.0).astype(int) % 8
+        side = np.where(np.isin(dirs, list(RIGHT)), 1, np.where(np.isin(dirs, list(LEFT)), 0, -1))
+        scale = 1000.0 / ex['bin_ms']
+    M = np.full((len(ut), n_x), np.nan)
+    for x in xs:
+        ok = frames & (x >= 0); M[tix[ok], x[ok]] = V[ok] * scale
+    task = tri.c.to_numpy(); out = {}
+    for k in (0, 1):
+        sel = (side == k) & (np.isin(task, (1, 2)) if GLM_TASK is None else (task == GLM_TASK)) & np.isfinite(M).any(1)
+        A = M[sel]; out[k] = (np.nanmean(A, 0), np.nanstd(A, 0) / np.sqrt(np.isfinite(A).sum(0).clip(1)))
+    return t, out
+N_GLM_SHORTLIST = 3                    # candidates refit per preferred side (Left, Right)
+PEAK_WIN = {'fef': (-100, 150)}         # FEF: preferred-side data must peak within this window around movement onset (ms)
+PEAK_GAIN = 1.5                         # ... and the peak must be at least this multiple of the activity 300-400 ms before movement
+PEAK_SEL = 0.5                          # ... and at the peak the other side must be at most (1 - PEAK_SEL) x the preferred side
+MIN_FDE = {'mouse': 0.10, 'fef': 0.15}   # full-model held-out FDE floor for a candidate
+N_PEAK_SCAN = 80                        # how many ranked candidates per side to scan for the peak criterion
+
+def peaks_at_movement(tag, key, col, side):
+    '''FEF only: does the preferred-side trial-averaged firing rate (all task trials) peak around movement onset?'''
+    if tag not in PEAK_WIN: return True
+    X, Y, meta, res, ex = load_glm_session(tag, key)
+    t, M = glm_psth(tag, key, Y[:, col], np.ones(len(Y), bool)); mu, other = M[side][0], M[1 - side][0]
+    i = np.nanargmax(mu); base = np.nanmean(mu[t < -300])
+    return (PEAK_WIN[tag][0] <= t[i] <= PEAK_WIN[tag][1] and mu[i] >= PEAK_GAIN * max(base, 1e-9)
+            and np.nanmax(mu) > np.nanmax(other) and other[i] <= (1 - PEAK_SEL) * mu[i])
+KIN_MAX_FRAC = 0.2                      # shortlist: stored Kinematics contribution at most this fraction of the stored choice contribution
+GLM_TASK = None                         # None = both tasks pooled; 1 or 2 = that task only
+
+def glm_table(tag):
+    if tag == 'mouse':
+        T = mdf[mdf.is_choice].rename(columns={'session_id': 'key', 'dc_Choice': 'dc'})
+    else:
+        T = LES[LES.is_direction].rename(columns={'unit_key': 'key', 'dc_Direction': 'dc'})
+    T = T[(T.dc_Kinematics <= KIN_MAX_FRAC * T.dc) & (T.test_frac_dev >= MIN_FDE[tag])].copy()
+    # preferred side from the window-feature d' of the choice / direction group (DTAB): same side in both tasks, sign = side
+    D = DTAB[tag]; pref = {(s, int(c)): (1 if d1 > 0 else 0) for s, c, d1, d2 in zip(D.sid, D.col, D.d1, D.d2) if np.sign(d1) == np.sign(d2)}
+    idx_of = (lambda k, n: (k, int(n))) if tag == 'mouse' else (lambda k, n: (k.rsplit('_', 1)[0], COL.get((k, int(n)), -1)))
+    T['side'] = [pref.get(idx_of(k, n), -1) for k, n in zip(T.key, T.neuron_idx)]
+    T = T[T.side >= 0].assign(pre=lambda x: np.minimum(x.dc, x.test_frac_dev)).sort_values('pre', ascending=False)
+    keep = []
+    for s, g in T.groupby('side'):
+        g = g.drop_duplicates('key').head(N_PEAK_SCAN)
+        ok = []
+        for r in g.sort_values('key').itertuples():                    # key order: one session load per probe
+            if peaks_at_movement(tag, r.key, int(r.neuron_idx), s): ok.append(r.Index)
+        if tag in PEAK_WIN: print(f'{tag} {SIDE_NAMES[s]}-preferring: {len(ok)} of {len(g)} scanned candidates peak around movement onset')
+        keep.append(g.loc[ok].sort_values('pre', ascending=False).head(N_GLM_SHORTLIST))
+    T = pd.concat(keep)
+    rows = []
+    for r in T.sort_values('key').itertuples():
+        t0 = time.time(); P = glm_predictions(tag, r.key, int(r.neuron_idx))
+        rows.append(dict(key=r.key, col=int(r.neuron_idx), side=SIDE_NAMES[r.side], fde_full=P['fde_full'], fde_choice=P['fde_choice'],
+                         fde_kin=P['fde_kinematics'], seconds=round(time.time() - t0, 1)))
+    G = pd.DataFrame(rows)
+    G['dfde_choice'], G['dfde_kin'] = G.fde_full - G.fde_choice, G.fde_full - G.fde_kin
+    G['score'] = G.dfde_choice - G.dfde_kin
+    # TI / Int / TD label of the neuron (index column = neuron index in the mouse, the session-wide column map in FEF)
+    IDX = RES[SPECIES[tag]]['IDX']; IDX = IDX[IDX.half == 'all']; lab = {(s, int(c)): k for s, c, k in zip(IDX.sid, IDX.col, IDX.cls)}
+    key_of = (lambda r: (r.key, r.col)) if tag == 'mouse' else (lambda r: (r.key.rsplit('_', 1)[0], COL.get((r.key, r.col), -1)))
+    G['ti_td'] = [lab.get(key_of(r), '–') for r in G.itertuples()]
+    return G.sort_values(['side', 'score'], ascending=[True, False]).reset_index(drop=True)
+
+GLM_TABLE = {}
+for tag in SPECIES:
+    GLM_TABLE[tag] = glm_table(tag)
+    print(f'\n── {tag}: held-out FDE of the full model and after removing choice / kinematics; ranked within side by (choice loss - kinematics loss) ──')
+    print(GLM_TABLE[tag].round(3).to_string())
+GLM_PICK = {'mouse': (0, 0), 'fef': (0, 0)}     # rank among Left-preferring, Right-preferring candidates (0 = best)
+GLM_TRACE = 'both'                              # 'preferred': the neuron's preferred-choice trials, one black trace | 'both': Left and Right
+GLM_COLS = (('y', 'Neural activity'), ('full', 'Full model'), ('choice', 'Full − choice'), ('kinematics', 'Full − kinematics'))
+
+def plot_glm_examples(tag, fname=None):
+    G = GLM_TABLE[tag]
+    G = pd.concat([G[G.side == s].iloc[[k]] for s, k in zip(SIDE_NAMES, GLM_PICK[tag])])   # top row Left neuron, bottom row Right
+    fig, axs = plt.subplots(len(G), 4, figsize=(COL_W * 4 + 0.6, ROW_H4 * len(G) + 0.3), dpi=300, squeeze=False)
+    for i, r in enumerate(G.itertuples()):
+        P = glm_predictions(tag, r.key, r.col)
+        s = SIDE_NAMES.index(r.side); show = (s,) if GLM_TRACE == 'preferred' else (0, 1)
+        print(f'{tag}: {r.side}-preferring {r.key} neuron {r.col} ({r.ti_td})  held-out FDE full {r.fde_full:.3f}, '
+              f'without choice {r.fde_choice:.3f}, without kinematics {r.fde_kin:.3f}')
+        panels = [glm_psth(tag, r.key, P[v], P['te']) for v, _ in GLM_COLS]
+        D0 = panels[0][1]
+        if np.nanmax(D0[s][0]) < np.nanmax(D0[1 - s][0]):
+            print(f'   WARNING: in the plotted data this neuron peaks higher on {SIDE_NAMES[1 - s]} trials')
+        top = max(np.nanmax(M[k][0] + M[k][1]) for _, M in panels for k in show)
+        bot = min(np.nanmin(M[k][0] - M[k][1]) for _, M in panels for k in show)
+        ticks = row_ticks(top)
+        for j, (t, M) in enumerate(panels):
+            ax = axs[i, j]
+            for k in show:
+                mu, se = M[k]; c = 'black' if GLM_TRACE == 'preferred' else SIDE_COLS[k]
+                ax.plot(t, mu, color=c, lw=1)
+                ax.fill_between(t, mu - se, mu + se, color=c, alpha=0.2, lw=0)
+            for s_ in ((45, 90) if tag == 'mouse' else (0,)):
+                ax.axvline(s_, color='gray', ls=':', lw=0.7)
+            ax.set_ylim(min(bot, 0) - 0.04 * top, 1.25 * top); ax.set_yticks(ticks)
+            ax.tick_params(axis='y', labelsize=6, labelleft=(j == 0))
+            set_xt(ax, tag, True, i == len(G) - 1)
+            ax.spines[['top', 'right']].set_visible(False)
+            if j:
+                ax.text(0.97, 0.97, f"FDE {P['fde_' + GLM_COLS[j][0]]:.2f}", transform=ax.transAxes, fontsize=4.5,
+                        color='0.35', ha='right', va='top')
+        axs[i, 0].set_ylabel(GLM_YLABEL[tag], fontsize=6)
+        axs[i, 0].text(-0.75, 0.5, f'{r.side}-preferring', transform=axs[i, 0].transAxes, rotation=90, fontsize=7,
+                       ha='center', va='center')
+    for j, (_, title) in enumerate(GLM_COLS):
+        axs[0, j].set_title(title, fontsize=7, pad=3)
+    fig.subplots_adjust(wspace=0.45, hspace=0.35)
+    add_xlabel(fig, axs, tag)
+    plt.savefig(fig_dir + (fname or f'fig3_{"d" if tag == "mouse" else "f"}_glm_lesion_examples_{tag}') + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+    return fig
+
+for tag in SPECIES:
+    plot_glm_examples(tag)
+
+---- OUTPUT (stream:stdout) ----
+
+── mouse: held-out FDE of the full model and after removing choice / kinematics; ranked within side by (choice loss - kinematics loss) ──
+                  key   col   side  fde_full  fde_choice  fde_kin  seconds  dfde_choice  dfde_kin  score ti_td
+0  IS-2-1L_2025-04-09  1431   Left     0.651       0.289    0.628      9.5        0.362     0.022  0.339    TI
+1  IS-2-1L_2025-03-20   831   Left     0.659       0.312    0.634      5.4        0.347     0.025  0.322    TI
+2  IS-2-1L_2025-03-13  1102   Left     0.563       0.257    0.525      8.5        0.306     0.039  0.268    TI
+3  IS-2-1L_2025-04-04  1959  Right     0.575       0.195    0.574     10.4        0.380     0.001  0.379    TI
+4  IS-2-1L_2025-03-26  1581  Right     0.595       0.210    0.574      5.2        0.385     0.021  0.364    TI
+5  IS-2-1L_2025-04-08  2000  Right     0.526       0.167    0.515     10.7        0.360     0.012  0.348    TI
+fef Left-preferring: 10 of 24 scanned candidates peak around movement onset
+fef Right-preferring: 9 of 25 scanned candidates peak around movement onset
+
+── fef: held-out FDE of the full model and after removing choice / kinematics; ranked within side by (choice loss - kinematics loss) ──
+          key  col   side  fde_full  fde_choice  fde_kin  seconds  dfde_choice  dfde_kin  score ti_td
+0  0142a_rFEF  101   Left     0.245       0.106    0.236      0.4        0.139     0.009  0.130    TI
+1  0136a_rFEF   61   Left     0.389       0.250    0.374      0.1        0.140     0.015  0.125    TI
+2  0137a_rFEF  227   Left     0.220       0.159    0.235      0.3        0.061    -0.016  0.076    TI
+3  0146a_lFEF  396  Right     0.204       0.096    0.196      0.3        0.109     0.008  0.101    TI
+4  0145a_rFEF  524  Right     0.152       0.058    0.154      0.4        0.094    -0.003  0.096   Int
+5  0144a_rFEF  346  Right     0.189       0.101    0.175      0.2        0.088     0.014  0.074    TI
+mouse: Left-preferring IS-2-1L_2025-04-09 neuron 1431 (TI)  held-out FDE full 0.651, without choice 0.289, without kinematics 0.628
+mouse: Right-preferring IS-2-1L_2025-04-04 neuron 1959 (TI)  held-out FDE full 0.575, without choice 0.195, without kinematics 0.574
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+fef: Left-preferring 0142a_rFEF neuron 101 (TI)  held-out FDE full 0.245, without choice 0.106, without kinematics 0.236
+fef: Right-preferring 0146a_lFEF neuron 396 (TI)  held-out FDE full 0.204, without choice 0.096, without kinematics 0.196
+
+---- OUTPUT (display_data) [image/png omitted] ----

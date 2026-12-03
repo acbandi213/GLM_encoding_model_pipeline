@@ -1,0 +1,47 @@
+{
+  "analysis_version": "nb1-v1",
+  "datasets": [
+    "mfc",
+    "ha"
+  ],
+  "include_control": false,
+  "primary_window": "reply_pre",
+  "windows": {
+    "reply_pre": [
+      "reply",
+      -1.0,
+      0.5
+    ],
+    "reply_tight": [
+      "reply",
+      -0.5,
+      0.5
+    ],
+    "stim_sfc": [
+      "stim",
+      0.2,
+      1.2
+    ],
+    "stim_wide": [
+      "stim",
+      0.0,
+      2.0
+    ]
+  },
+  "units": "Hz",
+  "blocks_per_role": {
+    "S": 2,
+    "T": 1,
+    "E": 1
+  },
+  "n_rotations": 12,
+  "task_cells": [
+    "task",
+    "response"
+  ],
+  "effector_cells": [
+    "effector",
+    "response"
+  ],
+  "seed": 0
+}

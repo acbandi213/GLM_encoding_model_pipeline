@@ -97,12 +97,15 @@ def unit_index(sess, pool, splits=SPLITS, pref=None, gmul=None):
     return T
 
 
-def pooled_cuts(index_tables):
-    """Quartile cuts per (mode, split, half) pooled over the networks of one condition, group units with finite snCCGP only
-    (comp_labels' rule). Returns a DataFrame with hi / lo cuts and n."""
+def pooled_cuts(index_tables, prop_ti=None, prop_td=None):
+    """Tail cuts per (mode, split, half) pooled over the networks of one condition, group units with finite snCCGP only
+    (comp_labels' rule). Default = the setup's PROP_TI / PROP_TD (quartiles); the paper figures use 0.20 / 0.20.
+    Returns a DataFrame with hi / lo cuts and n."""
+    prop_ti = PROP_TI if prop_ti is None else prop_ti
+    prop_td = PROP_TD if prop_td is None else prop_td
     I = pd.concat(index_tables, ignore_index=True)
     I = I[I.group & np.isfinite(I.snCCGP)]
-    C = I.groupby(['mode', 'split', 'half']).snCCGP.agg(hi=lambda s: s.quantile(1 - PROP_TI), lo=lambda s: s.quantile(PROP_TD), n='size')
+    C = I.groupby(['mode', 'split', 'half']).snCCGP.agg(hi=lambda s: s.quantile(1 - prop_ti), lo=lambda s: s.quantile(prop_td), n='size')
     return C.reset_index()
 
 

@@ -1,0 +1,40 @@
+{
+  "status": "Gate 0 answers recorded 2026-10-29; all confirmed by Akhil",
+  "protocol_answers_2026_10_29": {
+    "P1_opsin": "excitation is the headline (confirmed by Akhil); negative current and silencing are kept as secondary model results",
+    "P2_tasks": "both tasks, analysed separately",
+    "P3_epochs": "cue = first 300 ms after cue onset; pre = last 300 ms before go; whole = cue onset to go",
+    "P4_ensemble_size": 10,
+    "P5_targets": "TI or TD ensembles are targeted; random, intermediate, non-choice and influence-matched ensembles stay as model controls",
+    "P6_trials": "probably many; the power analysis extends to 800 trials per task x condition",
+    "P7_measure": "both behaviour and non-targeted neuron responses",
+    "P8_accuracy_target": "yes, about 0.70",
+    "dose_sd": "within one condition: per-step SD of total input around the task x stimulus x own-choice cell mean",
+    "matched_setting": "extra input noise on the stimulus rings (difficulty_settings_<run>.json); not contrast, which makes networks lean ~80/20",
+    "labels": "ceiling sims: stored labels (run-wide pooled cuts). ~71 % sims: choice-balanced labels measured in the noise setting (results/labels/matched_noise_balanced_<run>.csv via lib.labels.load_matched_labels), cuts 20/80 % pooled over the networks of each pair"
+  },
+  "runs": ["q1_relu_shared", "q1_softplus_shared", "tm_relu_partial_g100"],
+  "tasks_stimulated": "both, on separate trial sets",
+  "perturbations": ["positive_current", "negative_current", "silence"],
+  "epochs": ["cue", "pre", "whole"],
+  "ensemble_sizes": [10],
+  "ensemble_rule": "Akhil 2026-10-29: per network and choice preference (sign of d' in the stimulated task), draw 10 from the 15 most TI-like / TD-like choice-group units; mixed = 5 + 5; Int = the 15 units nearest the middle of the cut band; random = any choice-group unit of that preference; lib/ensembles.py",
+  "ensemble_pool_top": 15,
+  "ensemble_size_note": "Akhil 2026-10-29: 10 units, the size plausible for the holographic experiment. Single-preference pools hold ~12-35 units per network, so 20 and 40 are dropped.",
+  "draws_per_kind_network_pair": 20,
+  "ensemble_kinds": ["TI-R", "TI-L", "TI-mixed", "TD-R", "TD-L", "TD-mixed", "Int", "random_choice", "nonchoice_active", "influence_matched_TD", "influence_matched_random"],
+  "current_doses_sd": [0.25, 0.5, 1, 2, 4],
+  "difficulty_settings": ["ceiling", "matched"],
+  "matched_difficulty_mode": "noise",
+  "matched_choice_accuracy_target": 0.71,
+  "influence_matching_relative_tolerance": 0.1,
+  "power_trials_per_task_condition": [50, 100, 150, 200, 300, 400, 600, 800],
+  "measurement_choice_units": 172,
+  "network_task_minimum_stored_yang_accuracy": 0.9,
+  "robust_sign_count_minimum": 9,
+  "phase1_pairs": {
+    "q1_relu_shared": [["Go Mod1", "Go Mod2"], ["Sac", "Pursuit"]],
+    "q1_softplus_shared": [["Go Mod1", "Go Mod2"], ["Sac", "Pursuit"]],
+    "tm_relu_partial_g100": [["T-maze Vis", "T-maze Aud"], ["Go Mod1", "Go Mod2"], ["Sac", "Pursuit"]]
+  }
+}

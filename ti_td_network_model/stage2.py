@@ -37,7 +37,8 @@ def load_batched(src_dirs, n_inputs_new, n_outputs):
     c0 = cfgs[0]
     model = BatchedRateRNN(n_inputs_new, n_outputs, [c['seed'] for c in cfgs], n_units=c0['n_units'], tau_ms=c0['tau_ms'], dt_ms=c0['dt_ms'],
                            nonlin=c0['nonlin'], noise_sd=c0['noise_sd'], rec_gain=c0['rec_gain'],
-                           f_ti=None if c0['composition'] == 'unconstrained' else c0['f_ti'], graded=c0.get('graded'))
+                           f_ti=None if c0['composition'] == 'unconstrained' else c0['f_ti'], graded=c0.get('graded'),
+                           modal_bias=c0.get('modal_bias', 0.0), modal_channels=c0.get('modal_channels'))
     with torch.no_grad():
         for k, net in enumerate(nets):
             n_old = net.W_in.shape[1]

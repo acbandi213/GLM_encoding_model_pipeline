@@ -7,7 +7,6 @@
     "in fef/config.py are provisional defaults that WP2 overwrites here; read this",
     "file, not those constants."
   ],
-
   "unit_qc": {
     "_registered": "2026-08-04",
     "_registered_by": "WP0.5, before any QC value was computed",
@@ -27,17 +26,23 @@
     ],
     "criteria": {
       "firing_rate_hz": {
-        "op": ">=", "value": 0.1, "computable": true,
+        "op": ">=",
+        "value": 0.1,
+        "computable": true,
         "source": "Noneman Methods 1); Hunt et al. 2025",
         "definition": "session-wide spike count / recording duration, where duration is the probe's own last spike time (see recording_truncation below), NOT the behavioural session span"
       },
       "amplitude_cutoff": {
-        "op": "<=", "value": 0.1, "computable": true,
+        "op": "<=",
+        "value": 0.1,
+        "computable": true,
         "source": "Noneman Methods 2); Hill et al. 2011; Siegle et al. 2021",
         "definition": "estimated fraction of missing spikes from the per-unit amplitude histogram (Allen/SpikeInterface method: 500 bins, gaussian smoothing sigma=3, integrate the tail beyond the point where the smoothed density returns to its first-bin value; capped at 0.5)"
       },
       "isi_violations_ratio": {
-        "op": "<=", "value": 0.10, "computable": true,
+        "op": "<=",
+        "value": 0.1,
+        "computable": true,
         "source": "Noneman Methods 3); Hill et al. 2011",
         "definition": "Hill/SpikeInterface ratio = violation_rate / total_rate, with violation_time = 2 * n_spikes * (isi_threshold - min_isi)",
         "isi_threshold_ms": 1.0,
@@ -45,12 +50,16 @@
         "_note": "isi_threshold_ms is NOT a free choice -- 1.0 ms is stored in the files themselves at protocol.quality_metrics.isi_violation.isi_threshold_ms"
       },
       "nn_hit_rate": {
-        "op": ">=", "value": 0.2, "computable": false,
+        "op": ">=",
+        "value": 0.2,
+        "computable": false,
         "source": "Noneman Methods 4); Siegle et al. 2021; Chung et al. 2017",
         "blocked_by": "per-spike PC features absent from the released files"
       },
       "l_ratio": {
-        "op": "<=", "value": 5, "computable": false,
+        "op": "<=",
+        "value": 5,
+        "computable": false,
         "source": "Noneman Methods 5); Schmitzer-Torbert et al. 2005",
         "blocked_by": "per-spike PC features absent from the released files"
       }
@@ -66,18 +75,19 @@
         "units on a threshold nobody published."
       ],
       "max_template_similarity": {
-        "gate": false, "report": true,
+        "gate": false,
+        "report": true,
         "definition": "per unit, the maximum off-diagonal value of sorting.similar_templates",
         "flag_above": 0.8
       },
       "nearest_unit_distance_um": {
-        "gate": false, "report": true,
+        "gate": false,
+        "report": true,
         "definition": "distance to the nearest other unit's median spike position on the probe",
         "flag_below": 20.0
       }
     }
   },
-
   "task_relevance": {
     "_registered": "2026-08-04",
     "_registered_by": "WP0.5, before WP1 computed any epoch spike count",
@@ -95,34 +105,51 @@
       "applied in that order and reported separately."
     ],
     "epochs_ms": {
-      "visual": [50, 150],
-      "saccade": [-50, 50],
-      "pursuit": [-50, 50],
-      "baseline": [-100, 0],
+      "visual": [
+        50,
+        150
+      ],
+      "saccade": [
+        -50,
+        50
+      ],
+      "pursuit": [
+        -50,
+        50
+      ],
+      "baseline": [
+        -100,
+        0
+      ],
       "_note": "already matches fef/config.py EPOCH_* exactly; anchors are target onset, saccade onset, pursuit onset, and target onset respectively"
     },
     "criteria": {
       "_all_required": true,
       "_scope": "evaluated PER EPOCH; a neuron is included if all four hold in AT LEAST ONE epoch",
       "presence": {
-        "op": ">=", "value": 0.90,
+        "op": ">=",
+        "value": 0.9,
         "definition": "fraction of condition blocks in which the unit fired at least once, where a block is one correct trial per unique condition combination",
         "source": "Noneman Methods (1)",
         "_deviation": "DEVIATION FROM THE PAPER, stated deliberately. They evaluate per task, replacing the usual presence_ratio over 60 s bins. But 'unique condition combination' does not transfer: Monkey S has 8 directions x 2 eccentricities x 5 delays = 80 cells while Monkey Y has 8, so the same 90% rule means very different things per animal. WE DEFINE A BLOCK BY DIRECTION ONLY (8 cells), per task. Report the count this changes."
       },
       "baseline_modulation": {
-        "test": "wilcoxon_signed_rank", "alpha": 0.05,
+        "test": "wilcoxon_signed_rank",
+        "alpha": 0.05,
         "definition": "per-trial epoch firing rate vs per-trial rate in the 100 ms window immediately preceding target onset",
         "source": "Noneman Methods (2)"
       },
       "rate_floor_hz": {
-        "op": ">=", "value": 1.0,
+        "op": ">=",
+        "value": 1.0,
         "definition": "mean rate in the epoch, for AT LEAST ONE direction (not the overall mean)",
         "source": "Noneman Methods (3); Cohen and Kohn 2011; Khanna et al. 2019",
         "_note": "10x stricter than unit_qc's 0.1 Hz session-wide floor, and applied per epoch rather than session-wide"
       },
       "direction_tuning": {
-        "test": "permutation", "alpha": 0.05, "n_permutations": 1000,
+        "test": "permutation",
+        "alpha": 0.05,
+        "n_permutations": 1000,
         "statistic": "range of mean firing rate across the 8 directions (best minus worst)",
         "rule": "observed statistic must exceed the 95th percentile of the null built by shuffling direction labels",
         "multi_level_conditions": "tested separately within each level of any non-direction condition (eccentricity, ramp speed); tuned if significant in at least one level. PD and SI computed on all trials pooled.",
@@ -136,7 +163,6 @@
       "rationale_paper": "large baseline shifts between tasks likely reflect recording instability rather than genuine task-related modulation",
       "_our_note": "PARTIALLY REDUNDANT with recording_truncation below, which is a known, per-probe cause of exactly this signature. Apply the truncation gate FIRST and report how many units this criterion still removes afterwards -- if it removes many, there is a second instability source we have not identified."
     },
-
     "_THE_TRAP": [
       "The inclusion rule is an OR ACROSS EPOCHS, and that is load-bearing, not",
       "incidental. Requiring significance in BOTH tasks selects for units that are",
@@ -155,7 +181,6 @@
       "tuned_neither": "excluded",
       "_caution": "bin 2 is NOT simply 'the CD neurons'. In mouse PPC a genuine CD cell is ACTIVE IN BOTH contexts with REVERSED tuning (remapping) -- see the RNN work, where conflating 'silent in one context' with 'context-dependent' was a substantive error. A unit tuned only in saccade is a DIFFERENT phenomenon and must be named differently."
     },
-
     "two_kinds_of_dependence": {
       "_registered": "2026-08-04, at Akhil's instruction: do not measure dependence only on units responsive in both",
       "_problem": [
@@ -203,7 +228,6 @@
       "selectivity_index_is_axial": "Noneman eq. 1-2 use the 2*theta harmonic, so their PD is a preferred AXIS (theta and theta+180 are identical) and SI is orientation selectivity, not direction selectivity. Their significance TEST (criterion 4) is on the best-minus-worst range and IS direction-sensitive, so the gate itself is fine. Do not build a directional analysis on the axial SI; fef/config.py already flags harmonic=2 as 'Noneman's convention, quotable on their axis'."
     }
   },
-
   "recording_truncation": {
     "_registered": "2026-08-04",
     "_derivation": [
@@ -230,43 +254,68 @@
     "_buffer_note": "the authors already subtracted their 5 s buffer before sorting; do not subtract it twice",
     "keep_v1_heuristic_as_crosscheck": true
   },
-
   "trial_selection": {
     "_registered": "2026-08-04",
     "_derivation": "carried from v1 unchanged; re-validated in WP0 (results/WP0_data_validation.md Result 2)",
     "result_correct": "CORRECT",
     "min_reps_per_condition": 5,
     "artifact_sd": 3.0,
-    "dead_rate_frac": 0.30,
+    "dead_rate_frac": 0.3,
     "equalize_contexts": true
   },
-
   "dgi": {
     "_registered": "2026-08-04",
     "_registered_by": "WP2 step 1, BEFORE the FEF DGI distribution was computed or inspected",
-
     "mouse_reference": {
       "_status": "RECONCILED. The two figures were never in conflict -- they are the same file at two different CUT DEFINITIONS, plus a one-session difference.",
       "source": "analysis/split_coupling_neurons.csv (mouse PPC), responsive neurons only",
       "session_reconciliation": {
-        "file_as_read_by_v1": {"sessions": 40, "n_total": 62519, "n_responsive": 25406},
-        "manuscript": {"sessions": 39, "n_total": 60495, "n_responsive": 25114, "responsive_pct": 41.5},
+        "file_as_read_by_v1": {
+          "sessions": 40,
+          "n_total": 62519,
+          "n_responsive": 25406
+        },
+        "manuscript": {
+          "sessions": 39,
+          "n_total": 60495,
+          "n_responsive": 25114,
+          "responsive_pct": 41.5
+        },
         "difference": "the manuscript drops KO-6-00/2026-04-06 (2,024 neurons, 292 responsive). Dropping it reproduces 60,495 / 25,114 EXACTLY and the responsive fraction lands on 41.5%.",
         "authoritative": "the 39-session manuscript set"
       },
       "abs_cpi_median": 0.2246,
-      "proportions_at_0.33_0.67": {"CI": 0.628, "Int": 0.197, "CD": 0.175,
-                                   "n": [15767, 4960, 4387]},
-      "proportions_at_0.1_0.8": {"CI": 0.264, "Int": 0.598, "CD": 0.138,
-                                 "n": [6634, 15024, 3456]},
+      "proportions_at_0.33_0.67": {
+        "CI": 0.628,
+        "Int": 0.197,
+        "CD": 0.175,
+        "n": [
+          15767,
+          4960,
+          4387
+        ]
+      },
+      "proportions_at_0.1_0.8": {
+        "CI": 0.264,
+        "Int": 0.598,
+        "CD": 0.138,
+        "n": [
+          6634,
+          15024,
+          3456
+        ]
+      },
       "_note": "fef/config.py's 62.5/19.9/17.6 is the same computation on all 40 sessions -- reproduced exactly, and the dropped session shifts nothing material (62.8/19.7/17.5 on 39). Its OTHER citation, 'CI n=6,634 and CD n=3,456 at 0.1/0.8', is also reproduced exactly. Both numbers were always correct; the config comment framed them as competing sources when they are two cuts on one source."
     },
-
     "cuts": {
       "_rule": "PROPORTION-MATCHED, not value-matched: DGI and |CPI| are different quantities on different scales, so the FEF cuts are the DGI quantiles that reproduce the mouse's CI/Int/CD FRACTIONS. Both arms below are registered NOW, before the FEF DGI distribution exists, so neither can be selected after seeing a result.",
       "primary": {
         "name": "manuscript-matched",
-        "target_proportions": {"CI": 0.264, "Int": 0.598, "CD": 0.138},
+        "target_proportions": {
+          "CI": 0.264,
+          "Int": 0.598,
+          "CD": 0.138
+        },
         "ci_thresh": 0.8156,
         "cd_thresh": -0.5074,
         "_why": "this is what the PAPER calls CI and CD (|CPI| < 0.1 and >= 0.8). It is the scientifically authoritative definition.",
@@ -274,26 +323,27 @@
       },
       "secondary": {
         "name": "v1-matched",
-        "target_proportions": {"CI": 0.628, "Int": 0.197, "CD": 0.175},
-        "ci_thresh": 0.1770,
+        "target_proportions": {
+          "CI": 0.628,
+          "Int": 0.197,
+          "CD": 0.175
+        },
+        "ci_thresh": 0.177,
         "cd_thresh": -0.3806,
         "_why": "v1's 0.33/0.67 was a pragmatic widening for FEF's small per-probe samples, not a claim about the mouse. Registered as a PRE-PLANNED SECONDARY ARM reported alongside the primary -- NOT as a fallback triggered by the primary being inconvenient."
       },
       "_both_reported": "every CI/CD number in WP2 onward states which arm it comes from. A result that appears in only one arm is reported as such."
     },
-
     "reliability_floor": 0.2,
     "n_splits": 50,
     "ci_thresh": null,
     "cd_thresh": null,
     "_thresh_note": "SUPERSEDED 2026-08-10: the derived values live inside cuts.primary / cuts.secondary (two registered arms, so a single top-level pair would be ambiguous). These top-level keys stay null and must not be read. The DGI_* constants in fef/config.py remain provisional defaults and must not be read by any analysis module.",
     "derivation_population": "Monkey S only, pass_qc & usable & both-tuned (n=881). PLAN A1 makes S the primary arm and Y a replication arm on a different protocol; a replication arm is evaluated against the primary's thresholds, so the S-derived cuts are applied to Y unchanged. Y-internal quantiles are reported as a sensitivity line only (results/WP2_analysis_summary.json).",
-
     "gate_b_abs": 0.7,
     "gate_b_frac": 0.85,
     "_gate_b_note": "GATE B is deliberately on an ABSOLUTE DGI value, not on the proportion-matched cuts. A proportion-matched cut is a quantile, so a fixed fraction sits above it by construction and a 'no mixture' distribution could never be detected."
   },
-
   "changelog": [
     {
       "date": "2026-08-04",
@@ -311,6 +361,164 @@
       "by": "WP2 (scripts/wp2_analysis.py)",
       "change": "Filled the DERIVED cut values from the registered proportion rule: primary (manuscript-matched) ci_thresh=+0.8156 / cd_thresh=-0.5074; secondary (v1-matched) ci_thresh=+0.1770 / cd_thresh=-0.3806. These are quantiles of the Monkey S both-tuned usable DGI_corrected distribution (n=881), NOT tuned values -- the proportion targets and the quantile RULE were registered 2026-08-04, before any FEF DGI existed. One decision the registration left open is resolved and recorded under derivation_population: the quantiles are computed on Monkey S only (PLAN A1: S is the primary arm; Y is a different protocol) and applied to Y unchanged. HONEST TIMELINE (corrected after adversarial review of this entry's first wording): the S-only choice was embodied in the exploration snippet that FIRST computed the quantiles, so the values were necessarily seen the moment the choice ran -- 'decided before inspection' is true of the RULE and the proportion targets (2026-08-04), and of the S-only intent, but there was no code artifact fixing the S-only choice before its output was visible. The values are deterministic given rule + population (independently re-derived to 6 dp by a reviewer), and nothing was altered after inspection. Top-level ci_thresh/cd_thresh stay null; the per-arm values inside cuts.* are authoritative.",
       "not_a_change_to": "target_proportions, reliability_floor, n_splits, gate_b_* -- all as registered"
+    },
+    {
+      "date": "2026-09-09",
+      "by": "FEF_TI_TD_model_DGI notebook",
+      "change": "Registered model_dgi_move cuts: primary TI>=+0.8002/TD<=-0.3517; secondary TI>=+0.3007/TD<=-0.2341. Same proportion-matching rule as dgi.cuts, same S-derived/Y-applied convention; derived and written before the decoding cells of the same notebook executed."
+    },
+    {
+      "date": "2026-09-09",
+      "by": "FEF_TI_TD_model_DGI notebook",
+      "change": "Registered model_dgi_move cuts: primary TI>=+0.7727/TD<=-0.3674; secondary TI>=+0.2159/TD<=-0.2604. Same proportion-matching rule as dgi.cuts, same S-derived/Y-applied convention; derived and written before the decoding cells of the same notebook executed. First registered the same day with a per-task FDE > 0.05 gate in BOTH tasks (n = 822 S units; cuts primary +0.8002/-0.3517, secondary +0.3007/-0.2341). That gate was relaxed to the pooled FDE AFTER seeing that it left only 4 probes with >= 10 units of each class (a power problem, not a result): the decoding numbers from the first gate were TI 0.65 / TD 0.30 hemifield on n = 4 sessions and are not reported. The cut VALUES remain rule-derived quantiles; only the population changed."
+    },
+    {
+      "date": "2026-09-10",
+      "by": "TI_TD_input_output_binding notebook",
+      "change": "Registered the input-/output-binding rule (split-half replicated sign of purF<->purB; mouse sn_transfer) before classification."
+    },
+    {
+      "date": "2026-09-11",
+      "by": "TI_TD_geometry_8cond notebook (mouse repo)",
+      "change": "Registered geometry_8cond: the two 8-condition Bernardi designs (context x output x epoch; context x output x previous trial), trial-count floor 5 per cell on the decode set, sub-half rule for the epoch design, all-16 vs matched CCGP splits, 30-draw geometric null. Registered before the run."
+    },
+    {
+      "date": "2026-09-15",
+      "by": "Updated_Figure_5 notebook",
+      "change": "Registered the switch-alignment, decoder and tuning-preservation rules for Figure 5 before the analyses ran."
+    },
+    {
+      "date": "2026-09-15",
+      "by": "Updated_Figure_5 notebook",
+      "change": "Tuning-preservation rule v2: the first version replicated a call across the two half assignments, but those are mirror images (sign from half A with y from half B is the same test as sign from B with y from A) and the TD class selection conditions both, so noise neurons were called reversed; calls are now made on the index half and confirmed out of sample on the decoding half, and the virtual lesion chooses units on the index half only. Changed after the first run showed the flaw, before any number was reported."
+    },
+    {
+      "date": "2026-09-15",
+      "by": "Updated_Figure_5 v2 notebook",
+      "change": "Registered the priming-defined class rule, usable-pair rule, behaviour alignment, decoder, binding-plane and reliability rules for Figure 5 v2 before the analyses ran."
+    },
+    {
+      "date": "2026-09-15",
+      "by": "Updated_Figure_5 v3 notebook",
+      "change": "Figure 5 reworked around five points; registered the neuron set, retention, behaviour-conditioned index, rule-gated and rule-vs-drift rules before the analyses ran."
+    },
+    {
+      "date": "2026-09-15",
+      "by": "Conflict_CCGP notebook",
+      "change": "Registered the conflict CCGP design (cube, plane, cell minima, class matching, nulls, rule control) before any analysis cell ran."
+    },
+    {
+      "date": "2026-09-15",
+      "by": "Conflict_CCGP notebook",
+      "change": "Conflict CCGP: after an adversarial audit of the design (and before the final run) added three rules to the entry registered earlier the same day \u2014 the |phi(choice, cue side)| <= 0.6 exclusion for the cue claim (a session where the animal follows one cue inflates BOTH the choice and the cue arm), the crossover difference-of-differences as the safe statistic, and the rule that any analysis on <= 5 sessions is reported descriptively with no Wilcoxon p-value (exact two-sided floor 0.125 at n = 4). Headline numbers are the same with and without the phi filter."
     }
-  ]
+  ],
+  "model_dgi_move": {
+    "_registered": "2026-09-09",
+    "_registered_by": "notebooks/FEF_TI_TD_model_DGI.ipynb, cell 1a, BEFORE any decoding on these classes",
+    "_axis": "movement-epoch model DGI = Pearson r between the GLM_base model's predicted 8-direction tuning curves (mean predicted rate in the +-60 ms window around the movement onset recovered from the design's movement-kernel columns) in the saccade and pursuit tasks; see results/GLM_FIG2_mouse_port.md 1d",
+    "_rule": "IDENTICAL to dgi.cuts._rule: quantiles of the Monkey S distribution that reproduce the mouse CI/Int/CD fractions, applied to Y unchanged",
+    "derivation_population": "Monkey S model-usable units (WP0.5 QC pass, pooled held-out FDE > 0.05, model-vs-data movement-epoch tuning r > 0.5 in both tasks), n = 1531",
+    "_history": "First registered the same day with a per-task FDE > 0.05 gate in BOTH tasks (n = 822 S units; cuts primary +0.8002/-0.3517, secondary +0.3007/-0.2341). That gate was relaxed to the pooled FDE AFTER seeing that it left only 4 probes with >= 10 units of each class (a power problem, not a result): the decoding numbers from the first gate were TI 0.65 / TD 0.30 hemifield on n = 4 sessions and are not reported. The cut VALUES remain rule-derived quantiles; only the population changed.",
+    "cuts": {
+      "primary": {
+        "ci_thresh": 0.7727,
+        "cd_thresh": -0.3674,
+        "target_proportions": {
+          "CI": 0.264,
+          "Int": 0.598,
+          "CD": 0.138
+        }
+      },
+      "secondary": {
+        "ci_thresh": 0.2159,
+        "cd_thresh": -0.2604,
+        "target_proportions": {
+          "CI": 0.628,
+          "Int": 0.197,
+          "CD": 0.175
+        }
+      }
+    }
+  },
+  "snccgp_binding": {
+    "_registered": "2026-09-10",
+    "_registered_by": "analysis/notebooks/TI_TD_input_output_binding.ipynb (mouse repo), before the binding classification ran",
+    "_rule": "per unit, purF<->purB = hemifield snCCGP between forward-step and backward-step pursuit trials (movement-hemifield labels), computed on two random halves of the trials (stratified by context x label x step direction); input-bound if < 0.5 on BOTH halves, output-bound if > 0.5 on BOTH halves, undetermined otherwise. Mouse analogue: sn_transfer (correct -> error, choice labels, balanced accuracy) per context; choice-bound if > 0.5 on both halves in every context with within-context accuracy >= 0.55, stimulus-bound if < 0.5 on both halves in such a context.",
+    "classes": "TI / TD = pooled top / bottom quartile of the all-trials sac<->pur snCCGP over both monkeys (dial notebook rule)",
+    "chance": 0.5,
+    "within_gate_mouse": 0.55
+  },
+  "geometry_8cond": {
+    "_registered": "2026-09-11",
+    "_registered_by": "analysis/build_ti_td_geometry_8cond_notebook.py (mouse repo), before the 8-condition geometry ran",
+    "_rule": "Two 8-condition designs run identically in both species: context (mouse visual/audio; FEF saccade/pursuit) x output (mouse choice L/R; FEF movement hemifield L/R) x third variable, where third = EPOCH (mouse: stimulus window frames 15-60 vs choice window frames 60-105, previous-trial normalized; FEF: movement onset -50..+50 ms vs steady state +100..+400 ms, movement-locked, converted to rates) or PREVIOUS TRIAL (the previous trial's output, same labels; FEF only when the previous trial is the consecutive trial of the same block). Neurons, classes (pooled snCCGP quartiles), trial halves (seed 7, stratified by context x output) and N = 15 exactly as the dial notebook; classes and % TI from the index half, all geometry on the other half, both assignments averaged. Epoch design: the decode half is split once more into two sub-halves (stratified by context x output, seed 10 + half) so that every trial contributes ONE sample (early window for sub-half 1, late window for sub-half 2), both assignments averaged; no trial appears in both epochs, so the 8 conditions are trial-disjoint and every decoder is cross-validated over trials.",
+    "min_trials_per_condition_decode_set": 5,
+    "n_fixed": 15,
+    "n_draws": 3,
+    "min_units_per_class": 6,
+    "ccgp_splits": "3 training conditions per side, all 16 splits (Bernardi et al. Figs 3/5) = headline; the 4 splits whose held-out pair differs only in the dichotomy variable = \"matched\" (reported alongside for the three main-effect dichotomies)",
+    "null": "geometric random model, 30 draws, abstract = CCGP > null mean + 2 SD per session; pooled test = Wilcoxon of CCGP - null mean over sessions",
+    "chance": 0.5
+  },
+  "figure5_switch_mechanism": {
+    "_registered": "2026-09-15",
+    "_registered_by": "analysis/notebooks/Updated_Figure_5.ipynb (mouse repo)",
+    "_updated": "2026-09-15",
+    "classes": "Figure 4 classes reused unchanged (dial cache; pooled quartiles per index half)",
+    "switch": "first trial of a block whose context differs from the preceding block; trials since switch counted on the chronological trial axis (mouse: raw trial table incl. congruent trials; FEF: attempted-trial index within the block; ICG: incongruent trials since the rule change)",
+    "carried_over_decoder": "trained on the other context's trials of the decoding half, excluding the 15 trials before each switch; scored on every post-switch trial of the decoding half",
+    "relearned_decoder": "trained on the new context's decoding-half trials >= EARLY_N after a switch ({'mouse': 25, 'icg': 25, 'fef': 200}); scored on trials < EARLY_N",
+    "tuning_preservation_plane": "per index half: reference context = the context with the larger |AUC - 0.5| on that half, sign fixed there; x, y = signed AUC - 0.5 in the reference / other context ON THE INDEX HALF; call = preserved if x > 0.05 and y > 0.05, reversed if x > 0.05 and y < -0.05, lost if x > 0.05 and |y| <= 0.05, undetermined if x <= 0.05. Every call is confirmed OUT OF SAMPLE on the decoding half (the same signed AUCs on the other trials); the true-reversed share is estimated as 2 p - 1 with p the fraction of index-half reversed calls whose decoding-half y is below 0. Both half assignments averaged",
+    "virtual_lesion": "units removed / sign-corrected are chosen by the index-half call; the decoder is trained and tested on the decoding half only",
+    "unit_matching": "TI vs TD unit-count matched (>= 6, 5 draws); training classes need >= 8 trials each"
+  },
+  "figure5_v2_pairs": {
+    "_registered": "2026-09-15",
+    "_updated": "2026-09-15",
+    "_registered_by": "analysis/notebooks/Updated_Figure_5.ipynb (v2, priming / conflict pairs)",
+    "classes": "TI / TD from the snCCGP across visual / audio contexts of the SAME-DAY PRIMING session (all trials, Figure 4 recipe), with Figure 4's global all-trials cuts (mouse_raw_index.csv, half = all: TI >= top-quartile cut, TD <= bottom-quartile cut); neuron group = priming GLM choice class, matched into the conflict session by ROI index",
+    "usable_pairs": "priming session has >= 12 trials in each of the visual and audio contexts and >= 6 choice neurons",
+    "behaviour": "incongruent trials only; forward alignment on the first incongruent trial of a rule block, backward alignment on the last; the block-switch criterion could not be recovered from the data (last-30-trial accuracy before a switch ranges 0.37-0.97), so the running 30-trial accuracy and the 65% line are descriptive",
+    "decoders": "all incongruent trials of the conflict session; contexts = rule blocks; TI vs TD unit-count matched (>= 6, 5 draws); carried-over decoder trained on the other rule excluding the 15 incongruent trials before each switch; re-learned decoder trained on trials >= 25 after a switch",
+    "binding_plane": "sign of each neuron fixed by its preferred side in its preferred priming context; x = mean over rules of signed AUC(activity, choice) - 0.5, y = mean over rules of signed AUC(activity, visual-cue side) - 0.5, incongruent trials; choice-bound if x > 0.05 on both odd and even trials, visual-cue-bound if y > 0.05 on both, audio-cue-bound if y < -0.05 on both, none otherwise (the two halves are independent samples; the sign comes from the other session)",
+    "reliability": "split-half (20 stratified halves of the incongruent trials, rule x choice x outcome) Pearson r of the conflict index across neurons within each priming class, Spearman-Brown corrected"
+  },
+  "figure5_v3_points": {
+    "_registered": "2026-09-15",
+    "_updated": "2026-09-15",
+    "_registered_by": "analysis/notebooks/Updated_Figure_5.ipynb (v3)",
+    "neuron_set": "choice class in BOTH the priming and the conflict session (GLM lesion class, Figure 3 rule), matched by ROI index; priming-only set as a printed robustness check",
+    "classes": "TI / TD from the snCCGP across visual / audio contexts of the same-day priming session (all trials), Figure 4 global all-trials cuts",
+    "usable_pairs": "priming session has >= 12 trials in each context and >= 6 neurons in the set",
+    "retention": "retained fraction of a class = (conflict class mean - conflict population mean) / (priming class mean - priming population mean); within-task benchmark = the same quantity between the two trial halves of the long unisensory sessions (Figure 4 dial cache)",
+    "binding_plane": "sign from the preferred side in the preferred priming context; x = choice-following within fixed cue side, y = visual-cue-following within fixed choice; calls replicated on odd / even incongruent trials at |value| > 0.05",
+    "behaviour_conditioned_index": "across-rule snCCGP recomputed on rule-following incongruent trials only (and on rule-violating trials only), >= 6 trials per label per rule",
+    "rule_gated": "a conflict choice neuron is rule-gated if |AUC - 0.5| > 0.1 under one rule and < 0.05 under the other on both odd and even trials; invariant / reversed if > 0.1 under both with the same / opposite sign on both halves",
+    "rule_vs_drift": "rule-block decoding (5-fold, stratified by rule x choice, balanced accuracy) against a drift benchmark: decoding the first vs second temporal half of each block from the same neurons; and, where a session has >= 2 blocks of each rule, a held-out-block decoder"
+  },
+  "conflict_ccgp": {
+    "_registered": "2026-09-15",
+    "_updated": "2026-09-15",
+    "_registered_by": "analysis/notebooks/Conflict_CCGP.ipynb",
+    "neuron_set": "choice class in BOTH the priming and the conflict session (GLM lesion class, Figure 3 rule), matched by ROI index \u2014 Figure 5 v3's set; the priming-only choice class is the printed robustness set",
+    "classes": "TI / TD from the snCCGP across the visual / audio contexts of the same-day priming session (all trials), at Figure 4 global all-trials quartile cuts; classes are therefore defined out of the session the geometry is measured in",
+    "usable_pairs": "priming session has >= 12 trials in each context and >= 6 neurons in the set (9 of 12 pairs)",
+    "cube": "incongruent trials; cond = rule*4 + cue*2 + choice with rule 0 = visual, cue = the visually instructed side, choice = the side turned to; 35 balanced dichotomies; CCGP with k = 3 training conditions per side (16 splits), matched-split subset reported alongside",
+    "plane": "within one rule; cond = cue*2 + choice; headline CCGP = the same-other-variable splits (XSPLITS), strict all-4-split value reported alongside; a session contributes a rule only if that rule passes the cell minimum, and its two rules are averaged",
+    "min_per_cell": "every cell used by a design must have >= 5 trials; the headline is replicated at >= 8 and both counts are reported, together with the sessions each excludes",
+    "min_units_per_class": 6,
+    "class_matching": "TI and TD are compared at n = min(n_TI, n_TD) units in that session, 5 random draws each, with a random-subpopulation draw of the same n as the third arm; the population dial uses a fixed N = 15 with 10 draws",
+    "n_fixed": 15,
+    "n_draws_class": 5,
+    "n_draws_fixed": 10,
+    "geometric_null": "Bernardi's geometric random model (centroids randomised at matched signal variance, noise clouds kept and rotated), 100 draws, recomputed on the same splits as the statistic; 'abstract' = CCGP > null mean + 2 SD, counted per session",
+    "rule_control": "the rule dichotomy is reported with a leave-one-block-out decoder (train on the other blocks, test a whole held-out block) in the sessions with >= 2 blocks of each rule; a value above the geometric null but below chance on a held-out block is drift, not a rule code",
+    "strategy_design": "choice across the animal\u2019s strategy is run with strategy POOLED over rules (cond = followed_rule*2 + choice) because within a single rule the strategy x choice partition is identical to the cue side x choice partition",
+    "outcome": "outcome is not a separate design: outcome == followed_rule == (choice == the rule-relevant cue), so it is the parity dichotomy of the cube",
+    "reporting": "every headline reports the pooled value, the per-mouse values, the per-session dots and the count of sessions or session-rules that failed the cell minimum",
+    "crossover": "the safe statistic for the TI/TD claim is the per-session difference of differences, (TI - TD on the choice dichotomy) - (TI - TD on the cue dichotomy), because a session in which choice and cue side are collinear inflates BOTH arms; reported with a session bootstrap alongside the Wilcoxon",
+    "phi_cut": "a session-rule whose |phi(choice, cue side)| exceeds 0.6 is excluded from the CUE claim (there choice and cue are close to the same axis and are not separately estimable); the exclusion is reported, not silent, and the headline is shown with and without it",
+    "small_n_rule": "any analysis restricted to <= 5 sessions (the cube, the leave-one-block-out control) is reported descriptively \u2014 per-session dots against each session\u2019s own geometric null \u2014 and never with a Wilcoxon p-value, whose exact two-sided floor is 0.25 at n = 3, 0.125 at n = 4 and 0.0625 at n = 5"
+  }
 }

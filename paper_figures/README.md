@@ -13,11 +13,11 @@ versions of the same panel share one cell (the function is called once per speci
 | `figure_3.ipynb` | c–g | `setup_glm.py` + `setup_population.py`; GLM refits cached in `analysis/notebooks/example_neurons_cache/` | ~15 min |
 | `figure_4.ipynb` | e–j, k–p (a–d schematics) | `analysis/sandbox/sandbox.py` on `setup_population.py`, **full** setting | minutes once the cache exists |
 | `figure_5.ipynb` | b–g (multitask RNN; a is a schematic) | stored multitask-RNN results in `multitask_ti_td/results/q1/q1_relu_shared/` (no training) | ~15 s |
-| `figure_s1.ipynb` | a–h | `analysis/behavior_supp/metrics.py` | ~1 min |
+| `figure_s1.ipynb` | a–g (mouse d′ computed in the notebook, not on the page) | `analysis/behavior_supp/metrics.py` | ~1 min |
 | `figure_s2.ipynb` | a–h | `setup_fig2.py` (time-resolved, population-size, error-trial and task-axis decoders recomputed) | ~15 min |
 | `figure_s3.ipynb` | a–j (mouse a–e, monkey f–j) | `setup_glm.py` | ~15 min |
-| `figure_s4.ipynb` | a–l (mouse a–f, monkey g–l) | same sandbox cache as Figure 4; c, i add `analysis/behavior_supp/metrics.py` | minutes |
-| `figure_s5.ipynb` | b, c (a is a schematic) | same sandbox cache as Figure 4 (lesions) | ~30 min first run |
+| `figure_s4.ipynb` | a–l (mouse a–f, monkey g–l) | same sandbox cache and the same sessions as Figure 4; d, j = `sb.td_pref_task` (TD-only decoder, preferred vs non-preferred task) | minutes |
+| `figure_s5.ipynb` | b, c (a is a schematic) | same sandbox cache and the same sessions as Figure 4 (lesions) | ~30 min first run |
 | `figure_s6.ipynb` | b–e (a is a schematic) | `setup_switch.py` (decoders cached in `_updated_figure5_v2_cache`) | ~2 min |
 | `figure_s7.ipynb` | a–h (RNN 1, supplement to Figure 5: robustness) | `multitask_ti_td/ed_compute.py` → `multitask_ti_td/ed_cache/` (no training; ~15 min CPU + ~3 min GPU if the cache is missing) | ~1 min (cached) |
 | `figure_s8.ipynb` | a–f (RNN 2: what TI / TD units do; a–f were i–n of the single-page v4 figure) | same cache as Figure S7 | ~1 min (cached) |
@@ -30,6 +30,7 @@ its layout and its own `tables/<name>.csv`):
 | `extra_noise_correlations.ipynb` (v4 Figure S6) | a, b | `setup_coupling.py` + `ti_td_noise_corr.py` (residuals of the stored GLMs, nothing fitted) | ~10 min first run |
 | `extra_analysis_windows.ipynb` (v5 Figure S9) | a–e (new in v5: the mouse result in every analysis window) | sandbox on `setup_population.py`, one cache per window, **full** setting | ~1 h first run |
 | `extra_pursuit_step.ipynb` (Figure S10) | b–g (a is a schematic; new: monkey forward- vs backward-step pursuit trials, monkey S) | `setup_step.py` on the sandbox, **full** setting; cached in `ProcessedData/_paper_step_cache/` | ~20 min first run |
+| `extra_cross_species_index.ipynb` (new, not numbered) | a–e (mouse and monkey choice neurons pooled on one index; TI / TD = top / bottom 20 % of the pooled neurons, applied to each species; a controls panel is kept in the notebook but not on the page) | `analysis/sandbox/shared_index.py` on the Figure 4 sandbox label cache, **full** setting; layout written by hand (no .ai page) | minutes once the Figure 4 cache exists |
 
 **Numbering (2026-10-26).** Supplementary figures are S1 behaviour, S2 population decoding, S3 GLM, S4 within-task readouts,
 S5 lesion readouts, S6 conflict task (v4 S7), S7 RNN 1 and S8 RNN 2 (v4 S8 split: a–h robustness, i–n → a–f what the units do).
@@ -104,10 +105,17 @@ back there as `#EB098D`, `#0E6938`, `#ED1C24`, `#2E3192`: those are CMYK round t
   same (TD / TI = bottom / top 20 %: 1,638 / 1,638 mouse, 225 / 225 monkey).
 * **Figure S4 a, g**: at the full setting the mouse % TD vs within-task slope is −0.085 (r = −0.46, p = 0.005; .ai −0.068, −0.36,
   0.028) and the monkey one +0.033 (r = 0.30, p = 0.18; .ai +0.041, 0.36, 0.11); the other S4 panels move by ≤ 0.005.
-* **Figure S4 c, i** (new): behavioural accuracy = % correct averaged over the two tasks from `analysis/behavior_supp/metrics.py`
-  (identical to `setup_population`'s `BEH`); % TI over every choice neuron with labels from all trials (`x_from='all'`). Mouse
-  r = +0.41, p = 0.009 (n = 39); monkey r = +0.50, p = 0.009 (n = 26). The .ai values (+0.36 / +0.69) came from the old fast-mode
-  fixed-size subsets; `x_from='half'` (the held-out neuron-half % TI of panels a / b) gives +0.39 / +0.65.
+* **Figures 4, S4 and S5: one session set, floor of 4 (2026-11-10).** Every decoding panel of the three figures uses the sessions that enter
+  the three-point panels, i.e. at least 4 TI and 4 TD neurons on a trial half (`min_units=4`, was 6; `sb.common_sessions`): 35 mouse
+  and 18 monkey sessions (15 S + 3 Y; at a floor of 6 the monkey set was 15 with a single monkey Y session). The histograms (Fig. 4 e, k)
+  still show every choice neuron. The numbers quoted in the two bullets above are from before this change (floor 6, no common set).
+  Figure S5 went from 37 mouse / 21 monkey sessions to the same 35 / 18 (all lesion effects keep sign and significance).
+  figure_s3 / extra_analysis_windows still use `min_units=6`.
+* **Figure S4 c, i, d, j (reorganised 2026-11-10).** The behaviour panels (% TI vs behavioural accuracy, old c / i) are removed; the
+  within-task three-point panels moved from d / j to c / i; d / j are new: the TD-only decoder scored separately in the TD neurons'
+  preferred and non-preferred task. Preferred task of a TD neuron = the task with its higher cross-validated single-neuron choice
+  accuracy on the label half of the trials (ties → larger |d′|); all TD neurons sharing a preferred task form one decoder on the
+  other half. The .ai page still has the old c / i / d / j panels.
 * **Figure S6 and extra_noise_correlations use the 20 % tails** (bottom / top 20 % of the index), the same definition as Figures 4, S4 and S5.
   extra_noise_correlations shows noise correlations for both species (`<species>_five_tails20.pkl`, no fitting). Figure S6 uses the switch decoders
   recomputed into `_updated_figure5_v2_cache/tails20/`.

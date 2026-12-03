@@ -3,7 +3,7 @@
 # For each seed:
 #   1. run_enriched_seeds.py --gate  -> train + balanced-export + readout + naive slope
 #      + weak/strong-form CD split + PR/k90 dimensionality   (row -> enriched_seed_metrics.csv)
-#   2. leakage-corrected global LOO, SHARDED across NSH processes (~4x faster on 8 cores)
+#   2. leakage-corrected global LOO, SHARDED across NSH processes
 #   3. combine -> LOO slope row -> seed_loo.csv
 #
 # Usage:  zsh gate_batch.sh <N> <place_field_gain> <lambda_act> <recurrent 0|1> <seed1> <seed2> ...
@@ -14,7 +14,10 @@ cd "$(dirname "$0")/../.."
 LOG=RNN_modeling/report/logs
 mkdir -p "$LOG"
 N="$1"; PF="$2"; LA="$3"; REC="$4"; shift 4
-NSH=4
+# NSH was 4 with a comment claiming "~4x faster on 8 cores" — this box has 24, and
+# measured shard efficiency is 93% at 8 shards (7.43x on 8). Each shard is capped at
+# OMP_NUM_THREADS=2, so 8 shards = 16 of 24 threads. (2026-07-16)
+NSH=${NSH:-8}
 for S in "$@"; do
   # mirror make_model_tag(): _N suffix only when N != 128, _ff when recurrent=0
   TAG="enr_g1.2_pf${PF}_la${LA}"

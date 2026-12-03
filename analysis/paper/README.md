@@ -1,6 +1,6 @@
 # Paper figure notebooks
 
-One notebook per figure of the current layout (`Paper_figures_reframe`, 5 main + 4 supplement), in
+One notebook per figure of the current layout (`Paper_figures_reframe`, 6 main + 5 supplement), in
 `analysis/notebooks/`. Each cell block is one panel, in figure order, under a header like
 `## Fig3 g, h · snCCGP histogram …` that names the output file(s).
 
@@ -10,11 +10,14 @@ One notebook per figure of the current layout (`Paper_figures_reframe`, 5 main +
 | `Fig2_population_generalization` | 2 a–h | `setup_fig2.py` |
 | `Fig3_graded_invariance` | 3 a–c · 3 d–j | `setup_glm.py` · `setup_population.py` |
 | `Fig4_composition` | 4 a–f | `setup_population.py` |
-| `Fig5_rule_switch` | 5 b–e (a is a schematic) | `setup_switch.py` |
+| `Fig5_coupling` | 5 a–f (ΔFDE, noise correlation, coupling weight; mouse + monkey) | `setup_coupling.py` |
+| `Fig6_rule_switch` | 6 b–g (a is a schematic) | `setup_switch.py` |
+| `Fig7_choice_xor_task_lesions` | 7 c–f (a, b are schematics): choice within / across, XOR and task from all choice neurons; random / TI / Int / TD lesions as change and as raw accuracy; task-type controls. Figure number provisional | `setup_population.py` |
 | `FigS1_population_generalization_supp` | S1 (time-resolved, FEF 90°/270°, 8-direction SVM) | `setup_fig2.py` |
 | `FigS2_glm_encoding_model` | S2 (schematics, responsiveness, example fits) | `setup_glm.py` |
 | `FigS3_composition_controls` | S3 (% TD dial, % TI vs behaviour, within-task controls) | `setup_population.py` |
-| `FigS4_rule_switch_supp` | S4 (uni vs conflict snCCGP, conflict-only neurons) | `setup_switch.py` |
+| `FigS4_rule_switch_supp` | S4 (uni vs conflict snCCGP, conflict-only neurons; supplement to Figure 6) | `setup_switch.py` |
+| `FigS5_coupling_supp` | S5 (coupling scatters, graded index, controls; supplement to Figure 5) | `setup_coupling.py` |
 
 ## How it fits together
 

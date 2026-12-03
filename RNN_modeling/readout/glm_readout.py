@@ -55,6 +55,11 @@ class ReadoutConfig:
     # audio stimulus predictor must get the SAME frame-0 support as visual, else
     # early audio activity is unreadable and no audio-preferring (CPI<0) units appear.
     audio_start_position: float = 0.0
+    # Include velocity × position predictors. Off for the enriched/latent models; ON for the
+    # behavioral model, whose whole premise is that the network's self-generated MOVEMENT
+    # (injected into y_velocity/x_velocity by export_behav) must be modeled so CI movement-
+    # encoders are well-fit and movement can be regressed out (the A2 falsification test).
+    include_velocity: bool = False
     # Model identities (mirror the real pipeline's two models)
     base_dir: str = 'GLM_uni_results'
     base_prefix: str = 'GLM_uni'
@@ -80,7 +85,7 @@ class GLMReadout:
     def build_stacked(self, glm_data_dict: Dict, print_summary: bool = False):
         """generate_predictors -> stack_design_matrices -> save_glm_data."""
         dms, names, pinfo = generate_predictors(
-            glm_data_dict, include_velocity=False,
+            glm_data_dict, include_velocity=self.cfg.include_velocity,
             audio_start_position=self.cfg.audio_start_position)
         X, Y, metadata, groups = stack_design_matrices(
             glm_data_dict, dms, pinfo, neural_metric='deconv', print_summary=print_summary)

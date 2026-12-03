@@ -1,0 +1,362 @@
+
+######## CELL 0 [markdown] ########
+# Figure S1 — Behaviour in the two tasks of each species
+
+One cell per panel; the plotting function is defined inside the cell. Mouse: one dot per imaging session (39 sessions, 7 mice),
+visual (pink) vs audio (green). Macaque: one dot per session, saccade (pink) vs pursuit (green), each monkey separately. Bars =
+mean ± SEM over sessions, grey lines join the two tasks of a session, bracket = paired t-test. There is no panel e.
+
+| panel | content | output |
+|---|---|---|
+| a | mouse % correct | `figs1_a_mouse_accuracy.svg` |
+| b | mouse sensitivity d′ | `figs1_b_mouse_dprime.svg` |
+| c | mouse trials per minute | `figs1_c_mouse_trials_per_min.svg` |
+| d | mouse previous-choice weight | `figs1_d_mouse_repeat_weight.svg` |
+| f | macaque % correct | `figs1_f_monkey_accuracy.svg` |
+| g | macaque direction error of the launched movement | `figs1_g_monkey_direction_error.svg` |
+| h | macaque movement latency | `figs1_h_monkey_latency.svg` |
+| i | macaque error types | `figs1_i_monkey_failure_types.svg` |
+
+Per-trial tables and metrics: `analysis/behavior_supp/` (unchanged).
+
+
+######## CELL 1 [code] ########
+# ── setup: output folder, the behaviour metrics module (analysis/behavior_supp/metrics.py), paper colours ──
+import os, sys
+ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'
+sys.path.insert(0, ROOT + '/paper_figures'); sys.path.insert(0, ROOT + '/analysis/behavior_supp')
+from paper_style import *
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+from scipy.stats import ttest_rel, ttest_1samp, wilcoxon
+import metrics as M
+fig_dir = figure_dir('figure_s1')
+CONTEXT_COLORS = {'Visual': TASK1, 'Audio': TASK2}; MONKEY_CONTEXT_COLORS = {'Saccade': TASK1, 'Pursuit': TASK2}
+MONKEYS = (('S', 'Monkey S', 1000), ('Y', 'Monkey Y', 2000))
+
+def plot_paired_on_ax(ax, W, contexts, context_colors, ylim, yticks, ylabel=None, fontsize=7,
+                      jitter_seed=1000, dot_size=5, p_y=None, p_step=None, ref=None):
+    # Fig. 1 plot_accuracy geometry: bar = mean (alpha .7), black SEM whisker, one dot per session
+    # joined by a grey line, paired t-test bracket. W: rows = sessions, columns = contexts.
+    W = W[contexts].dropna()
+    x_positions, jitter_amount = np.arange(len(contexts)), 0.1
+    for i, ctx in enumerate(contexts):
+        vals = W[ctx].values
+        mean, sem = vals.mean(), vals.std(ddof=1) / np.sqrt(len(vals))
+        ax.bar(i, mean, color=context_colors.get(ctx, 'grey'), alpha=0.7)
+        ax.errorbar(i, mean, yerr=sem, fmt='none', color='black', capsize=3)
+    for k, (_, row) in enumerate(W.iterrows()):
+        rng = np.random.default_rng(jitter_seed + k * 100)
+        jitter = rng.uniform(-jitter_amount, jitter_amount)
+        xs = x_positions + jitter
+        ax.plot(xs, row.values, color='gray', alpha=0.3, lw=.4, zorder=1)
+        for x, y, ctx in zip(xs, row.values, contexts):
+            ax.scatter(x, y, color=context_colors.get(ctx, 'grey'), s=dot_size, alpha=0.6,
+                       edgecolor='white', lw=0.3, zorder=2)
+    if ref is not None:
+        ax.axhline(ref, color='gray', ls=':', alpha=0.5)
+    _, p = ttest_rel(W[contexts[0]], W[contexts[1]])
+    span = ylim[1] - ylim[0]
+    y_pos = p_y if p_y is not None else ylim[1] - 0.06 * span
+    h = 0.015 * span
+    ax.plot([0, 1], [y_pos, y_pos], 'k-', lw=1, clip_on=False)
+    ax.plot([0, 0], [y_pos - h, y_pos], 'k-', lw=1, clip_on=False)
+    ax.plot([1, 1], [y_pos - h, y_pos], 'k-', lw=1, clip_on=False)
+    ax.text(.5, y_pos + h * .7, 'p<0.001' if p < 0.001 else f'p={p:.3f}', ha='center', va='bottom',
+            fontsize=fontsize - 2, clip_on=False)
+    ax.set_xticks(x_positions)
+    ax.set_xticklabels(contexts, fontsize=fontsize)
+    ax.set_ylim(*ylim); ax.set_yticks(yticks)
+    if ylabel:
+        ax.set_ylabel(ylabel, fontsize=fontsize)
+    ax.tick_params(axis='both', labelsize=fontsize)
+    return W, p
+
+
+def report(name, W, contexts, p):
+    a, b = contexts
+    print(f'{name}: {a} {W[a].mean():.2f} ± {W[a].sem():.2f}, {b} {W[b].mean():.2f} ± {W[b].sem():.2f}; '
+          f'paired t p = {p:.3g}, Wilcoxon p = {wilcoxon(W[a], W[b]).pvalue:.3g}, n = {len(W)}')
+
+# ── per-trial tables -> per-session summaries ──
+MK = M.load_monkey()
+MK_SESS = M.monkey_session_summary(MK)
+MK_FAIL = M.monkey_failures(MK)
+MS, KIN = M.load_mouse()
+MS = MS[MS.ctx.isin(['Visual', 'Audio'])]
+MS_SESS = M.mouse_session_summary(MS)
+MS_HIST = M.mouse_history_weights(MS)
+MS_RUN = M.mouse_running(MS, KIN)             # running speed / run duration per trial (printed with panel c)
+print('monkey sessions', MK.groupby('monkey').session.nunique().to_dict(), '| mouse sessions', MS.sid.nunique(), 'mice', MS.animal.nunique())
+
+---- OUTPUT (stream:stdout) ----
+monkey sessions {'S': 16, 'Y': 10} | mouse sessions 39 mice 7
+
+
+######## CELL 2 [markdown] ########
+## Fig S1 a · mouse % correct
+
+% correct per imaging session in the visual and audio tasks. `FLOOR` reproduces the Figure 1 display convention (sessions below 55 % shown at 55 %); raw means are printed.
+
+
+######## CELL 3 [code] ########
+def plot_mouse_accuracy(fname='figs1_a_mouse_accuracy'):
+    FLOOR = 55.0          # Fig. 1 convention: sessions below 55 % are shown at 55 %; None = raw values
+    W_raw = MS_SESS.pivot(index='sid', columns='ctx', values='pct_correct')[['Visual', 'Audio']]
+    W = W_raw.clip(lower=FLOOR) if FLOOR is not None else W_raw
+    fig, ax = plt.subplots(1, 1, figsize=(1.5, 1.5), dpi=150)
+    W, p = plot_paired_on_ax(ax, W, ['Visual', 'Audio'], CONTEXT_COLORS, ylim=(0, 105), yticks=np.arange(0, 101, 20),
+                             ylabel='Accuracy (%)', dot_size=8, p_y=104, ref=50)
+    plt.tight_layout()
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+    return W, p, W_raw
+
+W, p, W_raw = plot_mouse_accuracy()
+report('% correct (as plotted)', W, ['Visual', 'Audio'], p)
+print(f'   raw: visual {W_raw.Visual.mean():.1f}, audio {W_raw.Audio.mean():.1f}, paired t p = '
+      f'{ttest_rel(W_raw.Visual, W_raw.Audio).pvalue:.3g}; '
+      f'{int((W_raw < 55).sum().sum())} session x context values below 55 %')
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+% correct (as plotted): Visual 72.21 ± 2.13, Audio 68.77 ± 1.97; paired t p = 0.248, Wilcoxon p = 0.342, n = 39
+   raw: visual 71.6, audio 67.8, paired t p = 0.254; 12 session x context values below 55 %
+
+---- OUTPUT (stream:stderr) ----
+/Users/akhilbandi/anaconda3/lib/python3.11/site-packages/scipy/stats/_morestats.py:4088: UserWarning: Exact p-value calculation does not work if there are zeros. Switching to normal approximation.
+  warnings.warn("Exact p-value calculation does not work if there are "
+
+
+######## CELL 4 [markdown] ########
+## Fig S1 b · mouse sensitivity (d′)
+
+Signal-detection d′ per session: how well the choice follows the cue, independent of a side bias (0 = chance).
+
+
+######## CELL 5 [code] ########
+def plot_mouse_dprime(fname='figs1_b_mouse_dprime'):
+    W = MS_SESS.pivot(index='sid', columns='ctx', values='dprime')
+    fig, ax = plt.subplots(1, 1, figsize=(1.5, 1.5), dpi=150)
+    W, p = plot_paired_on_ax(ax, W, ['Visual', 'Audio'], CONTEXT_COLORS, ylim=(0, 5), yticks=np.arange(0, 6, 1),
+                             ylabel="d′ (sensitivity)", dot_size=8, p_y=4.75)
+    plt.tight_layout()
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+    return W, p
+
+W, p = plot_mouse_dprime()
+report("d'", W, ['Visual', 'Audio'], p)
+C = MS_SESS.pivot(index='sid', columns='ctx', values='criterion').abs()
+print(f"   |criterion| (side bias): visual {C.Visual.mean():.2f}, audio {C.Audio.mean():.2f}, "
+      f"paired t p = {ttest_rel(C.Visual, C.Audio).pvalue:.3g}")
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+d': Visual 1.52 ± 0.16, Audio 1.30 ± 0.16; paired t p = 0.377, Wilcoxon p = 0.521, n = 39
+   |criterion| (side bias): visual 0.41, audio 0.40, paired t p = 0.896
+
+
+######## CELL 6 [markdown] ########
+## Fig S1 c · mouse trials per minute
+
+Trials completed per minute in each task, per session (trials divided by the time they occupied, trial start through the end of the inter-trial interval).
+
+
+######## CELL 7 [code] ########
+def plot_mouse_trials_per_min(fname='figs1_c_mouse_trials_per_min'):
+    TR = M.mouse_trial_rate(MS)          # trials / minute they occupied (trial start through the end of the ITI)
+    W = TR.pivot(index='sid', columns='ctx', values='trials_per_min')
+    fig, ax = plt.subplots(1, 1, figsize=(1.5, 1.5), dpi=150)
+    W, p = plot_paired_on_ax(ax, W, ['Visual', 'Audio'], CONTEXT_COLORS, ylim=(0, 6.5), yticks=np.arange(0, 7, 2),
+                             ylabel='Trials per minute', dot_size=8, p_y=6.1)
+    plt.tight_layout()
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+    return W, p
+
+W, p = plot_mouse_trials_per_min()
+report('trials per minute', W, ['Visual', 'Audio'], p)
+V = MS_RUN.groupby(['sid', 'ctx']).stem_speed.median().unstack()
+print(f'   stem running speed: visual {V.Visual.mean():.1f}, audio {V.Audio.mean():.1f} '
+      f'({100 * (V.Audio.mean() / V.Visual.mean() - 1):+.1f} %), paired t p = {ttest_rel(V.Visual, V.Audio).pvalue:.3g}')
+D_ = MS_RUN.groupby(['sid', 'ctx']).duration_s.median().unstack()
+print(f'   run duration (start -> arm): visual {D_.Visual.mean():.2f} s, audio {D_.Audio.mean():.2f} s, '
+      f'paired t p = {ttest_rel(D_.Visual, D_.Audio).pvalue:.3g}')
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+trials per minute: Visual 4.58 ± 0.13, Audio 4.58 ± 0.12; paired t p = 0.912, Wilcoxon p = 0.929, n = 39
+   stem running speed: visual 99.3, audio 102.5 (+3.2 %), paired t p = 0.0225
+   run duration (start -> arm): visual 7.96 s, audio 7.74 s, paired t p = 0.132
+
+
+######## CELL 8 [markdown] ########
+## Fig S1 d · mouse reliance on the previous choice
+
+Weight of the previous choice in a logistic regression predicting the current choice from the cue, the previous choice and previous choice × previous outcome (0 = the previous trial has no influence).
+
+
+######## CELL 9 [code] ########
+def plot_mouse_repeat_weight(fname='figs1_d_mouse_repeat_weight'):
+    W = MS_HIST.pivot(index='sid', columns='ctx', values='w_prev_choice')
+    fig, ax = plt.subplots(1, 1, figsize=(1.5, 1.5), dpi=150)
+    W, p = plot_paired_on_ax(ax, W, ['Visual', 'Audio'], CONTEXT_COLORS, ylim=(-0.8, 2), yticks=[-0.5, 0, 0.5, 1, 1.5],
+                             ylabel='Previous-choice weight', dot_size=8, p_y=1.85, ref=0)
+    plt.tight_layout()
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+    return W, p
+
+W, p = plot_mouse_repeat_weight()
+report('previous-choice weight', W, ['Visual', 'Audio'], p)
+for c in ('Visual', 'Audio'):
+    print(f'   {c}: vs 0 one-sample t p = {ttest_1samp(W[c], 0).pvalue:.3g}')
+S_ = MS_HIST.pivot(index='sid', columns='ctx', values='w_stim').dropna()
+print(f'   cue weight: visual {S_.Visual.mean():.2f}, audio {S_.Audio.mean():.2f}, '
+      f'paired t p = {ttest_rel(S_.Visual, S_.Audio).pvalue:.3g}')
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+previous-choice weight: Visual 0.34 ± 0.07, Audio 0.45 ± 0.09; paired t p = 0.273, Wilcoxon p = 0.388, n = 36
+   Visual: vs 0 one-sample t p = 2.99e-05
+   Audio: vs 0 one-sample t p = 1.12e-05
+   cue weight: visual 1.23, audio 1.09, paired t p = 0.505
+
+
+######## CELL 10 [markdown] ########
+## Fig S1 f · macaque % correct
+
+% of all trials completed correctly in each task, per session.
+
+
+######## CELL 11 [code] ########
+def plot_monkey_accuracy(fname='figs1_f_monkey_accuracy'):
+    fig, axes = plt.subplots(1, 2, figsize=(2.5, 1.4), dpi=150, sharey=True)
+    for ax, (mk, title, seed) in zip(axes, MONKEYS):
+        W = MK_SESS[MK_SESS.monkey == mk].pivot(index='session', columns='task', values='pct_correct')
+        W, p = plot_paired_on_ax(ax, W, ['Saccade', 'Pursuit'], MONKEY_CONTEXT_COLORS, ylim=(0, 100),
+                                 yticks=np.arange(0, 101, 20), jitter_seed=seed, p_y=95)
+        ax.set_title(title, fontsize=7, pad=8)
+        report(f'% correct monkey {mk}', W, ['Saccade', 'Pursuit'], p)
+    axes[0].set_ylabel('Accuracy (%)', fontsize=7)
+    fig.tight_layout()
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+
+plot_monkey_accuracy()
+
+---- OUTPUT (stream:stdout) ----
+% correct monkey S: Saccade 89.12 ± 0.64, Pursuit 84.44 ± 0.89; paired t p = 7.49e-05, Wilcoxon p = 9.16e-05, n = 16
+% correct monkey Y: Saccade 57.02 ± 4.45, Pursuit 42.07 ± 7.65; paired t p = 0.182, Wilcoxon p = 0.16, n = 10
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 12 [markdown] ########
+## Fig S1 g · macaque direction error
+
+Median absolute angle between where the eye moved and where the target was (saccade: primary-saccade vector; pursuit: eye velocity in the first 100 ms after onset, catch-up saccades removed).
+
+
+######## CELL 13 [code] ########
+def plot_monkey_direction_error(fname='figs1_g_monkey_direction_error'):
+    fig, axes = plt.subplots(1, 2, figsize=(2.5, 1.4), dpi=150, sharey=True)
+    for ax, (mk, title, seed) in zip(axes, MONKEYS):
+        W = MK_SESS[MK_SESS.monkey == mk].pivot(index='session', columns='task', values='abs_dir_err')
+        W, p = plot_paired_on_ax(ax, W, ['Saccade', 'Pursuit'], MONKEY_CONTEXT_COLORS, ylim=(0, 24),
+                                 yticks=np.arange(0, 25, 8), jitter_seed=seed, p_y=21.5)
+        ax.set_title(title, fontsize=7, pad=8)
+        report(f'|direction error| (deg) monkey {mk}', W, ['Saccade', 'Pursuit'], p)
+    axes[0].set_ylabel('Direction error (°)', fontsize=7)
+    fig.tight_layout()
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+
+plot_monkey_direction_error()
+
+---- OUTPUT (stream:stdout) ----
+|direction error| (deg) monkey S: Saccade 2.26 ± 0.05, Pursuit 5.46 ± 0.09; paired t p = 4.22e-14, Wilcoxon p = 3.05e-05, n = 16
+|direction error| (deg) monkey Y: Saccade 9.20 ± 0.34, Pursuit 14.15 ± 0.76; paired t p = 0.000114, Wilcoxon p = 0.00195, n = 10
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 14 [markdown] ########
+## Fig S1 h · macaque movement latency
+
+Median latency per session (saccade: go cue → saccade onset; pursuit: target motion onset → pursuit onset).
+
+
+######## CELL 15 [code] ########
+def plot_monkey_latency(fname='figs1_h_monkey_latency'):
+    fig, axes = plt.subplots(1, 2, figsize=(2.5, 1.4), dpi=150, sharey=True)
+    for ax, (mk, title, seed) in zip(axes, MONKEYS):
+        W = MK_SESS[MK_SESS.monkey == mk].pivot(index='session', columns='task', values='latency')
+        W, p = plot_paired_on_ax(ax, W, ['Saccade', 'Pursuit'], MONKEY_CONTEXT_COLORS, ylim=(0, 280),
+                                 yticks=np.arange(0, 281, 70), jitter_seed=seed, p_y=255)
+        ax.set_title(title, fontsize=7, pad=8)
+        report(f'latency (ms) monkey {mk}', W, ['Saccade', 'Pursuit'], p)
+    axes[0].set_ylabel('Latency (ms)', fontsize=7)
+    fig.tight_layout()
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+
+plot_monkey_latency()
+
+---- OUTPUT (stream:stdout) ----
+latency (ms) monkey S: Saccade 199.97 ± 1.47, Pursuit 96.03 ± 0.55; paired t p = 2.34e-21, Wilcoxon p = 3.05e-05, n = 16
+latency (ms) monkey Y: Saccade 215.20 ± 4.76, Pursuit 133.65 ± 1.80; paired t p = 3.33e-08, Wilcoxon p = 0.00195, n = 10
+
+---- OUTPUT (display_data) [image/png omitted] ----
+
+######## CELL 16 [markdown] ########
+## Fig S1 i · macaque error types
+
+% of all trials ending in each error type, mean over sessions; 100 minus the bar height is the accuracy of panel f.
+
+
+######## CELL 17 [code] ########
+def plot_monkey_failure_types(fname='figs1_i_monkey_failure_types'):
+    ERR_ORDER = ['Broke fixation', 'Lost target', 'Lost pursuit', 'No movement', 'Ignored']
+    ERR_COL = {'Broke fixation': '#3B3B3B', 'Lost target': '#8C8C8C', 'Lost pursuit': '#C2A35A',
+               'No movement': '#6A9FD4', 'Ignored': '#D9D9D9'}
+    F = MK_FAIL.pivot_table(index=['session', 'monkey', 'task'], columns='outcome', values='frac', fill_value=0).reset_index()
+    mean_err = F.groupby(['monkey', 'task'])[[c for c in ERR_ORDER if c in F]].mean() * 100
+    
+    fig, axes = plt.subplots(1, 2, figsize=(3.4, 1.4), dpi=150, sharey=True,
+                             gridspec_kw=dict(right=.72, wspace=.25))
+    for ax, (mk, title, _) in zip(axes, MONKEYS):
+        for i, task in enumerate(['Saccade', 'Pursuit']):
+            bottom = 0
+            for e in ERR_ORDER:
+                v = mean_err.loc[(mk, task)].get(e, 0)
+                ax.bar(i, v, bottom=bottom, color=ERR_COL[e], width=.8)
+                bottom += v
+        ax.set_xticks([0, 1]); ax.set_xticklabels(['Saccade', 'Pursuit'], fontsize=7)
+        ax.set_title(title, fontsize=7)
+    axes[0].set_ylabel('Error trials (%)', fontsize=7)
+    axes[0].set_ylim(0, 60); axes[0].set_yticks(np.arange(0, 61, 20))
+    axes[1].legend([Patch(color=ERR_COL[e]) for e in ERR_ORDER], ERR_ORDER, fontsize=5, frameon=False,
+                   loc='upper left', bbox_to_anchor=(1, 1), handlelength=1, handleheight=.8)
+    plt.savefig(fig_dir + fname + '.svg', bbox_inches='tight', dpi=800, facecolor='white', edgecolor='none')
+    plt.show()
+    return mean_err
+
+mean_err = plot_monkey_failure_types()
+print(mean_err.round(1))
+
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+outcome         Broke fixation  Lost target  Lost pursuit  No movement  \
+monkey task                                                              
+S      Pursuit             9.8          0.2           3.1          0.0   
+       Saccade             8.1          1.0           0.0          1.8   
+Y      Pursuit            22.6          0.4           1.3          0.0   
+       Saccade            23.8         10.1           0.0          4.7   
+
+outcome         Ignored  
+monkey task              
+S      Pursuit      2.5  
+       Saccade      0.0  
+Y      Pursuit     33.6  
+       Saccade      4.5  
+

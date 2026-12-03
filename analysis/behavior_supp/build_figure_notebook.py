@@ -21,12 +21,12 @@ code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip()))
 md(r"""
 # Supplementary figure — behaviour beyond percent correct
 
-Fig. 1e/f show that both species perform both contexts. This figure shows the behavioural quantities a reader needs to
+Panels a and f repeat the accuracy of Fig. 1e/f (same data, same style) so the figure stands on its own; the rest shows the behavioural quantities a reader needs to
 interpret the neural comparisons across contexts: *how* the animals succeed and fail, *how fast and how precisely* they act,
 and whether their *strategy* differs between the contexts we compare neurons across.
 
-* **Macaque (a–d)** — saccade vs pursuit, each monkey separately (different protocols).
-* **Mouse (e–h)** — visual vs audio context, one dot per imaging session (39 sessions, 7 mice), as in Fig. 1e.
+* **Macaque (a–e)** — saccade vs pursuit, each monkey separately (different protocols).
+* **Mouse (f–j)** — visual vs audio context, one dot per imaging session (39 sessions, 7 mice), as in Fig. 1e.
 
 Per-trial tables: `analysis/behavior_supp/extract_monkey.py`, `extract_mouse.py` (local cache); metrics:
 `analysis/behavior_supp/metrics.py`. Exploration and the %TI screen: `scratch_FigS_behavior.ipynb`.
@@ -128,7 +128,31 @@ print('monkey sessions', MK.groupby('monkey').session.nunique().to_dict(),
 
 # ----------------------------------------------------------------- a
 md(r"""
-## a · Macaque: why trials fail
+## a · Macaque: percent correct
+
+`monkey_accuracy.svg` — % of all trials completed correctly in each task, per session (as Fig. 1f; same values).
+
+**What it means.** Both monkeys perform both tasks; Monkey S is near 90 % in both, Monkey Y is lower, most of all in pursuit.
+**Contribution.** The reference point for the rest of the macaque row: panels b–e show *why* trials fail and *how* the
+successful movements differ between the tasks.
+""")
+code(r"""
+fig, axes = plt.subplots(1, 2, figsize=(2.5, 1.4), dpi=800, sharey=True)
+for ax, (mk, title, seed) in zip(axes, MONKEYS):
+    W = MK_SESS[MK_SESS.monkey == mk].pivot(index='session', columns='task', values='pct_correct')
+    W, p = plot_paired_on_ax(ax, W, ['Saccade', 'Pursuit'], MONKEY_CONTEXT_COLORS, ylim=(0, 100),
+                             yticks=np.arange(0, 101, 20), jitter_seed=seed, p_y=95)
+    ax.set_title(title, fontsize=7, pad=8)
+    report(f'% correct monkey {mk}', W, ['Saccade', 'Pursuit'], p)
+axes[0].set_ylabel('Accuracy (%)', fontsize=7)
+fig.tight_layout()
+plt.savefig(fig_dir + 'monkey_accuracy.svg', bbox_inches='tight', facecolor='white', edgecolor='none')
+plt.show()
+""")
+
+# ----------------------------------------------------------------- b
+md(r"""
+## b · Macaque: why trials fail
 
 `monkey_failure_types.svg` — % of all trials ending in each error type, mean over sessions; 100 minus the bar height is the
 accuracy in Fig. 1f.
@@ -165,9 +189,9 @@ plt.show()
 print(mean_err.round(1))
 """)
 
-# ----------------------------------------------------------------- b
+# ----------------------------------------------------------------- c
 md(r"""
-## b · Macaque: movement latency
+## c · Macaque: movement latency
 
 `monkey_latency.svg` — median latency per session (saccade: go cue → saccade onset; pursuit: target motion onset → pursuit
 onset).
@@ -192,9 +216,9 @@ plt.savefig(fig_dir + 'monkey_latency.svg', bbox_inches='tight', facecolor='whit
 plt.show()
 """)
 
-# ----------------------------------------------------------------- c
+# ----------------------------------------------------------------- d
 md(r"""
-## c · Macaque: direction error of the launched movement
+## d · Macaque: direction error of the launched movement
 
 `monkey_direction_error.svg` — median absolute angle between where the eye moved and where the target was (saccade:
 primary-saccade vector; pursuit: eye velocity in the first 100 ms after onset, before visual feedback can correct it,
@@ -220,9 +244,9 @@ plt.savefig(fig_dir + 'monkey_direction_error.svg', bbox_inches='tight', facecol
 plt.show()
 """)
 
-# ----------------------------------------------------------------- d
+# ----------------------------------------------------------------- e
 md(r"""
-## d · Macaque: is the direction structure shared across tasks?
+## e · Macaque: is the direction structure shared across tasks?
 
 `monkey_direction_profile_r.svg` — for each session, the rank correlation across the 8 target directions between the
 saccade and the pursuit latency profiles (which directions are launched fast or slow). *Motion*: pursuit directions labelled
@@ -261,9 +285,37 @@ print(f'forward-step control (Monkey S): r = {FWD.r.mean():+.2f} ± {FWD.r.sem()
       f'vs 0 p = {ttest_1samp(FWD.r, 0).pvalue:.3g}, n = {len(FWD)}')
 """)
 
-# ----------------------------------------------------------------- e
+# ----------------------------------------------------------------- f
 md(r"""
-## e · Mouse: sensitivity (d′)
+## f · Mouse: percent correct
+
+`mouse_accuracy.svg` — % correct per imaging session in the visual and audio contexts (as Fig. 1e; same trials). `FLOOR`
+reproduces Fig. 1e's display convention (sessions below 55 % are shown at 55 %); set it to `None` to plot raw values. Raw
+means are printed either way.
+
+**What it means.** Mice perform both contexts above chance at similar levels (n.s.).
+**Contribution.** The reference point for the mouse row: panels g–j split this accuracy into sensitivity and strategy, and
+show when and how actively the mice make their choices.
+""")
+code(r"""
+FLOOR = 55.0          # Fig. 1e convention; None = raw values
+W_raw = MS_SESS.pivot(index='sid', columns='ctx', values='pct_correct')[['Visual', 'Audio']]
+W = W_raw.clip(lower=FLOOR) if FLOOR is not None else W_raw
+fig, ax = plt.subplots(1, 1, figsize=(1.5, 1.5), dpi=800)
+W, p = plot_paired_on_ax(ax, W, ['Visual', 'Audio'], CONTEXT_COLORS, ylim=(0, 100), yticks=np.arange(0, 101, 20),
+                         ylabel='Accuracy (%)', dot_size=8, p_y=104, ref=50)
+plt.tight_layout()
+plt.savefig(fig_dir + 'mouse_accuracy.svg', bbox_inches='tight', facecolor='white', edgecolor='none')
+plt.show()
+report('% correct (as plotted)', W, ['Visual', 'Audio'], p)
+print(f'   raw: visual {W_raw.Visual.mean():.1f}, audio {W_raw.Audio.mean():.1f}, paired t p = '
+      f'{ttest_rel(W_raw.Visual, W_raw.Audio).pvalue:.3g}; '
+      f'{int((W_raw < 55).sum().sum())} session x context values below 55 %')
+""")
+
+# ----------------------------------------------------------------- g
+md(r"""
+## g · Mouse: sensitivity (d′)
 
 `mouse_dprime.svg` — signal-detection d′ per session: how well the choice follows the cue, independent of any preference for
 one arm (0 = chance).
@@ -287,9 +339,9 @@ print(f"   |criterion| (side bias): visual {C.Visual.mean():.2f}, audio {C.Audio
       f"paired t p = {ttest_rel(C.Visual, C.Audio).pvalue:.3g}")
 """)
 
-# ----------------------------------------------------------------- f
+# ----------------------------------------------------------------- h
 md(r"""
-## f · Mouse: reliance on the previous choice
+## h · Mouse: reliance on the previous choice
 
 `mouse_repeat_weight.svg` — weight of the previous choice in a logistic regression that predicts the current choice from the
 cue, the previous choice and previous choice × previous outcome (all ±1; trials whose previous trial was in the same
@@ -317,9 +369,9 @@ print(f'   cue weight: visual {S_.Visual.mean():.2f}, audio {S_.Audio.mean():.2f
       f'paired t p = {ttest_rel(S_.Visual, S_.Audio).pvalue:.3g}')
 """)
 
-# ----------------------------------------------------------------- g
+# ----------------------------------------------------------------- i
 md(r"""
-## g · Mouse: where in the maze the choice appears
+## i · Mouse: where in the maze the choice appears
 
 `mouse_decision_point_curve.svg` (inset-style) and `mouse_decision_point.svg` — how well the mouse's sideways running predicts
 the arm it will choose, at each position along the maze stem (AUC; 0.5 = not at all), and each session's *decision point*:
@@ -360,9 +412,9 @@ plt.show()
 report('decision point', W, ['Visual', 'Audio'], p)
 """)
 
-# ----------------------------------------------------------------- h
+# ----------------------------------------------------------------- j
 md(r"""
-## h · Mouse: trials per minute
+## j · Mouse: trials per minute
 
 `mouse_trials_per_min.svg` — trials completed per minute in each context, per session (trials divided by the time they
 occupied, trial start through the end of the inter-trial interval; the interval is fixed at 5 s).

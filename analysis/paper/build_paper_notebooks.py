@@ -14,7 +14,7 @@ documents exactly where every cell came from. Re-running it overwrites the gener
 notebooks directly for day-to-day work and treat this file as provenance.
 """
 import json, os, re, csv, uuid, sys
-ONLY = set(sys.argv[1:])   # e.g. `python build_paper_notebooks.py Fig3 Fig5` rewrites only those notebooks (setup scripts + manifest always)
+ONLY = set(sys.argv[1:])   # e.g. `python build_paper_notebooks.py Fig3 Fig6` rewrites only those notebooks (setup scripts + manifest always)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -114,7 +114,7 @@ def write_nb(fig, title, blurb, cells):
 
 
 NBNAME = {'Fig1': 'Fig1_tasks_behavior', 'Fig2': 'Fig2_population_generalization', 'Fig3': 'Fig3_graded_invariance', 'Fig4': 'Fig4_composition',
-          'Fig5': 'Fig5_rule_switch', 'FigS1': 'FigS1_population_generalization_supp', 'FigS2': 'FigS2_glm_encoding_model',
+          'Fig6': 'Fig6_rule_switch', 'FigS1': 'FigS1_population_generalization_supp', 'FigS2': 'FigS2_glm_encoding_model',
           'FigS3': 'FigS3_composition_controls', 'FigS4': 'FigS4_rule_switch_supp'}
 
 # ══════════════════════════════════════════ shared setup scripts ══════════════════════════════════════════
@@ -129,7 +129,7 @@ u5_1 = src('U5', 1); i0 = u5_1.index("THR = os.path.join(FEF_V2, 'THRESHOLDS.jso
 u5_2 = src('U5', 2); u5_2 = u5_2[:u5_2.index('# # ── Plot 1:')]
 u5_9 = src('U5', 9); u5_9 = u5_9[:u5_9.index('N = pd.concat(')]
 u5_3 = src('U5', 3); u5_3_compute = u5_3[:u5_3.index('fig, ax = plt.subplots')]; u5_3_plot = u5_3[u5_3.index('fig, ax = plt.subplots'):]
-write_setup('setup_switch.py', 'Figure 5 / S4 setup: uni -> conflict session pairs, Figure-4 cuts, dual-task choice neurons (BOTH), the working dict E, and the\nbehaviour aligned to the covert rule switch (MF / MB). In the working notebook E was built AFTER the cell that used it; here the order is fixed.',
+write_setup('setup_switch.py', 'Figure 6 / S4 setup: uni -> conflict session pairs, Figure-4 cuts, dual-task choice neurons (BOTH), the working dict E, and the\nbehaviour aligned to the covert rule switch (MF / MB). In the working notebook E was built AFTER the cell that used it; here the order is fixed.',
             [('U5', edit(u5_1, 'U5', setup=True).replace(ROOT_OLD, ROOT_NEW)), ('U5', '# ═══ from Updated_Figure_5.ipynb · cell 2 (loading part) ═══\n' + u5_2),
              ('U5', '# ═══ from Updated_Figure_5.ipynb · cell 9 (the working dict E) ═══\n' + u5_9),
              ('U5', '# ═══ from Updated_Figure_5.ipynb · cell 3 (behaviour aligned to the switch, no plot) ═══\n' + u5_3_compute)])
@@ -207,23 +207,23 @@ cells += panel('FigS3', 'top-right', 'dial_vs_behavior', '% TI vs task accuracy'
 cells += panel('FigS3', 'bottom', 'within_task_controls', 'within-task three-point and sweep (same analyses as Figure 4, within-task accuracy)', 'U4', [15, 16, 17], ['comp3_within_cd_mouse.svg', 'comp3_within_cd_fef.svg', 'sweep_TD_within_cd_mouse.svg', 'sweep_TI_within_cd_mouse.svg', 'sweep_TD_within_cd_fef.svg', 'sweep_TI_within_cd_fef.svg'])
 write_nb('FigS3', 'Figure S3 — controls for Figures 3–4', '', cells)
 
-# ---- Fig 5 ----
-schematic('Fig5', 'a', 'audio-visual conflict task and rules')
-cells = [header('Fig5', ['setup_switch.py'])]
-cells += panel('Fig5', 'b', 'behavior_switch', 'P(correct) on conflict trials aligned to the covert rule switch', 'U5', [u5_3_plot], ['b_behavior_covert_switch_curve.svg'])
+# ---- Fig 6 (rule switch; was Fig 5 until 2026-09-21, when the coupling figure became Fig 5) ----
+schematic('Fig6', 'a', 'audio-visual conflict task and rules')
+cells = [header('Fig6', ['setup_switch.py'])]
+cells += panel('Fig6', 'b', 'behavior_switch', 'P(correct) on conflict trials aligned to the covert rule switch', 'U5', [u5_3_plot], ['b_behavior_covert_switch_curve.svg'])
 u5_4 = src('U5', 4).replace("pair_ids = list(E.keys()) if 'E' in dir() and len(E) else list(PAIRS.keys())",
                            "FDE_SCATTER_PAIRS = 'all_cached'   # 'all_cached' = every pair in pairs_epochs.pkl (12; the panel in the current layout) | 'usable' = the 9 pairs every other panel uses\npair_ids = list(PAIRS.keys()) if FDE_SCATTER_PAIRS == 'all_cached' else list(E.keys())")
 assert 'FDE_SCATTER_PAIRS' in u5_4
-cells += panel('Fig5', 'c', 'fde_uni_vs_conflict', 'FDE in the unisensory vs the conflict session, same ROIs', 'U5', [u5_4], ['uni_vs_icg_fde_scatter.svg'],
+cells += panel('Fig6', 'c', 'fde_uni_vs_conflict', 'FDE in the unisensory vs the conflict session, same ROIs', 'U5', [u5_4], ['uni_vs_icg_fde_scatter.svg'],
                note='In the working notebook this cell ran before `E` existed and therefore plotted all 12 cached pairs (14,802 ROIs); the other panels use the 9 usable pairs (12,641 ROIs). `FDE_SCATTER_PAIRS` makes the choice explicit; the default reproduces the current panel.')
-cells += panel('Fig5', 'd', 'snccgp_hist_conflict', 'snCCGP across rule blocks, choice neurons responsive in both paradigms; RI / RD = local quartiles', 'U5', [7], ['snccgp_hist_conflict_colored_by_conflict_cls.svg'])
+cells += panel('Fig6', 'd', 'snccgp_hist_conflict', 'snCCGP across rule blocks, choice neurons responsive in both paradigms; RI / RD = local quartiles', 'U5', [7], ['snccgp_hist_conflict_colored_by_conflict_cls.svg'])
 u5_13_prim = src('U5', 13).replace("_save(fig, 'p3_before_vs_after_TI_TD')", "_save(fig, 'p3_before_vs_after_primingcls')")
-cells += panel('Fig5', 'e', 'switch_decoding', 'choice decoding from RI / RD neurons across the rule switch; before vs after', 'U5', [12, 13], ['p3_code_vs_behavior_timecourse_RI_RD.svg', 'p3_before_vs_after_TI_TD.svg'],
+cells += panel('Fig6', 'e', 'switch_decoding', 'choice decoding from RI / RD neurons across the rule switch; before vs after', 'U5', [12, 13], ['p3_code_vs_behavior_timecourse_RI_RD.svg', 'p3_before_vs_after_TI_TD.svg'],
                note='RI / RD = top / bottom quartile of the conflict snCCGP (7 pairs with matched n). NOTE: the bar panel in the 2026-09-20 layout (n = 8, RI p = 0.40, RD **) is NOT this one - it was drawn while `TC` still held the priming-class version below.')
-cells += panel('Fig5', 'e (bars, as in the current layout)', 'switch_decoding_primingcls', 'same analysis with TI / TD defined in the unisensory session by the Figure-4 cuts (8 pairs)', 'U5', [11, u5_13_prim],
+cells += panel('Fig6', 'e (bars, as in the current layout)', 'switch_decoding_primingcls', 'same analysis with TI / TD defined in the unisensory session by the Figure-4 cuts (8 pairs)', 'U5', [11, u5_13_prim],
                ['p3_code_vs_behavior_timecourse.svg', 'p3_before_vs_after_primingcls.svg'], note='Reproduces the bar panel currently in the figure. Decide which class definition Figure 5e uses and keep the time course and the bars on the same one.')
 for m, s in zip(MANIFEST[-5:], ('cell(s) 3 (plot part)', 'cell(s) 4', 'cell(s) 7', 'cell(s) 12, 13', 'cell(s) 11, 13')): m['source'] = f"{SRC['U5']} {s}"
-write_nb('Fig5', 'Figure 5 — Task-invariant neurons carry choice information across a covert rule switch', '', cells)
+write_nb('Fig6', 'Figure 6 — Task-invariant neurons carry choice information across a covert rule switch', '', cells)
 
 # ---- Fig S4 ----
 schematic('FigS4', 'top-left', 'tracking neurons across unisensory and conflict tasks (cartoon)')
@@ -232,7 +232,7 @@ cells += panel('FigS4', 'top-right', 'snccgp_scatter_uni_vs_conflict', 'snCCGP i
 cells += panel('FigS4', 'f', 'snccgp_hist_conflict_only', 'snCCGP across rule blocks, choice neurons responsive only in the conflict paradigm', 'U5', [15], ['snccgp_hist_conflict_only_choice_by_conflict_cls.svg'])
 cells += panel('FigS4', 'g', 'switch_decoding_conflict_only', 'choice decoding across the rule switch, conflict-only choice neurons', 'U5', [16, 17], ['p3_code_vs_behavior_timecourse_conflict_only.svg', 'p3_before_vs_after_TI_TD_conflict_only.svg'],
                note='As in the working notebook, the decoder classes in this panel use the Figure-4 cuts (CUT_TI / CUT_TD) while the histogram in panel f is coloured by local quartiles.')
-write_nb('FigS4', 'Figure S4 — supplement to Figure 5', '', cells)
+write_nb('FigS4', 'Figure S4 — supplement to Figure 6', '', cells)
 
 with open(os.path.join(HERE, 'PANEL_MANIFEST.csv'), 'w', newline='') as f:
     w = csv.DictWriter(f, fieldnames=['figure', 'panel', 'panel_id', 'description', 'notebook', 'outputs', 'source', 'note', 'status']); w.writeheader()

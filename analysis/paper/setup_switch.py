@@ -1,4 +1,4 @@
-"""Figure 5 / S4 setup: uni -> conflict session pairs, Figure-4 cuts, dual-task choice neurons (BOTH), the working dict E, and the
+"""Figure 6 / S4 setup: uni -> conflict session pairs, Figure-4 cuts, dual-task choice neurons (BOTH), the working dict E, and the
 behaviour aligned to the covert rule switch (MF / MB). In the working notebook E was built AFTER the cell that used it; here the order is fixed.
 
 Run from a figure notebook with `%run -i ../paper/setup_switch.py` AFTER defining fig_dir: the names below land in the

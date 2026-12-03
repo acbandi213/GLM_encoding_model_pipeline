@@ -1,0 +1,929 @@
+
+######## CELL 0 [markdown] ########
+# Figure S-RNN multitask — robustness of the multitask-RNN results and the roles of TI and TD units
+
+One Extended Data figure (183 mm wide) with two sections. Heavy computation lives in `multitask_ti_td/ed_compute.py` and is
+cached in `multitask_ti_td/ed_cache/<panel>.pkl`; every plotting cell only reads the cache. The trained networks of the main
+RNN figure are reused; nothing is retrained. The ReLU networks are the 10 of `paper_figures/figure_rnn.ipynb`, and the
+Softplus networks are trained the same way.
+
+**Robustness**
+
+| panel | content |
+|---|---|
+| a | final performance on each task, ReLU and Softplus |
+| b | split-half reliability of the cross-task generalization index, with a label-shuffle null |
+| c | TI-only minus TD-only across-task decoding at 10 / 20 / 30 % tails |
+| d, e | Softplus: % TI and % TD by category; TD-only / random / TI-only decoding |
+| f | % TI vs 20-unit across-task decoding within each category (mixed model, random intercept per network) |
+| g | the two analog pairs with added activity noise, next to the data's three-point values |
+| h | % TI and % TD by category over training, with performance at each checkpoint |
+
+**What TI and TD units do**
+
+| panel | content |
+|---|---|
+| i | silencing TI, TD, Int or random choice units (matched n): each task of the pair, and the other 25 tasks |
+| j | removal of TI, TD or random units from the decoder, by category: within, across, XOR |
+| k | task-identity decoding over time from 5-unit TI or TD subsets |
+| l | stimulus-side vs response-side selectivity in the reversed-mapping pairs |
+| m | difference between the two tasks' rule-input weights |
+| n | recurrent weights onto TI and TD units from the five source sets, with a label-permutation null |
+
+**Exclusion:** a network is left out of every pair containing a task it performs below 0.90. This is Yang et al. 2019's criterion,
+applied per network-task combination; applied per network it would remove 9 of the 10 ReLU networks, all for DNMS. The main figure
+(`figure_rnn.ipynb`) uses the same rule. Panel a and the stats file list what was dropped.
+
+**Statistics:** the unit of analysis is the network (n = 10). Values are averaged over the pairs of a category within each
+network, then compared with paired two-sided Wilcoxon signed-rank tests (exact p; with n = 10 the smallest possible p is
+0.002). Slopes are fitted inside each network and the 10 slopes are tested against zero.
+
+**Outputs** (in `paper_figures/figures/figure_s_rnn_multitask/`):
+- `figS_rnn_multitask.{pdf,svg,png}`
+- `panels/<letter>.pdf`
+- `figS_rnn_multitask_stats.md`
+
+This is the supplement to the multitask-RNN main figure (`figure_rnn.ipynb`). The compute module and its cache stay in
+`multitask_ti_td/`.
+
+######## CELL 1 [code] ########
+# ── setup: style from paper_figures, colours, layout helpers, cache ──
+import os, sys, pickle, warnings
+ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'
+sys.path.insert(0, ROOT + '/paper_figures')
+from paper_style import *                       # TI / TD / Int / random colours, coupling colours, puts ROOT on sys.path
+import numpy as np, pandas as pd, matplotlib as mpl, matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
+from scipy.stats import wilcoxon, spearmanr
+from multitask_ti_td import ed_compute as EC, q1 as Q
+warnings.filterwarnings('ignore', category=RuntimeWarning)
+
+OUT = figure_dir('figure_s_rnn_multitask'); PANEL_DIR = OUT + 'panels/'; os.makedirs(PANEL_DIR, exist_ok=True); NAME = 'figS_rnn_multitask'
+# text sizes of the main RNN figure (paper_figures notebooks: axis labels 6 pt, ticks and legends 5 pt); 8-pt bold panel letters
+mpl.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Arial', 'Helvetica', 'Liberation Sans'], 'font.size': 6,
+                     'axes.labelsize': 6, 'xtick.labelsize': 5, 'ytick.labelsize': 5, 'legend.fontsize': 5, 'axes.linewidth': .6,
+                     'xtick.major.size': 2, 'ytick.major.size': 2, 'xtick.major.width': .6, 'ytick.major.width': .6,
+                     'xtick.direction': 'out', 'ytick.direction': 'out', 'lines.linewidth': 1, 'axes.spines.right': False,
+                     'axes.spines.top': False, 'legend.frameon': False, 'pdf.fonttype': 42, 'ps.fonttype': 42, 'svg.fonttype': 'none',
+                     'mathtext.fontset': 'custom', 'mathtext.rm': 'Arial', 'mathtext.it': 'Arial:italic', 'mathtext.bf': 'Arial:bold'})   # sub/superscripts in Arial too
+LBL, TCK, LEG = 6, 5, 5
+
+TYPES = EC.TYPES
+TYPE_C = {'same operation': '#2F6DB5', 'different operation': '#8DB8E8', 'spatial vs abstract': '#9C6ADE', 'reversed mapping': '#E8412C'}
+TYPE_TICK = {'same operation': 'Same\nfam.', 'different operation': 'Diff.\nfam.', 'spatial vs abstract': 'Spat. vs\nabstr.', 'reversed mapping': 'Rev.\nmap.'}
+TYPE_LAB = {'same operation': 'Same fam.', 'different operation': 'Diff. fam.', 'spatial vs abstract': 'Spat. vs abstr.', 'reversed mapping': 'Rev. map.'}
+ACT_C = {'ReLU': '#E8412C', 'Softplus': '#1E86B5'}
+FAM_ORDER = [('Go', ['Go', 'RT Go', 'Dly Go', 'Go Mod1', 'Go Mod2', 'Sac']), ('Anti', ['Anti', 'RT Anti', 'Dly Anti']),
+             ('Decision', ['DM 1', 'DM 2', 'Ctx DM 1', 'Ctx DM 2', 'MultSen DM']),
+             ('Delayed decision', ['Dly DM 1', 'Dly DM 2', 'Ctx Dly DM 1', 'Ctx Dly DM 2', 'MultSen Dly DM']),
+             ('Matching', ['DMS', 'DNMS', 'DMC', 'DNMC']), ('Pursuit', ['Pursuit']), ('Yes / no', ['Cat', 'Cat-B', 'Match'])]
+TASK_ORDER = [t for _, ts in FAM_ORDER for t in ts]
+FIVE, FIVE_TICKS = EC.FIVE, ['TI\nsame', 'TI\nopp.', 'TD\nsame', 'TD\nopp.', 'ctrl']
+FIVE_STYLE = [(COUP_DARK, .9), (COUP_DARK, .4), (COUP_LIGHT, .9), (COUP_LIGHT, .4), (COUP_CTL, .9)]   # Figure 6 bar colours
+
+C = lambda name: EC.load(name)
+STATS = {}                                       # panel -> list of lines for the stats file
+def stat(panel, line):
+    STATS.setdefault(panel, []).append(line); print(f'  [{panel}] {line}')
+pfmt = lambda p: f'{p:.2g}' if p >= 1e-3 else f'{p:.1e}'
+def wsr(x, y=None):
+    # paired two-sided Wilcoxon signed-rank, exact for n <= 25
+    r = wilcoxon(x, y, alternative='two-sided', method='exact') if y is not None else wilcoxon(x, alternative='two-sided', method='exact')
+    return float(r.pvalue)
+
+def net_dots(ax, x, v, c, rng, width=.09, ms=3, open_=True):
+    # open circles = networks, filled = mean ± s.e.m.
+    v = np.asarray(v, float); v = v[np.isfinite(v)]
+    if not len(v): return
+    ax.scatter(x + rng.uniform(-width, width, len(v)), v, s=ms, facecolor='white' if open_ else c, edgecolor=c, lw=.5, alpha=.9, zorder=2, clip_on=False)
+    ax.errorbar(x, v.mean(), yerr=v.std(ddof=1) / np.sqrt(len(v)), fmt='o', ms=3, color=c, capsize=0, elinewidth=.8, zorder=3)
+def mean_sem(ax, x, v, c, ms=3):
+    v = np.asarray(v, float); v = v[np.isfinite(v)]
+    ax.errorbar(x, v.mean(), yerr=v.std(ddof=1) / np.sqrt(len(v)), fmt='o', ms=ms, color=c, capsize=0, elinewidth=.8, zorder=4)
+def type_axis(ax):
+    ax.set_xticks(range(len(TYPES))); ax.set_xticklabels([TYPE_TICK[t] for t in TYPES], fontsize=TCK - .5)
+    for lab, t in zip(ax.get_xticklabels(), TYPES): lab.set_color(TYPE_C[t])
+    ax.set_xlim(-.6, len(TYPES) - .4); ax.tick_params(axis='x', length=0, pad=2)
+def top_legend(ax, handles, labels, ncol=None, y=1.0):
+    ax.legend(handles, labels, fontsize=LEG, loc='lower left', bbox_to_anchor=(0, y), handletextpad=.1, borderaxespad=0,
+              ncol=ncol or len(labels), columnspacing=.6, handlelength=1.0)
+dot = lambda c, mfc=None: Line2D([], [], marker='o', ls='', color=c, mfc=mfc or c, ms=3)
+
+# ── layout in millimetres: 183 mm wide, 6-mm outer margins, axes placed by absolute position (left, top, width, height) ──
+MM = 1 / 25.4
+FIG_W, FIG_H = 183, 236
+COL = {1: 14, 2: 56, 3: 100, 4: 145}             # left edges of the four columns
+ROW = {1: 13, 2: 63, 3: 105, 4: 157, 5: 199}      # top edges of the five rows
+RH = 25                                           # axes height of a row (row 1 is taller)
+LAYOUT = {
+    'a': [(COL[1], ROW[1], 72, 28)],
+    'b': [(COL[3], ROW[1], 30, 28)],
+    'c': [(COL[4], ROW[1], 32, 28)],
+    'd': [(COL[1], ROW[2], 30, RH)],
+    'e': [(COL[2], ROW[2], 30, RH)],
+    'f': [(COL[3] + i * 19.5, ROW[2], 16, RH) for i in range(4)],
+    'g': [(COL[1], ROW[3], 30, RH), (COL[2], ROW[3], 30, RH)],
+    'h': [(COL[3], ROW[3], 20, RH), (COL[3] + 23, ROW[3], 20, RH), (COL[3] + 56, ROW[3], 21, RH)],
+    'i': [(COL[1], ROW[4], 54, RH), (COL[1] + 58, ROW[4], 14, RH)],
+    'j': [(COL[3] + i * 27, ROW[4], 20, RH) for i in range(3)],
+    'k': [(COL[1], ROW[5], 30, RH)],
+    'l': [(COL[2], ROW[5], 30, RH)],
+    'm': [(COL[3], ROW[5], 20, RH)],
+    'n': [(COL[4], ROW[5], 14.5, RH), (COL[4] + 17.5, ROW[5], 14.5, RH)],
+}
+SECTIONS = [(5.5, 'Robustness'), (149, 'What TI and TD units do')]
+def add_axes_mm(fig, left, top, width, height, fw, fh):
+    return fig.add_axes([left / fw, 1 - (top + height) / fh, width / fw, height / fh])
+def section_header(fig, y_mm, text, fw, fh):
+    y = 1 - y_mm / fh
+    fig.add_artist(Line2D([6 / fw, 1 - 6 / fw], [y, y], color='k', lw=.6, transform=fig.transFigure))
+    fig.text(.5, y, text, ha='center', va='center', fontsize=7, bbox=dict(fc='white', ec='none', pad=1.5))
+print({k: len(v) for k, v in LAYOUT.items()})
+---- OUTPUT (stream:stdout) ----
+{'a': 1, 'b': 1, 'c': 1, 'd': 1, 'e': 1, 'f': 4, 'g': 2, 'h': 3, 'i': 2, 'j': 3, 'k': 1, 'l': 1, 'm': 1, 'n': 2}
+
+
+######## CELL 2 [code] ########
+# ── compute anything that is not cached yet (ed_compute.py: CPU panels ~20 min, GPU simulations ~3 min, silencing ~40 min on the GPU) ──
+need = [p for p in ['a', 'b', 'c', 'd', 'f', 'g', 'i', 'k', 'l', 'm', 'j_epochs', 'j', 'traj', 'silence'] if not os.path.exists(f'{EC.CACHE}/{p}.pkl')]
+run = {'j_epochs': EC.gpu_j, 'traj': lambda: (EC.gpu_traj(), EC.panel_traj())}
+for p in need:
+    print('computing', p); (run.get(p) or EC.PANELS[p])()
+print('cache complete' if not need else f'computed {need}')
+---- OUTPUT (stream:stdout) ----
+cache complete
+
+
+######## CELL 3 [markdown] ########
+## a · final performance on each task
+
+Yang's performance rule on 200 test trials per task; one dot per network. Filled = ReLU (main results), open = Softplus. Tasks are
+in the order of the main figure's task matrix. Dashed line = the training criterion (0.95); dotted line = the exclusion threshold
+(0.90). A network below 0.90 on a task is left out of every pair containing that task, in every panel. The dropped combinations are
+drawn in grey and listed in the stats file.
+
+######## CELL 4 [code] ########
+def draw_a(axs):
+    ax = axs[0]; d = C('a'); P = d['perf']; rng = np.random.default_rng(1); x = {t: i for i, t in enumerate(TASK_ORDER)}
+    for act, off, filled in (('ReLU', -.18, True), ('Softplus', .18, False)):
+        g = P[P.act == act]; c = np.where(g.perf < d['min_task_perf'], '#AAAAAA', ACT_C[act])
+        ax.scatter(g.task.map(x) + off + rng.uniform(-.07, .07, len(g)), g.perf.clip(.3, 1), s=3, lw=.5, edgecolor=c,
+                   facecolor=c if filled else 'white', zorder=2, clip_on=False)
+    ax.axhline(d['criterion'], color='k', ls='--', lw=.6); ax.axhline(d['min_task_perf'], color='#777777', ls=':', lw=.6)
+    k = -.5
+    for _, ts in FAM_ORDER[:-1]:
+        k += len(ts); ax.axvline(k, color='#DDDDDD', lw=.5, zorder=0)
+    ax.set_xticks(range(len(TASK_ORDER))); ax.set_xticklabels(TASK_ORDER, rotation=90, fontsize=TCK - .5); ax.tick_params(axis='x', pad=1)
+    ax.set_xlim(-.7, len(TASK_ORDER) - .3); ax.set_ylim(.3, 1.02); ax.set_yticks([.4, .6, .8, 1.0]); ax.set_ylabel('Performance', fontsize=LBL)
+    top_legend(ax, [dot(ACT_C['ReLU']), dot(ACT_C['Softplus'], 'white')], ['ReLU', 'Softplus'])
+
+d = C('a'); P = d['perf']
+for act in ('ReLU', 'Softplus'):
+    g = P[P.act == act]; per_net = g.groupby('seed').perf.mean()
+    stat('a', f'{act}: n = {g.seed.nunique()} networks x {g.task.nunique()} tasks; mean performance {g.perf.mean():.3f} (network means {per_net.min():.3f}–{per_net.max():.3f}); '
+              f'task means ≥ 0.9 in {np.mean(g.groupby("task").perf.mean() >= .9) * 100:.0f} % of tasks')
+stat('a', f'training criterion {d["criterion"]} (dashed); exclusion threshold {d["min_task_perf"]} (dotted): a network below it on a task leaves every pair with that task, in every panel')
+for act, v in d['dropped'].items():
+    stat('a', f'{act}: {len(v["combos"])} network-task combinations dropped (' + ', '.join(f'{r["task"]} net {r["seed"]} ({r["perf"]:.2f})' for r in v['combos'])
+              + f'); (pair, network) rows kept {v["kept_090"]:,} of {v["pair_rows"]:,} at 0.90 (the earlier 0.80 rule kept {v["kept_080"]:,})')
+stat('a', 'applied per network (Yang et al. 2019 drop any network below 0.90 on any task) the rule would remove 9 of 10 ReLU networks and 5 of 10 Softplus networks, almost all for DNMS; DNMS pairs keep 1 ReLU network')
+---- OUTPUT (stream:stdout) ----
+  [a] ReLU: n = 10 networks x 27 tasks; mean performance 0.981 (network means 0.962–0.991); task means ≥ 0.9 in 93 % of tasks
+  [a] Softplus: n = 10 networks x 27 tasks; mean performance 0.990 (network means 0.976–0.993); task means ≥ 0.9 in 96 % of tasks
+  [a] training criterion 0.95 (dashed); exclusion threshold 0.9 (dotted): a network below it on a task leaves every pair with that task, in every panel
+  [a] ReLU: 12 network-task combinations dropped (DNMS net 0 (0.81), DNMS net 1 (0.84), DNMS net 2 (0.70), Match net 2 (0.41), DNMS net 3 (0.81), DNMS net 4 (0.88), DNMS net 5 (0.90), Match net 5 (0.31), DNMS net 6 (0.89), DMC net 6 (0.86), DNMS net 8 (0.85), DNMS net 9 (0.87)); (pair, network) rows kept 3,201 of 3,510 at 0.90 (the earlier 0.80 rule kept 3,433)
+  [a] Softplus: 6 network-task combinations dropped (DNMS net 3 (0.88), Ctx Dly DM 1 net 5 (0.86), DNMS net 5 (0.86), DNMS net 7 (0.86), DNMS net 8 (0.88), DNMS net 9 (0.85)); (pair, network) rows kept 3,355 of 3,510 at 0.90 (the earlier 0.80 rule kept 3,510)
+  [a] applied per network (Yang et al. 2019 drop any network below 0.90 on any task) the rule would remove 9 of 10 ReLU networks and 5 of 10 Softplus networks, almost all for DNMS; DNMS pairs keep 1 ReLU network
+
+
+######## CELL 5 [markdown] ########
+## b · split-half reliability of the cross-task generalization index
+
+The test trials of every pair and network are split into two interleaved halves, balanced for task and choice (the paper's
+`make_halves`, seed 0). The index of every choice unit is computed separately in each half. Each point is one unit-pair (a random
+40,000 of them), coloured by the unit's task-1 within-task choice accuracy on all trials. Spearman r is over all unit-pairs.
+
+**Inset (noise null):** choice labels shuffled within each task, then the split-half r recomputed; 100 repeats, observed r marked.
+
+The stats file gives:
+- the fraction of unit-pairs on the anti-diagonal arm and how often their task-1 preference flips between halves;
+- how stable TI / TD labels are across halves;
+- what changes if a unit is classified only when its preference sign in each task agrees between the halves.
+
+######## CELL 6 [code] ########
+def b_table():
+    d = C('b'); M = d['meta'].copy(); M['hA'], M['hB'] = d['hA'], d['hB']; M = M[np.isfinite(M.hA) & np.isfinite(M.hB)]
+    M['flip1'] = M.s1A != M.s1B; M['consistent'] = (M.s1A == M.s1B) & (M.s2A == M.s2B)
+    # anti-diagonal arm: closer to the line hB = 1 - hA than to the diagonal, and at least 0.2 apart between halves
+    M['anti'] = (np.abs(M.hA + M.hB - 1) < np.abs(M.hA - M.hB)) & (np.abs(M.hA - M.hB) >= .2)
+    return M
+
+def draw_b(axs):
+    ax = axs[0]; d = C('b'); M = b_table(); rng = np.random.default_rng(2); S = M.iloc[rng.choice(len(M), min(40000, len(M)), replace=False)]
+    sc = ax.scatter(S.hA, S.hB, c=S.within_1, cmap='viridis', vmin=.5, vmax=1, s=.4, lw=0, alpha=.6, rasterized=True)
+    ax.plot([0, 1], [0, 1], color='k', ls='--', lw=.5)
+    r = spearmanr(M.hA, M.hB)[0]
+    ax.text(.04, .96, f'r = {r:.2f}', transform=ax.transAxes, fontsize=LEG, va='top')
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.set_xticks([0, .5, 1]); ax.set_yticks([0, .5, 1])
+    ax.set_xlabel('index, half A', fontsize=LBL); ax.set_ylabel('index, half B', fontsize=LBL)
+    cax = ax.inset_axes([.06, .4, .045, .22]); cb = ax.figure.colorbar(sc, cax=cax, ticks=[.5, 1]); cb.ax.tick_params(labelsize=4, length=1.5, pad=1)
+    cb.outline.set_linewidth(.4); cax.set_title('task-1\nwithin acc.', fontsize=3.8, pad=1.5)
+    ins = ax.inset_axes([.58, .1, .38, .26]); nr = d['null_r']; ins.set_facecolor('white'); ins.set_zorder(5)
+    ins.hist(nr, bins=np.linspace(-.1, 1, 45), color='#999999', edgecolor='none'); ins.axvline(r, color='k', lw=.8)
+    ins.set_xlim(-.1, 1); ins.set_yticks([]); ins.set_xticks([0, .5, 1]); ins.tick_params(labelsize=4, length=1.5, pad=1)
+    ins.spines['left'].set_visible(False); ins.set_title('split-half r', fontsize=4, pad=1)
+    ins.text(.02, .55, 'null', transform=ins.get_xaxis_transform(), fontsize=3.8, color='#777777'); ins.text(r - .02, .55, 'data', transform=ins.get_xaxis_transform(), fontsize=3.8, ha='right')
+
+d = C('b'); M = b_table(); r = spearmanr(M.hA, M.hB)[0]; nr = d['null_r']
+stat('b', f'n = {len(M):,} unit-pairs ({M.seed.nunique()} networks, {M.groupby(["task_a", "task_b"]).ngroups} pairs; whole-session choice units); split-half Spearman r = {r:.3f}')
+stat('b', f'label-shuffle null (100 repeats): r = {nr.mean():.3f} ± {nr.std():.3f} (max {nr.max():.3f}); observed exceeds all 100 → p < 0.01')
+ta, tb, la, lb = M.hA.quantile(.8), M.hB.quantile(.8), M.hA.quantile(.2), M.hB.quantile(.2)
+cA = np.where(M.hA >= ta, 'TI', np.where(M.hA <= la, 'TD', 'Int')); cB = np.where(M.hB >= tb, 'TI', np.where(M.hB <= lb, 'TD', 'Int'))
+stat('b', f'half-A TI still TI in half B: {100 * np.mean(cB[cA == "TI"] == "TI"):.1f} %, TD in half B: {100 * np.mean(cB[cA == "TI"] == "TD"):.2f} %; '
+          f'half-A TD still TD: {100 * np.mean(cB[cA == "TD"] == "TD"):.1f} %, TI in half B: {100 * np.mean(cB[cA == "TD"] == "TI"):.2f} % (chance 20 % / 20 %)')
+an = M[M.anti]
+stat('b', f'anti-diagonal arm (closer to hB = 1 − hA than to the diagonal, |hA − hB| ≥ 0.2): {100 * M.anti.mean():.1f} % of unit-pairs; their task-1 preference flips between halves in '
+          f'{100 * an.flip1.mean():.0f} % (rest of the units {100 * M[~M.anti].flip1.mean():.0f} %); median task-1 within accuracy {an.within_1.median():.3f} vs {M[~M.anti].within_1.median():.3f}; '
+          f'whole-session class of the arm units: ' + ', '.join(f'{c} {100 * np.mean(an.cls_ti == c):.0f} %' for c in ('TI', 'Int', 'TD')))
+stat('b', f'arm units labelled TI in one half and TD in the other: {100 * np.mean(((cA == "TI") & (cB == "TD")) | ((cA == "TD") & (cB == "TI"))):.2f} % of all unit-pairs')
+g = M[M.consistent]; rg = spearmanr(g.hA, g.hB)[0]
+stat('b', f'consistency gate (preference sign in each task agrees between halves): keeps {100 * M.consistent.mean():.1f} % of unit-pairs '
+          f'(TI {100 * M[M.cls_ti == "TI"].consistent.mean():.0f} %, Int {100 * M[M.cls_ti == "Int"].consistent.mean():.0f} %, TD {100 * M[M.cls_ti == "TD"].consistent.mean():.0f} %); split-half r among kept {rg:.3f}; anti-diagonal arm among kept {100 * g.anti.mean():.1f} %')
+for t in TYPES:
+    a_ = M[M.type == t]; k_ = a_[a_.consistent]
+    w_all = a_.groupby(['seed', 'task_a', 'task_b']).cls_ti.agg(TI=lambda s: 100 * (s == 'TI').mean(), TD=lambda s: 100 * (s == 'TD').mean()).groupby('seed').mean()
+    w_k = k_.groupby(['seed', 'task_a', 'task_b']).cls_ti.agg(TI=lambda s: 100 * (s == 'TI').mean(), TD=lambda s: 100 * (s == 'TD').mean()).groupby('seed').mean()
+    stat('b', f'   {TYPE_LAB[t]}: split-half r {spearmanr(a_.hA, a_.hB)[0]:.3f}; % TI / % TD all units {w_all.TI.mean():.1f} / {w_all.TD.mean():.1f}, gated {w_k.TI.mean():.1f} / {w_k.TD.mean():.1f} (same cuts; TD vs TI gated p = {pfmt(wsr(w_k.TD, w_k.TI))})')
+---- OUTPUT (stream:stdout) ----
+  [b] n = 535,965 unit-pairs (10 networks, 351 pairs; whole-session choice units); split-half Spearman r = 0.876
+  [b] label-shuffle null (100 repeats): r = 0.006 ± 0.002 (max 0.011); observed exceeds all 100 → p < 0.01
+  [b] half-A TI still TI in half B: 88.5 %, TD in half B: 1.28 %; half-A TD still TD: 75.1 %, TI in half B: 1.50 % (chance 20 % / 20 %)
+  [b] anti-diagonal arm (closer to hB = 1 − hA than to the diagonal, |hA − hB| ≥ 0.2): 1.2 % of unit-pairs; their task-1 preference flips between halves in 55 % (rest of the units 5 %); median task-1 within accuracy 0.531 vs 0.590; whole-session class of the arm units: TI 23 %, Int 29 %, TD 48 %
+  [b] arm units labelled TI in one half and TD in the other: 0.56 % of all unit-pairs
+  [b] consistency gate (preference sign in each task agrees between halves): keeps 88.1 % of unit-pairs (TI 99 %, Int 87 %, TD 81 %); split-half r among kept 0.975; anti-diagonal arm among kept 0.0 %
+  [b]    Same fam.: split-half r 0.908; % TI / % TD all units 26.4 / 11.2, gated 28.6 / 9.2 (same cuts; TD vs TI gated p = 0.002)
+  [b]    Diff. fam.: split-half r 0.892; % TI / % TD all units 23.0 / 13.8, gated 25.5 / 11.7 (same cuts; TD vs TI gated p = 0.002)
+  [b]    Spat. vs abstr.: split-half r 0.827; % TI / % TD all units 16.0 / 28.1, gated 18.0 / 27.7 (same cuts; TD vs TI gated p = 0.002)
+  [b]    Rev. map.: split-half r 0.838; % TI / % TD all units 13.7 / 33.0, gated 15.5 / 32.5 (same cuts; TD vs TI gated p = 0.002)
+
+
+######## CELL 7 [markdown] ########
+## c · threshold sweep
+
+TI-only minus TD-only across-task decoding with the tails set to the top / bottom 10, 20 and 30 % of the index. Held-out labels as in
+main Fig. 5g, with size-matched populations of n = min(n_TI, n_TD) ≥ 6 units, 5 draws. Thin lines = networks; thick = mean ± s.e.m.
+
+######## CELL 8 [code] ########
+def c_table():
+    d = C('c'); rows = []
+    for prop, v in d.items():
+        T = v['table']; T = T.assign(diff=T.TI_across - T.TD_across)
+        rows.append(T.groupby(['seed', 'type'])['diff'].mean().reset_index().assign(prop=prop))
+    return pd.concat(rows, ignore_index=True)
+
+def draw_c(axs):
+    ax = axs[0]; W = c_table(); props = sorted(W.prop.unique()); x = np.array(props) * 100
+    for i, t in enumerate(TYPES):
+        g = W[W.type == t].pivot(index='seed', columns='prop', values='diff')[props]; dx = (i - 1.5) * .6
+        for _, r in g.iterrows(): ax.plot(x + dx, r.values, color=TYPE_C[t], lw=.3, alpha=.35, zorder=1)
+        ax.errorbar(x + dx, g.mean().values, yerr=g.sem().values, color=TYPE_C[t], lw=1, marker='o', ms=2.5, capsize=0, elinewidth=.8, zorder=3)
+    ax.axhline(0, color='k', ls='--', lw=.6)
+    ax.set_xticks(x); ax.set_xticklabels([f'{int(v)} %' for v in x]); ax.set_xlim(x[0] - 4, x[-1] + 4); ax.set_ylim(0, 1); ax.set_yticks([0, .5, 1])
+    ax.set_xlabel('tail size', fontsize=LBL); ax.set_ylabel('TI only − TD only\n(across-task acc.)', fontsize=LBL)
+    top_legend(ax, [Line2D([], [], color=TYPE_C[t], lw=1) for t in TYPES], [TYPE_LAB[t] for t in TYPES], ncol=2)
+
+W = c_table(); d = C('c')
+for prop in sorted(d):
+    s = W[W.prop == prop]
+    stat('c', f'tails {prop:.0%} (held-out cuts {d[prop]["cuts"][0][0]:.3f} / {d[prop]["cuts"][0][1]:.3f}): ' + '; '.join(
+        f'{TYPE_LAB[t]} {s[s.type == t]["diff"].mean():.3f} ± {s[s.type == t]["diff"].sem():.3f} (n = {s[s.type == t].seed.nunique()} networks, Wilcoxon vs 0 p = {pfmt(wsr(s[s.type == t]["diff"]))})' for t in TYPES))
+# consistency with main Fig. 5g (the stored held-out table, 20 % tails)
+H = pd.read_parquet(os.path.join(Q.OUT, EC.RUN, 'heldout_pairs_p90.parquet')); T20 = d[0.2]['table']
+mm = T20.merge(H, on=['task_a', 'task_b', 'seed'], suffixes=('', '_main'))
+dev = np.nanmax(np.abs(np.r_[mm.TI_across - mm.TI_across_main, mm.TD_across - mm.TD_across_main]))
+stat('c', f'consistency: 20 % TI-only / TD-only values reproduce main Fig. 5g (heldout_pairs_p90.parquet, the same 0.90 exclusion) — max |difference| over {len(mm)} (pair, network) rows = {dev:.2g}')
+---- OUTPUT (stream:stdout) ----
+  [c] tails 10% (held-out cuts 0.438 / 0.676): Same fam. 0.587 ± 0.007 (n = 10 networks, Wilcoxon vs 0 p = 0.002); Diff. fam. 0.584 ± 0.008 (n = 10 networks, Wilcoxon vs 0 p = 0.002); Spat. vs abstr. 0.751 ± 0.010 (n = 10 networks, Wilcoxon vs 0 p = 0.002); Rev. map. 0.670 ± 0.008 (n = 10 networks, Wilcoxon vs 0 p = 0.002)
+  [c] tails 20% (held-out cuts 0.479 / 0.634): Same fam. 0.580 ± 0.009 (n = 10 networks, Wilcoxon vs 0 p = 0.002); Diff. fam. 0.604 ± 0.007 (n = 10 networks, Wilcoxon vs 0 p = 0.002); Spat. vs abstr. 0.755 ± 0.012 (n = 10 networks, Wilcoxon vs 0 p = 0.002); Rev. map. 0.730 ± 0.007 (n = 10 networks, Wilcoxon vs 0 p = 0.002)
+  [c] tails 30% (held-out cuts 0.502 / 0.600): Same fam. 0.519 ± 0.011 (n = 10 networks, Wilcoxon vs 0 p = 0.002); Diff. fam. 0.549 ± 0.008 (n = 10 networks, Wilcoxon vs 0 p = 0.002); Spat. vs abstr. 0.694 ± 0.010 (n = 10 networks, Wilcoxon vs 0 p = 0.002); Rev. map. 0.735 ± 0.008 (n = 10 networks, Wilcoxon vs 0 p = 0.002)
+  [c] consistency: 20 % TI-only / TD-only values reproduce main Fig. 5g (heldout_pairs_p90.parquet, the same 0.90 exclusion) — max |difference| over 3201 (pair, network) rows = 0
+
+
+######## CELL 9 [markdown] ########
+## d, e · Softplus networks
+
+**d** As main Fig. 5d: % TI and % TD of each pair's choice units, averaged over the pairs of a category, per network. The 20 % cuts
+are pooled over the Softplus networks. Grey lines join one network's two values. **e** As main Fig. 5g: size-matched TD-only /
+random / TI-only across-task decoding with held-out labels. Thin lines = networks.
+
+######## CELL 10 [code] ########
+def draw_d(axs):
+    ax = axs[0]; d = C('d'); W = d['pct'].groupby(['seed', 'type'])[['TI', 'TD']].mean().reset_index()
+    for i, t in enumerate(TYPES):
+        g = W[W.type == t]; xs = {'TI': i - .17, 'TD': i + .17}
+        for _, r in g.iterrows(): ax.plot([xs['TI'], xs['TD']], [r.TI, r.TD], color='#BBBBBB', lw=.4, zorder=1)
+        for cls in ('TI', 'TD'):
+            ax.scatter(np.full(len(g), xs[cls]), g[cls], s=3, facecolor='white', edgecolor=CLS_COL[cls], lw=.5, zorder=2)
+            mean_sem(ax, xs[cls], g[cls], CLS_COL[cls])
+    ax.axhline(20, color='#777777', ls=':', lw=.6); ax.set_ylim(0, 45); ax.set_yticks([0, 20, 40]); ax.set_ylabel('% choice units', fontsize=LBL); type_axis(ax)
+    top_legend(ax, [dot(CLS_COL['TI']), dot(CLS_COL['TD'])], ['TI', 'TD'])
+    ax.text(1, 1.0, 'Softplus', transform=ax.transAxes, ha='right', va='bottom', fontsize=LEG, color=ACT_C['Softplus'])
+
+def draw_e(axs, order=('TD', 'random', 'TI')):
+    ax = axs[0]; H = C('d')['heldout']; off = dict(zip(order, (-.27, 0, .27)))
+    for i, t in enumerate(TYPES):
+        W = H[H.type == t].groupby('seed')[[f'{p}_across' for p in order]].mean().dropna(); W.columns = list(order)
+        for _, r in W.iterrows(): ax.plot([i + off[p] for p in order], r.values, color='#BBBBBB', lw=.4, zorder=1)
+        for p in order: mean_sem(ax, i + off[p], W[p], POP_C[p], ms=2.6)
+    ax.axhline(.5, color='k', ls='--', lw=.6); ax.set_ylim(0, 1.02); ax.set_yticks([0, .5, 1]); ax.set_ylabel('Across-task decoding acc.', fontsize=LBL); type_axis(ax)
+    top_legend(ax, [dot(POP_C[p]) for p in order], ['TD only', 'random', 'TI only'])
+
+d = C('d'); W = d['pct'].groupby(['seed', 'type'])[['TI', 'TD']].mean().reset_index()
+stat('d', f'Softplus cuts TD ≤ {d["cuts"][0]:.3f}, TI ≥ {d["cuts"][1]:.3f}')
+for t in TYPES:
+    g = W[W.type == t]; stat('d', f'{TYPE_LAB[t]}: TI {g.TI.mean():.1f} ± {g.TI.sem():.1f} %, TD {g.TD.mean():.1f} ± {g.TD.sem():.1f} % (n = {len(g)} networks; TD vs TI Wilcoxon p = {pfmt(wsr(g.TD, g.TI))})')
+H = d['heldout']
+for t in TYPES:
+    Wt = H[H.type == t].groupby('seed')[['TD_across', 'random_across', 'TI_across']].mean().dropna()
+    stat('e', f'{TYPE_LAB[t]}: TD {Wt.TD_across.mean():.3f}, random {Wt.random_across.mean():.3f}, TI {Wt.TI_across.mean():.3f} (n = {len(Wt)} networks; TD vs random p = {pfmt(wsr(Wt.TD_across, Wt.random_across))}, TI vs random p = {pfmt(wsr(Wt.TI_across, Wt.random_across))})')
+---- OUTPUT (stream:stdout) ----
+  [d] Softplus cuts TD ≤ 0.485, TI ≥ 0.645
+  [d] Same fam.: TI 29.0 ± 0.5 %, TD 10.5 ± 0.4 % (n = 10 networks; TD vs TI Wilcoxon p = 0.002)
+  [d] Diff. fam.: TI 22.5 ± 0.5 %, TD 14.7 ± 0.5 % (n = 10 networks; TD vs TI Wilcoxon p = 0.002)
+  [d] Spat. vs abstr.: TI 16.1 ± 0.5 %, TD 28.8 ± 0.8 % (n = 10 networks; TD vs TI Wilcoxon p = 0.002)
+  [d] Rev. map.: TI 14.0 ± 0.9 %, TD 29.5 ± 1.5 % (n = 10 networks; TD vs TI Wilcoxon p = 0.002)
+  [e] Same fam.: TD 0.365, random 0.862, TI 0.957 (n = 10 networks; TD vs random p = 0.002, TI vs random p = 0.002)
+  [e] Diff. fam.: TD 0.402, random 0.862, TI 0.969 (n = 10 networks; TD vs random p = 0.002, TI vs random p = 0.002)
+  [e] Spat. vs abstr.: TD 0.175, random 0.737, TI 0.938 (n = 10 networks; TD vs random p = 0.002, TI vs random p = 0.002)
+  [e] Rev. map.: TD 0.223, random 0.668, TI 0.943 (n = 10 networks; TD vs random p = 0.002, TI vs random p = 0.002)
+
+
+######## CELL 11 [markdown] ########
+## f · the % TI relationship within each category, off ceiling
+
+Every pair's full population decodes near ceiling, so here each (pair, network) gets the mean across-task accuracy of 50 random
+20-unit subsets of its choice units. Each point is one (pair, network): x = % TI from the label half, y = 20-unit accuracy on the
+decode half.
+
+Pairs share units and tasks, so the points are not independent. The slope is therefore fitted inside each network, and the 10
+network slopes are tested against zero (two-sided Wilcoxon; p = 0.002 is the floor with 10 networks). Line = the mean of the
+network fits. The stats file adds a slope fitted with category as a covariate, tested the same way.
+
+######## CELL 12 [code] ########
+def draw_f(axs):
+    d = C('f'); T = d['table']
+    for j, (ax, t) in enumerate(zip(axs, TYPES)):
+        g = T[T.type == t]; fit = d['fits'][t]
+        ax.scatter(g.pct_TI, g.across20, s=1.2, color=TYPE_C[t], alpha=.35, lw=0, rasterized=True)
+        xl = np.linspace(g.pct_TI.min(), g.pct_TI.max(), 50); ax.plot(xl, fit['intercept'] + fit['slope'] * xl, color='k', lw=1)
+        ax.axhline(.5, color='k', ls='--', lw=.6)
+        ax.text(.05, .04, f'{10 * fit["slope"]:+.3f} / 10 %\np = {pfmt(fit["p"])}', transform=ax.transAxes, fontsize=4.5, va='bottom')
+        ax.set_title(TYPE_LAB[t], fontsize=LEG, color=TYPE_C[t], pad=2)
+        ax.set_xlim(0, 50); ax.set_xticks([0, 25, 50]); ax.set_ylim(.3, 1.0); ax.set_yticks([.4, .6, .8, 1.0])
+        if j: ax.set_yticklabels([])
+        else: ax.set_ylabel('Across-task acc.\n(20-unit decoder)', fontsize=LBL)
+    axs[0].figure.text(np.mean([axs[0].get_position().x0, axs[-1].get_position().x1]), axs[0].get_position().y0 - 7.5 * MM / (axs[0].figure.get_figheight()),
+                       '% choice units - TI', ha='center', va='top', fontsize=LBL)
+
+d = C('f'); T = d['table']
+for t in TYPES:
+    f = d['fits'][t]; ps = f['per_net']
+    stat('f', f'{TYPE_LAB[t]}: {f["n_rows"]} (pair, network) rows, {T[T.type == t].groupby(["task_a", "task_b"]).ngroups} pairs, {f["n_nets"]} networks; '
+              f'slope per 10 % TI {10 * f["slope"]:+.4f} ± {10 * f["sem"]:.4f} (mean ± s.e.m. of network slopes; range {10 * ps.slope.min():+.3f} to {10 * ps.slope.max():+.3f}; '
+              f'{int((ps.slope > 0).sum())}/{len(ps)} positive), Wilcoxon vs 0 p = {pfmt(f["p"])}; mean 20-unit acc. {T[T.type == t].across20.mean():.3f}')
+f = d['fits']['pooled']
+stat('f', f'with category as a covariate (OLS inside each network: across20 ~ % TI + category): slope per 10 % TI {10 * f["slope"]:+.4f} ± {10 * f["sem"]:.4f} over {f["n_nets"]} networks, Wilcoxon vs 0 p = {pfmt(f["p"])}')
+stat('f', 'the earlier MixedLM p-values (1e-90 to 1e-269) treated every (pair, network) point as independent and are not used')
+---- OUTPUT (stream:stdout) ----
+  [f] Same fam.: 421 (pair, network) rows, 45 pairs, 10 networks; slope per 10 % TI +0.0387 ± 0.0016 (mean ± s.e.m. of network slopes; range +0.032 to +0.046; 10/10 positive), Wilcoxon vs 0 p = 0.002; mean 20-unit acc. 0.886
+  [f] Diff. fam.: 1536 (pair, network) rows, 171 pairs, 10 networks; slope per 10 % TI +0.0546 ± 0.0067 (mean ± s.e.m. of network slopes; range +0.036 to +0.109; 10/10 positive), Wilcoxon vs 0 p = 0.002; mean 20-unit acc. 0.865
+  [f] Spat. vs abstr.: 644 (pair, network) rows, 72 pairs, 10 networks; slope per 10 % TI +0.0731 ± 0.0117 (mean ± s.e.m. of network slopes; range +0.014 to +0.113; 10/10 positive), Wilcoxon vs 0 p = 0.002; mean 20-unit acc. 0.733
+  [f] Rev. map.: 600 (pair, network) rows, 63 pairs, 10 networks; slope per 10 % TI +0.1574 ± 0.0122 (mean ± s.e.m. of network slopes; range +0.099 to +0.237; 10/10 positive), Wilcoxon vs 0 p = 0.002; mean 20-unit acc. 0.666
+  [f] with category as a covariate (OLS inside each network: across20 ~ % TI + category): slope per 10 % TI +0.0632 ± 0.0044 over 10 networks, Wilcoxon vs 0 p = 0.002
+  [f] the earlier MixedLM p-values (1e-90 to 1e-269) treated every (pair, network) point as independent and are not used
+
+
+######## CELL 13 [markdown] ########
+## g · noise-matched analog pairs
+
+Gaussian noise is added to every unit's window activity, independently per trial, at σ × the unit's within-condition SD. The same
+noisy activity is used for the index, the labels and the decoding. Six levels run from 0 to the σ at which within-task decoding of
+the full choice population falls to about 0.75. At each level, TI / TD (20 % rule, pooled over the 10 networks of the pair, held-out
+labels) and the size-matched TD-only / random / TI-only across-task accuracies are recomputed.
+
+Dotted lines = the data's values: main Fig. 5 three-point, mouse PPC (left) and macaque FEF (right). Filled triangle = the σ that
+best matches the data (least squares over the three values). Grey vertical line = the σ at which the TI-only readout equals the
+data's.
+
+Noise moves the model along one curve: TI-only and random fall while TD-only rises toward 0.5. The mouse values lie close to that
+curve. The macaque values (strong transfer by TI-only together with strong reversal by TD-only) lie off it.
+
+######## CELL 14 [code] ########
+def ti_match(v):
+    # σ at which the TI-only curve crosses the data's TI-only value, and the model's TD-only / random there (linear interpolation)
+    m = v['table'].groupby('sigma')[['TD_across', 'random_across', 'TI_across']].mean(); s = m.index.values
+    fine = np.linspace(s[0], s[-1], 501); ti = np.interp(fine, s, m.TI_across)
+    i = int(np.argmin(np.abs(ti - v['data']['TI']))); x = fine[i]
+    return x, float(np.interp(x, s, m.TD_across)), float(np.interp(x, s, m.random_across))
+
+def draw_g(axs, order=('TD', 'random', 'TI')):
+    d = C('g')
+    for ax, sp, lab in zip(axs, ('mouse', 'macaque'), ('Mouse-like (Go Mod1 vs Go Mod2)', 'Macaque-like (Sac vs Pursuit)')):
+        v = d[sp]; T = v['table']
+        for p in order:
+            m = T.groupby('sigma')[f'{p}_across'].agg(['mean', 'sem'])
+            ax.errorbar(m.index, m['mean'], yerr=m['sem'], color=POP_C[p], lw=1, marker='o', ms=2, capsize=0, elinewidth=.7)
+            ax.axhline(v['data'][p], color=POP_C[p], ls=':', lw=.8)
+        ax.axhline(.5, color='k', ls='--', lw=.6)
+        ax.plot([v['best_sigma']], [0.02], marker='^', color='k', ms=3, clip_on=False)
+        ax.axvline(ti_match(v)[0], color='#999999', lw=.6, zorder=0)
+        ax.set_ylim(0, 1.02); ax.set_yticks([0, .5, 1]); ax.set_xlim(-.03 * v['kmax'], v['kmax'] * 1.03)
+        ax.set_xlabel('noise σ (× within-cond. SD)', fontsize=LBL); ax.set_title(lab, fontsize=LEG, pad=2)
+    axs[0].set_ylabel('Across-task decoding acc.', fontsize=LBL); axs[1].set_yticklabels([])
+    top_legend(axs[0], [dot(POP_C[p]) for p in order] + [Line2D([], [], color='#555555', ls=':', lw=.8)], ['TD only', 'random', 'TI only', 'data'], y=1.12)
+
+d = C('g'); stat('g', f'data reference: {d["data_source"]} (not the fallback values)')
+for sp in ('mouse', 'macaque'):
+    v = d[sp]; T = v['table']; m = T.groupby('sigma')[['within', 'TD_across', 'random_across', 'TI_across']].mean()
+    stat('g', f'{sp}-like pair {v["pair"][0]} vs {v["pair"][1]}: n = {T.seed.nunique()} networks; σ levels {list(v["levels"])}; data TD / random / TI = '
+              + ' / '.join(f'{v["data"][p]:.3f}' for p in ('TD', 'random', 'TI')))
+    for s_, r in m.iterrows():
+        stat('g', f'   σ = {s_:.2f}: within {r.within:.3f}; TD {r.TD_across:.3f}, random {r.random_across:.3f}, TI {r.TI_across:.3f}')
+    stat('g', f'   best-matching σ = {v["best_sigma"]:.2f} (interpolated; residual sum of squares {v["best_sse"]:.4f}); nearest computed level {v["best_level"]:.2f}')
+    x, td, rnd = ti_match(v)
+    stat('g', f'   at σ = {x:.2f}, where TI-only equals the data ({v["data"]["TI"]:.3f}), the model gives TD-only {td:.3f} (data {v["data"]["TD"]:.3f}) and random {rnd:.3f} (data {v["data"]["random"]:.3f})')
+stat('g', 'macaque: added noise cannot produce strong transfer and strong reversal together; the FEF values lie off the model curve. Report as a mismatch.')
+stat('g', 'mouse: without noise the mouse-like pair\'s TD-only readout is 0.17 (TD units reverse); noise pulls it toward chance, so the mouse\'s near-chance TD-only value (0.54) '
+          'is consistent with reversing TD units diluted by noise')
+---- OUTPUT (stream:stdout) ----
+  [g] data reference: analysis/sandbox/cache/447cc4c5/s5_three_point.csv (paper Figure 5 three-point, full setting; session means) (not the fallback values)
+  [g] mouse-like pair Go Mod1 vs Go Mod2: n = 10 networks; σ levels [0.0, 0.99, 1.98, 2.97, 3.97, 4.96]; data TD / random / TI = 0.539 / 0.790 / 0.905
+  [g]    σ = 0.00: within 1.000; TD 0.172, random 0.893, TI 0.990
+  [g]    σ = 0.99: within 0.996; TD 0.420, random 0.776, TI 0.964
+  [g]    σ = 1.98: within 0.964; TD 0.481, random 0.688, TI 0.871
+  [g]    σ = 2.97: within 0.901; TD 0.499, random 0.613, TI 0.753
+  [g]    σ = 3.97: within 0.813; TD 0.516, random 0.585, TI 0.681
+  [g]    σ = 4.96: within 0.751; TD 0.506, random 0.566, TI 0.634
+  [g]    best-matching σ = 1.56 (interpolated; residual sum of squares 0.0114); nearest computed level 1.98
+  [g]    at σ = 1.62, where TI-only equals the data (0.905), the model gives TD-only 0.459 (data 0.539) and random 0.720 (data 0.790)
+  [g] macaque-like pair Sac vs Pursuit: n = 10 networks; σ levels [0.0, 1.01, 2.03, 3.04, 4.06, 5.07]; data TD / random / TI = 0.318 / 0.597 / 0.803
+  [g]    σ = 0.00: within 1.000; TD 0.201, random 0.897, TI 0.995
+  [g]    σ = 1.01: within 0.995; TD 0.396, random 0.775, TI 0.960
+  [g]    σ = 2.03: within 0.965; TD 0.466, random 0.660, TI 0.835
+  [g]    σ = 3.04: within 0.897; TD 0.496, random 0.600, TI 0.735
+  [g]    σ = 4.06: within 0.809; TD 0.510, random 0.566, TI 0.653
+  [g]    σ = 5.07: within 0.742; TD 0.499, random 0.555, TI 0.611
+  [g]    best-matching σ = 2.21 (interpolated; residual sum of squares 0.0263); nearest computed level 2.03
+  [g]    at σ = 2.35, where TI-only equals the data (0.803), the model gives TD-only 0.475 (data 0.318) and random 0.641 (data 0.597)
+  [g] macaque: added noise cannot produce strong transfer and strong reversal together; the FEF values lie off the model curve. Report as a mismatch.
+  [g] mouse: without noise the mouse-like pair's TD-only readout is 0.17 (TD units reverse); noise pulls it toward chance, so the mouse's near-chance TD-only value (0.54) is consistent with reversing TD units diluted by noise
+
+
+######## CELL 15 [markdown] ########
+## h · % TI and % TD over training
+
+The checkpoints saved during training (1,000 to 20,000 steps of 64 trials) are run on the same analysis trials. At each checkpoint
+a network is left out of a pair if its noise-free performance on either task is below 0.90 there.
+
+The TI / TD thresholds are fixed from the final networks (TD ≤ 0.482, TI ≥ 0.633), so the curves share one scale. Because of this,
+the categories average about 20 % only at the last checkpoint.
+
+Panels: left, % TI; middle, % TD (mean ± s.e.m. over networks); right, mean task performance and the fraction of (pair, network)
+rows that pass the exclusion at each checkpoint.
+
+######## CELL 16 [code] ########
+def draw_h(axs):
+    d = C('traj'); T = d['table']; its = sorted(T.iter.unique()); x = np.array(its) * 64
+    for j, (ax, col, lab) in enumerate(zip(axs[:2], ('pct_TI', 'pct_TD'), ('TI', 'TD'))):
+        for t in TYPES:
+            m = T[T.type == t].groupby(['seed', 'iter'])[col].mean().groupby('iter').agg(['mean', 'sem']).reindex(its)
+            ax.errorbar(x, m['mean'], yerr=m['sem'], color=TYPE_C[t], lw=1, marker='o', ms=2, capsize=0, elinewidth=.7)
+        ax.axhline(20, color='#777777', ls=':', lw=.6); ax.set_xscale('log'); ax.set_ylim(0, 45); ax.set_yticks([0, 20, 40]); ax.minorticks_off()
+        ax.set_xticks([1e5, 1e6]); ax.set_xticklabels(['10$^5$', '10$^6$']); ax.set_title(lab, fontsize=LEG, pad=2)
+        if j: ax.set_yticklabels([])
+    axs[0].set_ylabel('% choice units', fontsize=LBL)
+    axs[0].figure.text(np.mean([axs[0].get_position().x0, axs[1].get_position().x1]), axs[0].get_position().y0 - 7.5 * MM / axs[0].figure.get_figheight(),
+                       'training trials per network', ha='center', va='top', fontsize=LBL)
+    ax = axs[2]; perf = np.array([np.mean(d['prov_perf'][it]) for it in its])
+    n_all = 351 * 10; kept = np.array([T[T.iter == it].groupby(['task_a', 'task_b', 'seed']).ngroups / n_all for it in its])
+    ax.plot(x, perf, color='k', marker='o', ms=2, lw=1, label='performance'); ax.plot(x, kept, color='#999999', marker='o', ms=2, lw=1, label='rows kept')
+    ax.set_xscale('log'); ax.minorticks_off(); ax.set_xticks([1e5, 1e6]); ax.set_xticklabels(['10$^5$', '10$^6$']); ax.set_ylim(0, 1.02); ax.set_yticks([0, .5, 1])
+    ax.set_ylabel('fraction', fontsize=LBL); ax.set_xlabel('training trials', fontsize=LBL)
+    ax.legend(fontsize=4.5, loc='lower right', handlelength=1, borderaxespad=0)
+    top_legend(axs[0], [Line2D([], [], color=TYPE_C[t], lw=1) for t in TYPES], [TYPE_LAB[t] for t in TYPES], ncol=4, y=1.12)
+
+d = C('traj'); T = d['table']
+for it in sorted(T.iter.unique()):
+    s = T[T.iter == it]; W = s.groupby(['seed', 'type'])[['pct_TI', 'pct_TD']].mean().reset_index()
+    stat('h', f'step {it:,} ({it * 64:,} trials): noise-free performance {np.mean(d["prov_perf"][it]):.3f}; (pair, network) rows kept {s.groupby(["task_a", "task_b", "seed"]).ngroups:,} of 3,510; ' + '; '.join(
+        f'{TYPE_LAB[t]} TI {W[W.type == t].pct_TI.mean():.1f} / TD {W[W.type == t].pct_TD.mean():.1f} %' for t in TYPES))
+first, last = min(T.iter), max(T.iter)
+spread = lambda it, col: T[T.iter == it].groupby('type')[col].mean().max() - T[T.iter == it].groupby('type')[col].mean().min()
+stat('h', f'continuum: the spread between categories in % TD is {spread(first, "pct_TD"):.1f} points at step {first:,} and {spread(last, "pct_TD"):.1f} at step {last:,} '
+          f'(% TI {spread(first, "pct_TI"):.1f} → {spread(last, "pct_TI"):.1f}); the category ordering is the same at every checkpoint')
+---- OUTPUT (stream:stdout) ----
+  [h] step 1,000 (64,000 trials): noise-free performance 0.859; (pair, network) rows kept 1,449 of 3,510; Same fam. TI 34.5 / TD 13.2 %; Diff. fam. TI 32.7 / TD 14.2 %; Spat. vs abstr. TI 22.3 / TD 28.8 %; Rev. map. TI 12.2 / TD 43.7 %
+  [h] step 2,000 (128,000 trials): noise-free performance 0.912; (pair, network) rows kept 2,047 of 3,510; Same fam. TI 31.2 / TD 12.5 %; Diff. fam. TI 28.4 / TD 14.0 %; Spat. vs abstr. TI 20.1 / TD 28.9 %; Rev. map. TI 13.9 / TD 38.5 %
+  [h] step 5,000 (320,000 trials): noise-free performance 0.958; (pair, network) rows kept 2,699 of 3,510; Same fam. TI 26.4 / TD 11.8 %; Diff. fam. TI 23.1 / TD 14.0 %; Spat. vs abstr. TI 16.8 / TD 29.0 %; Rev. map. TI 11.8 / TD 36.9 %
+  [h] step 10,000 (640,000 trials): noise-free performance 0.980; (pair, network) rows kept 3,177 of 3,510; Same fam. TI 25.9 / TD 11.1 %; Diff. fam. TI 22.8 / TD 13.6 %; Spat. vs abstr. TI 16.5 / TD 28.0 %; Rev. map. TI 12.9 / TD 34.0 %
+  [h] step 20,000 (1,280,000 trials): noise-free performance 0.981; (pair, network) rows kept 3,304 of 3,510; Same fam. TI 26.0 / TD 11.1 %; Diff. fam. TI 22.8 / TD 14.0 %; Spat. vs abstr. TI 16.0 / TD 28.4 %; Rev. map. TI 13.7 / TD 33.0 %
+  [h] continuum: the spread between categories in % TD is 30.2 points at step 1,000 and 21.8 at step 20,000 (% TI 22.0 → 12.2); the category ordering is the same at every checkpoint
+
+
+######## CELL 17 [markdown] ########
+## i · silencing and task performance
+
+For every pair and network, the post-nonlinearity activity of n = min(n_TI, n_TD) ≥ 6 units is clamped to 0 at every time step. The
+units are the pair's TI units, its TD units, its Int units (4 draws) or random choice units (4 draws; these include TI and TD units).
+Performance on 200 trials of each task is compared with the intact network. Open circles = networks; filled = mean ± s.e.m.
+
+**Left:** each task of the pair. Same- and different-family pairs average their two tasks. Spatial vs abstract pairs are split
+into the spatial and the yes / no task; reversed-mapping pairs into the pro and the anti task.
+
+**Right:** for 40 pairs (10 per category, the pairs of panel k), the same silencing measured on the other 25 tasks (as Yang et
+al. 2019, Fig. 2e).
+
+######## CELL 18 [code] ########
+I_COND = [('random_n', '−random', C_RANDOM), ('Int_n', '−Int', '#8C8C8C'), ('TI_n', '−TI', C_TI), ('TD_n', '−TD', C_TD)]
+I_GROUPS = [('same operation', None, 'Same\nfam.'), ('different operation', None, 'Diff.\nfam.'), ('spatial vs abstract', 'spatial', 'Spat.:\nspatial'),
+            ('spatial vs abstract', 'abstract', 'Spat.:\nyes/no'), ('reversed mapping', 'pro', 'Rev.:\npro'), ('reversed mapping', 'anti', 'Rev.:\nanti')]
+
+def silence_net(T, typ, rl):
+    g = T[T.own & (T.type == typ)] if rl is None else T[T.own & (T.type == typ) & (T.role == rl)]
+    return g.groupby(['seed', 'cond']).d_perf.mean().unstack()
+
+def draw_i(axs):
+    T = C('silence')['table']; rng = np.random.default_rng(3); ax = axs[0]
+    for gi, (typ, rl, lab) in enumerate(I_GROUPS):
+        W = silence_net(T, typ, rl)
+        for j, (c, _, col) in enumerate(I_COND): net_dots(ax, gi + (j - 1.5) * .2, W[c], col, rng, width=.04, ms=2)
+    ax.axhline(0, color='k', ls='--', lw=.6); ax.set_xticks(range(len(I_GROUPS))); ax.set_xticklabels([g[2] for g in I_GROUPS], fontsize=TCK - .5)
+    for t, (typ, _, _) in zip(ax.get_xticklabels(), I_GROUPS): t.set_color(TYPE_C[typ])
+    ax.set_xlim(-.6, len(I_GROUPS) - .4); ax.tick_params(axis='x', length=0, pad=2); ax.set_ylabel('Δ performance\n(silenced − intact)', fontsize=LBL)
+    top_legend(ax, [dot(c) for _, _, c in I_COND], [l for _, l, _ in I_COND])
+    O = T[~T.own].groupby(['seed', 'cond']).d_perf.mean().unstack(); ax2 = axs[1]
+    for j, (c, _, col) in enumerate(I_COND): net_dots(ax2, j, O[c], col, rng, width=.1, ms=2)
+    ax2.axhline(0, color='k', ls='--', lw=.6); ax2.set_xticks(range(4)); ax2.set_xticklabels([l for _, l, _ in I_COND], fontsize=4, rotation=90)
+    ax2.set_xlim(-.6, 3.6); ax2.tick_params(axis='x', length=0, pad=1.5); ax2.set_title('other\n25 tasks', fontsize=4.5, pad=2)
+    lo = min(ax.get_ylim()[0], ax2.get_ylim()[0]); hi = max(ax.get_ylim()[1], ax2.get_ylim()[1], .02)
+    for a_ in (ax, ax2): a_.set_ylim(lo, hi)
+    ax2.set_yticklabels([])
+
+d = C('silence'); T = d['table']
+stat('i', f'n = {T.seed.nunique()} networks, {T.groupby(["task_a", "task_b"]).ngroups} pairs (networks with n_TI, n_TD ≥ 6 that perform both tasks ≥ 0.90); 200 trials per task; '
+          f'Int and random: {d["n_rand"]} draws; mean n silenced {T[T.own].n_removed.mean():.1f}')
+for typ, rl, lab in I_GROUPS:
+    W = silence_net(T, typ, rl); lab = lab.replace(chr(10), ' ')
+    stat('i', f'{lab}: ' + ', '.join(f'{l} {W[c].mean():+.3f} ± {W[c].sem():.3f}' for c, l, _ in I_COND)
+              + f'; −TD vs −Int p = {pfmt(wsr(W.TD_n, W.Int_n))}, −TD vs −random p = {pfmt(wsr(W.TD_n, W.random_n))}, −TI vs −Int p = {pfmt(wsr(W.TI_n, W.Int_n))}, −TI vs −TD p = {pfmt(wsr(W.TI_n, W.TD_n))}')
+O = T[~T.own].groupby(['seed', 'cond']).d_perf.mean().unstack()
+stat('i', f'other 25 tasks ({len(d["all27_pairs"])} pairs): ' + ', '.join(f'{l} {O[c].mean():+.4f} ± {O[c].sem():.4f}' for c, l, _ in I_COND)
+          + f'; −TD vs −Int p = {pfmt(wsr(O.TD_n, O.Int_n))}, −TI vs −Int p = {pfmt(wsr(O.TI_n, O.Int_n))}, −TD vs −TI p = {pfmt(wsr(O.TD_n, O.TI_n))}')
+for t in TYPES:
+    Ot = T[(~T.own) & (T.type == t)].groupby(['seed', 'cond']).d_perf.mean().unstack()
+    stat('i', f'   other tasks, {TYPE_LAB[t]} pairs: ' + ', '.join(f'{l} {Ot[c].mean():+.4f}' for c, l, _ in I_COND))
+---- OUTPUT (stream:stdout) ----
+  [i] n = 10 networks, 350 pairs (networks with n_TI, n_TD ≥ 6 that perform both tasks ≥ 0.90); 200 trials per task; Int and random: 4 draws; mean n silenced 23.2
+  [i] Same fam.: −random -0.063 ± 0.004, −Int -0.049 ± 0.005, −TI -0.143 ± 0.008, −TD -0.046 ± 0.010; −TD vs −Int p = 0.43, −TD vs −random p = 0.084, −TI vs −Int p = 0.002, −TI vs −TD p = 0.002
+  [i] Diff. fam.: −random -0.069 ± 0.002, −Int -0.052 ± 0.003, −TI -0.166 ± 0.008, −TD -0.064 ± 0.010; −TD vs −Int p = 0.43, −TD vs −random p = 0.62, −TI vs −Int p = 0.002, −TI vs −TD p = 0.002
+  [i] Spat.: spatial: −random -0.103 ± 0.007, −Int -0.104 ± 0.006, −TI -0.137 ± 0.015, −TD -0.078 ± 0.007; −TD vs −Int p = 0.02, −TD vs −random p = 0.0098, −TI vs −Int p = 0.049, −TI vs −TD p = 0.014
+  [i] Spat.: yes/no: −random -0.153 ± 0.013, −Int -0.188 ± 0.016, −TI -0.298 ± 0.032, −TD -0.071 ± 0.015; −TD vs −Int p = 0.0039, −TD vs −random p = 0.002, −TI vs −Int p = 0.0098, −TI vs −TD p = 0.002
+  [i] Rev.: pro: −random -0.060 ± 0.007, −Int -0.055 ± 0.006, −TI -0.136 ± 0.024, −TD -0.050 ± 0.005; −TD vs −Int p = 0.56, −TD vs −random p = 0.28, −TI vs −Int p = 0.0098, −TI vs −TD p = 0.0098
+  [i] Rev.: anti: −random -0.164 ± 0.019, −Int -0.184 ± 0.023, −TI -0.163 ± 0.024, −TD -0.140 ± 0.013; −TD vs −Int p = 0.064, −TD vs −random p = 0.16, −TI vs −Int p = 0.28, −TI vs −TD p = 0.28
+  [i] other 25 tasks (40 pairs): −random -0.0772 ± 0.0054, −Int -0.0710 ± 0.0050, −TI -0.1278 ± 0.0125, −TD -0.0730 ± 0.0086; −TD vs −Int p = 1, −TI vs −Int p = 0.002, −TD vs −TI p = 0.0039
+  [i]    other tasks, Same fam. pairs: −random -0.0504, −Int -0.0367, −TI -0.0760, −TD -0.0474
+  [i]    other tasks, Diff. fam. pairs: −random -0.0949, −Int -0.0759, −TI -0.1673, −TD -0.1066
+  [i]    other tasks, Spat. vs abstr. pairs: −random -0.0904, −Int -0.0930, −TI -0.1338, −TD -0.0776
+  [i]    other tasks, Rev. map. pairs: −random -0.0657, −Int -0.0683, −TI -0.1185, −TD -0.0524
+
+
+######## CELL 19 [markdown] ########
+## j · removal and decoding, by category: within, across and XOR
+
+On the decode half of each pair (labels from the other half), n = min(n_TI, n_TD) TI, TD or random choice units are removed and the
+decoders are retrained. Within- and across-task choice use the paper's coding-direction decoder. XOR (choice XOR task identity) uses
+the balanced four-condition decoder on trials of both tasks. Values are Δ accuracy relative to the full population; one point per
+network (mean over the category's pairs), mean ± s.e.m.
+
+In reversed-mapping pairs the stimulus side equals choice XOR task, so a unit that codes the stimulus decodes XOR linearly. The XOR
+claim therefore rests on the same- and different-family pairs, where XOR is not a stimulus variable.
+
+######## CELL 20 [code] ########
+J_ORDER = [('-random', 'random', C_RANDOM), ('-TI', '−TI', LES_C['TI']), ('-TD', '−TD', LES_C['TD'])]
+def draw_j(axs):
+    T = C('i')['table']; rng = np.random.default_rng(4)
+    for ax, (m, lab) in zip(axs, (('within', 'within'), ('across', 'across'), ('xor', 'XOR'))):
+        for gi, t in enumerate(TYPES):
+            W = T[T.type == t].groupby('seed').mean(numeric_only=True)
+            for k, (name, _, c) in enumerate(J_ORDER): net_dots(ax, gi + (k - 1) * .26, W[f'{name}_{m}'], c, rng, width=.04, ms=1.6, open_=False)
+        ax.axhline(0, color='k', ls='--', lw=.6); type_axis(ax); ax.set_title(lab, fontsize=LEG, pad=2)
+        ax.set_xticklabels([TYPE_TICK[t] for t in TYPES], fontsize=3.8); ax.yaxis.set_major_locator(mpl.ticker.MaxNLocator(3))
+        for tl, t in zip(ax.get_xticklabels(), TYPES): tl.set_color(TYPE_C[t])
+    axs[0].set_ylabel('Δ decoding acc.\n(vs full population)', fontsize=LBL)
+    top_legend(axs[0], [dot(c) for _, _, c in J_ORDER], [l for _, l, _ in J_ORDER], y=1.12)
+
+T = C('i')['table']
+stat('j', f'n = {T.seed.nunique()} networks, {T.groupby(["task_a", "task_b"]).ngroups} pairs (n_TI, n_TD ≥ 6; ≥ 10 trials per task x choice condition); mean n removed {T.n_removed.mean():.1f}')
+for t in TYPES:
+    W = T[T.type == t].groupby('seed').mean(numeric_only=True)
+    for m in ('within', 'across', 'xor'):
+        stat('j', f'{TYPE_LAB[t]}, {m}: ' + ', '.join(f'{l} {W[f"{n}_{m}"].mean():+.4f} ± {W[f"{n}_{m}"].sem():.4f}' for n, l, _ in J_ORDER)
+                  + f'; −TI vs random p = {pfmt(wsr(W[f"-TI_{m}"], W[f"-random_{m}"]))}, −TD vs random p = {pfmt(wsr(W[f"-TD_{m}"], W[f"-random_{m}"]))}')
+W = T[T.type.isin(['same operation', 'different operation'])].groupby('seed').mean(numeric_only=True)
+stat('j', f'XOR in same- and different-family pairs only (not a stimulus variable): −TD {W["-TD_xor"].mean():+.4f} ± {W["-TD_xor"].sem():.4f} vs random {W["-random_xor"].mean():+.4f}, p = {pfmt(wsr(W["-TD_xor"], W["-random_xor"]))}; '
+          f'−TI {W["-TI_xor"].mean():+.4f}, p = {pfmt(wsr(W["-TI_xor"], W["-random_xor"]))}')
+---- OUTPUT (stream:stdout) ----
+  [j] n = 10 networks, 350 pairs (n_TI, n_TD ≥ 6; ≥ 10 trials per task x choice condition); mean n removed 23.4
+  [j] Same fam., within: random -0.0005 ± 0.0001, −TI -0.0030 ± 0.0004, −TD +0.0004 ± 0.0002; −TI vs random p = 0.002, −TD vs random p = 0.002
+  [j] Same fam., across: random -0.0016 ± 0.0002, −TI -0.0170 ± 0.0031, −TD +0.0032 ± 0.0007; −TI vs random p = 0.002, −TD vs random p = 0.002
+  [j] Same fam., xor: random -0.0049 ± 0.0002, −TI +0.0011 ± 0.0008, −TD -0.0149 ± 0.0009; −TI vs random p = 0.002, −TD vs random p = 0.002
+  [j] Diff. fam., within: random -0.0005 ± 0.0001, −TI -0.0033 ± 0.0004, −TD +0.0003 ± 0.0002; −TI vs random p = 0.002, −TD vs random p = 0.002
+  [j] Diff. fam., across: random -0.0024 ± 0.0002, −TI -0.0307 ± 0.0035, −TD +0.0041 ± 0.0010; −TI vs random p = 0.002, −TD vs random p = 0.002
+  [j] Diff. fam., xor: random -0.0068 ± 0.0001, −TI +0.0010 ± 0.0008, −TD -0.0184 ± 0.0012; −TI vs random p = 0.002, −TD vs random p = 0.002
+  [j] Spat. vs abstr., within: random -0.0004 ± 0.0001, −TI -0.0006 ± 0.0002, −TD -0.0006 ± 0.0003; −TI vs random p = 0.084, −TD vs random p = 0.77
+  [j] Spat. vs abstr., across: random -0.0078 ± 0.0005, −TI -0.2805 ± 0.0160, −TD +0.0412 ± 0.0034; −TI vs random p = 0.002, −TD vs random p = 0.002
+  [j] Spat. vs abstr., xor: random -0.0022 ± 0.0003, −TI +0.0025 ± 0.0011, −TD -0.0039 ± 0.0009; −TI vs random p = 0.002, −TD vs random p = 0.064
+  [j] Rev. map., within: random -0.0005 ± 0.0001, −TI -0.0043 ± 0.0012, −TD +0.0001 ± 0.0002; −TI vs random p = 0.002, −TD vs random p = 0.0039
+  [j] Rev. map., across: random -0.0095 ± 0.0010, −TI -0.2336 ± 0.0127, −TD +0.0497 ± 0.0069; −TI vs random p = 0.002, −TD vs random p = 0.002
+  [j] Rev. map., xor: random -0.0037 ± 0.0005, −TI -0.0008 ± 0.0005, −TD -0.0070 ± 0.0018; −TI vs random p = 0.0039, −TD vs random p = 0.027
+  [j] XOR in same- and different-family pairs only (not a stimulus variable): −TD -0.0177 ± 0.0011 vs random -0.0064, p = 0.002; −TI +0.0011, p = 0.002
+
+
+######## CELL 21 [markdown] ########
+## k · task identity over time
+
+Task 1 vs task 2 is decoded in every 100-ms bin, aligned to the go cue, from 5-unit subsets of a pair's TI or TD units. A
+mean-difference decoder is used, 5-fold cross-validated, with 100 subsets per class. To keep accuracy off ceiling, noise is added
+at the σ that best matched the macaque data in g (the rule input is on throughout the trial). Ten random pairs per category are
+used, with every network that performs both tasks.
+
+Lines = mean ± s.e.m. over networks (network mean over pairs). Shading = median epoch boundaries of the tasks in these pairs:
+fixation, stimulus, delay, response.
+
+######## CELL 22 [code] ########
+def draw_k(axs):
+    ax = axs[0]; d = C('j'); T = d['table']; ep = d['epochs']; bms = ep['bin_ms']; pre = ep['pre_steps']
+    tks = sorted(set(t for p in d['pairs'] for t in p)); E = ep['epochs']
+    on = np.median([(E[t]['ev_on'][0] - E[t]['go']) * 20 for t in tks]) / 1000; off = np.median([(min(E[t]['ev_off'][0], E[t]['go']) - E[t]['go']) * 20 for t in tks]) / 1000
+    x0 = -pre * 20 / 1000
+    for (a, b, lab, fc) in ((x0, on, 'fix.', '#F4F4F4'), (on, off, 'stim.', '#E6E6E6'), (off, 0, 'delay', '#F4F4F4'), (0, .5, 'resp.', '#E6E6E6')):
+        if b > a: ax.axvspan(a, b, color=fc, lw=0, zorder=0); ax.text((a + b) / 2, 1.0, lab, fontsize=4, ha='center', va='top', color='#777777')
+    W = T.groupby(['seed', 'cls', 'bin']).acc.mean().reset_index()
+    for c in ('TI', 'TD'):
+        m = W[W.cls == c].groupby('bin').acc.agg(['mean', 'sem']); t = x0 + (m.index.values + .5) * bms / 1000
+        ax.plot(t, m['mean'], color=CLS_COL[c], lw=1); ax.fill_between(t, m['mean'] - m['sem'], m['mean'] + m['sem'], color=CLS_COL[c], alpha=.25, lw=0)
+    ax.axhline(.5, color='k', ls='--', lw=.6); ax.axvline(0, color='k', lw=.5)
+    ax.set_ylim(.4, 1.02); ax.set_yticks([.5, .75, 1.0]); ax.set_xlim(x0, .5); ax.set_xticks([-1.5, -1, -.5, 0, .5])
+    ax.set_xlabel('time from go (s)', fontsize=LBL); ax.set_ylabel('Task-identity decoding acc.', fontsize=LBL)
+    top_legend(ax, [Line2D([], [], color=CLS_COL[c], lw=1) for c in ('TI', 'TD')], ['TI (5 units)', 'TD (5 units)'])
+
+d = C('j'); T = d['table']; W = T.groupby(['seed', 'cls', 'bin']).acc.mean().unstack('cls')
+stat('k', f'noise σ = {d["sigma"]:.2f} (best macaque match in g); {T[["task_a", "task_b"]].drop_duplicates().shape[0]} pairs ({T.groupby(["task_a","task_b"]).type.first().value_counts().reindex(TYPES).to_dict()}), {T.seed.nunique()} networks; 100 subsets of 5 units, 5-fold CV')
+Wn = T.groupby(['seed', 'cls']).acc.mean().unstack()
+stat('k', f'mean over all bins: TI {Wn.TI.mean():.3f} ± {Wn.TI.sem():.3f}, TD {Wn.TD.mean():.3f} ± {Wn.TD.sem():.3f}; TD − TI {np.mean(Wn.TD - Wn.TI):+.3f}, Wilcoxon over networks p = {pfmt(wsr(Wn.TD, Wn.TI))}')
+for lab, sel in (('before go', W.index.get_level_values('bin') < d['epochs']['pre_steps'] // 5), ('after go', W.index.get_level_values('bin') >= d['epochs']['pre_steps'] // 5)):
+    Ws = W[sel].groupby('seed').mean(); stat('k', f'{lab}: TI {Ws.TI.mean():.3f}, TD {Ws.TD.mean():.3f}; p = {pfmt(wsr(Ws.TD, Ws.TI))}')
+for t in TYPES:
+    Wt = T[T.type == t].groupby(['seed', 'cls']).acc.mean().unstack(); stat('k', f'   {TYPE_LAB[t]}: TI {Wt.TI.mean():.3f}, TD {Wt.TD.mean():.3f} (n = {len(Wt)} networks)')
+---- OUTPUT (stream:stdout) ----
+  [k] noise σ = 2.21 (best macaque match in g); 40 pairs ({'same operation': 10, 'different operation': 10, 'spatial vs abstract': 10, 'reversed mapping': 10}), 10 networks; 100 subsets of 5 units, 5-fold CV
+  [k] mean over all bins: TI 0.595 ± 0.002, TD 0.633 ± 0.002; TD − TI +0.038, Wilcoxon over networks p = 0.002
+  [k] before go: TI 0.595, TD 0.650; p = 0.002
+  [k] after go: TI 0.591, TD 0.595; p = 0.064
+  [k]    Same fam.: TI 0.540, TD 0.592 (n = 10 networks)
+  [k]    Diff. fam.: TI 0.574, TD 0.646 (n = 10 networks)
+  [k]    Spat. vs abstr.: TI 0.677, TD 0.656 (n = 10 networks)
+  [k]    Rev. map.: TI 0.578, TD 0.630 (n = 10 networks)
+
+
+######## CELL 23 [markdown] ########
+## l · stimulus-side vs response-side coding (reversed-mapping pairs)
+
+In a reversed-mapping pair (a pro task vs an Anti-family task), the stimulus side and the response side agree in one task and are
+opposite in the other. So, on trials pooled over both tasks, the two sides can be told apart. For each choice unit:
+- **Stimulus selectivity** = |AUC − 0.5| × 2 for the side of the cue (the correct target's side in tasks without a single cue).
+- **Response selectivity** = the same for the side of the network's response.
+
+Both are computed in the readout window. Points are coloured TI / Int / TD and drawn in random order; dashed line = unity.
+**Inset:** median of response minus stimulus selectivity per class, one dot per network.
+
+######## CELL 24 [code] ########
+def draw_l(axs):
+    ax = axs[0]; T = C('k')['table']; rng = np.random.default_rng(5)
+    idx = rng.permutation(len(T)); cols = T.cls.map(CLS_COL).values
+    ax.scatter(T.stim_sel.values[idx], T.resp_sel.values[idx], s=.4, c=cols[idx], alpha=.25, lw=0, rasterized=True)
+    ax.plot([0, 1], [0, 1], color='k', ls='--', lw=.5); ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.set_xticks([0, .5, 1]); ax.set_yticks([0, .5, 1])
+    ax.set_xlabel('stimulus-side selectivity', fontsize=LBL); ax.set_ylabel('response-side selectivity', fontsize=LBL)
+    ins = ax.inset_axes([.62, .1, .35, .34]); M = T.assign(dd=T.resp_sel - T.stim_sel).groupby(['seed', 'cls']).dd.median().unstack()
+    for j, c in enumerate(('TI', 'Int', 'TD')): net_dots(ins, j, M[c], CLS_COL[c], rng, width=.08, ms=1.5, open_=False)
+    ins.axhline(0, color='k', lw=.4, ls='--'); ins.set_xticks(range(3)); ins.set_xticklabels(['TI', 'Int', 'TD'], fontsize=4); ins.tick_params(labelsize=4, length=1.5, pad=1)
+    ins.set_xlim(-.6, 2.6); ins.set_title('resp. − stim.', fontsize=4, pad=1)
+    top_legend(ax, [dot(CLS_COL[c]) for c in ('TI', 'Int', 'TD')], ['TI', 'Int', 'TD'])
+
+T = C('k')['table']; M = T.assign(dd=T.resp_sel - T.stim_sel).groupby(['seed', 'cls']).dd.median().unstack()
+stat('l', f'n = {T.seed.nunique()} networks, {T.groupby(["task_a", "task_b"]).ngroups} reversed-mapping pairs, {len(T):,} unit-pairs; stimulus and response sides agree on {100 * T.drop_duplicates(["task_a", "task_b", "seed"]).stim_resp_agree.mean():.0f} % of pooled trials')
+for c in ('TI', 'Int', 'TD'):
+    g = T[T.cls == c]; stat('l', f'{c}: median stimulus sel. {g.stim_sel.median():.3f}, response sel. {g.resp_sel.median():.3f}; per-network median (resp − stim) {M[c].mean():+.3f} ± {M[c].sem():.3f}; '
+                             f'{100 * np.mean(g.resp_sel > g.stim_sel):.0f} % of units above unity')
+stat('l', f'TD vs TI (per-network median resp − stim): p = {pfmt(wsr(M.TD, M.TI))}')
+---- OUTPUT (stream:stdout) ----
+  [l] n = 10 networks, 63 reversed-mapping pairs, 102,476 unit-pairs; stimulus and response sides agree on 50 % of pooled trials
+  [l] TI: median stimulus sel. 0.110, response sel. 0.423; per-network median (resp − stim) +0.301 ± 0.005; 95 % of units above unity
+  [l] Int: median stimulus sel. 0.090, response sel. 0.151; per-network median (resp − stim) +0.036 ± 0.004; 68 % of units above unity
+  [l] TD: median stimulus sel. 0.198, response sel. 0.112; per-network median (resp − stim) -0.056 ± 0.003; 15 % of units above unity
+  [l] TD vs TI (per-network median resp − stim): p = 0.002
+
+
+######## CELL 25 [markdown] ########
+## m · rule-input weights
+
+For each pair and choice unit: |W_in[unit, rule of task 1] − W_in[unit, rule of task 2]|, averaged over the TI, Int and TD units of
+each network (all pairs pooled). Grey lines join one network's three values; filled = mean ± s.e.m.
+
+######## CELL 26 [code] ########
+def draw_m(axs):
+    ax = axs[0]; T = C('l')['table']; W = T.groupby(['seed', 'cls']).rule_diff.mean().unstack()[['TI', 'Int', 'TD']]
+    for _, r in W.iterrows(): ax.plot(range(3), r.values, color='#BBBBBB', lw=.4, zorder=1)
+    for j, c in enumerate(W.columns):
+        ax.scatter(np.full(len(W), j), W[c], s=3, facecolor='white', edgecolor=CLS_COL[c], lw=.5, zorder=2); mean_sem(ax, j, W[c], CLS_COL[c])
+    ax.set_xticks(range(3)); ax.set_xticklabels(['TI', 'Int', 'TD'], fontsize=TCK); ax.set_xlim(-.5, 2.5); ax.tick_params(axis='x', length=0, pad=2)
+    ax.set_ylabel('|W$_{in}$ rule 1 − rule 2|', fontsize=LBL)
+    p = wsr(W.TD, W.TI); top = ax.get_ylim()[1]
+    ax.plot([0, 0, 2, 2], [top * .97, top, top, top * .97], color='k', lw=.5); ax.text(1, top, 'p = ' + pfmt(p), ha='center', va='bottom', fontsize=4.5)
+
+T = C('l')['table']; W = T.groupby(['seed', 'cls']).rule_diff.mean().unstack()
+stat('m', f'n = {len(W)} networks, {T.groupby(["task_a", "task_b"]).ngroups} pairs, {len(T):,} unit-pairs: ' + ', '.join(f'{c} {W[c].mean():.4f} ± {W[c].sem():.4f}' for c in ('TI', 'Int', 'TD'))
+          + f'; TD vs TI Wilcoxon p = {pfmt(wsr(W.TD, W.TI))}')
+for t in TYPES:
+    Wt = T[T.type == t].groupby(['seed', 'cls']).rule_diff.mean().unstack(); stat('m', f'   {TYPE_LAB[t]}: TI {Wt.TI.mean():.4f}, Int {Wt.Int.mean():.4f}, TD {Wt.TD.mean():.4f}; TD vs TI p = {pfmt(wsr(Wt.TD, Wt.TI))}')
+---- OUTPUT (stream:stdout) ----
+  [m] n = 10 networks, 351 pairs, 535,965 unit-pairs: TI 0.1853 ± 0.0019, Int 0.2481 ± 0.0016, TD 0.2611 ± 0.0018; TD vs TI Wilcoxon p = 0.002
+  [m]    Same fam.: TI 0.1477, Int 0.2026, TD 0.2446; TD vs TI p = 0.002
+  [m]    Diff. fam.: TI 0.1758, Int 0.2279, TD 0.2501; TD vs TI p = 0.002
+  [m]    Spat. vs abstr.: TI 0.2278, Int 0.2885, TD 0.2543; TD vs TI p = 0.0039
+  [m]    Rev. map.: TI 0.2204, Int 0.2989, TD 0.2826; TD vs TI p = 0.002
+
+
+######## CELL 27 [markdown] ########
+## n · recurrent connectivity onto TI and TD units
+
+For each TI (left) or TD (right) unit of a pair: its mean incoming recurrent weight W_rec[target, source] from five source sets.
+- Same-side and opposite-side TI units, and same-side and opposite-side TD units. Side = the sign of the unit's choice selectivity
+  in task 1.
+- Control: random choice units, as many as the target's class.
+
+Bars = mean ± s.e.m. over networks (network mean over pairs and targets); dots = networks. Grey band = the 95 % interval of the same
+network mean after permuting the TI / Int / TD labels among each pair's choice units (1,000 permutations; the control does not
+depend on the labels).
+
+######## CELL 28 [code] ########
+def draw_n(axs):
+    d = C('m'); T = d['table']; null = d['null']; rng = np.random.default_rng(6)
+    W = T.groupby(['seed', 'target'])[FIVE].mean()
+    for ax, (ti, tc) in zip(axs, enumerate(('TI', 'TD'))):
+        s = W.xs(tc, level='target')
+        for xi, (k, (col, a)) in enumerate(zip(FIVE, FIVE_STYLE)):
+            v = s[k].values
+            if xi < 4:                                            # null 95 % interval, drawn over the bar and wider than it
+                lo, hi = np.nanpercentile(null[:, ti, xi], [2.5, 97.5]); h_ = max(hi - lo, .0012); c_ = (lo + hi) / 2
+                ax.add_patch(Rectangle((xi - .45, c_ - h_ / 2), .9, h_, color='#9A9A9A', alpha=.6, lw=0, zorder=4))
+            ax.bar(xi, v.mean(), yerr=v.std(ddof=1) / np.sqrt(len(v)), width=.62, color=col, alpha=a, error_kw=dict(elinewidth=.6, capsize=1.2, ecolor='#333333'), zorder=2)
+            ax.scatter(xi + rng.uniform(-.14, .14, len(v)), v, color='#222222', s=1.5, alpha=.5, lw=0, zorder=3)
+        ax.axhline(0, color='#555555', lw=.5, ls='--'); ax.set_xticks(range(5)); ax.set_xticklabels(['TI same', 'TI opp.', 'TD same', 'TD opp.', 'control'], fontsize=4.5, rotation=90); ax.tick_params(axis='x', length=0, pad=1.5)
+        ax.set_title(f'{tc} units', fontsize=LEG, pad=2); ax.set_xlim(-.6, 4.6)
+    lims = [min(ax.get_ylim()[0] for ax in axs), max(ax.get_ylim()[1] for ax in axs)]
+    for j, ax in enumerate(axs):
+        ax.set_ylim(*lims)
+        if j: ax.set_yticklabels([])
+    axs[0].set_ylabel('mean W$_{rec}$ onto unit', fontsize=LBL)
+
+d = C('m'); T = d['table']; W = T.groupby(['seed', 'target'])[FIVE].mean(); null = d['null']
+stat('n', f'n = {T.seed.nunique()} networks, {T.groupby(["task_a", "task_b"]).ngroups} pairs; null = {d["n_perm"]} label permutations within each pair')
+for ti, tc in enumerate(('TI', 'TD')):
+    s = W.xs(tc, level='target')
+    stat('n', f'{tc} targets: ' + ', '.join(f'{k} {s[k].mean():+.4f} ± {s[k].sem():.4f}' for k in FIVE))
+    stat('n', f'   null 95 % intervals: ' + ', '.join(f'{k} [{np.nanpercentile(null[:, ti, j], 2.5):+.4f}, {np.nanpercentile(null[:, ti, j], 97.5):+.4f}]' for j, k in enumerate(FIVE[:4])))
+    own, oth = f'{tc} same', ('TD same' if tc == 'TI' else 'TI same')
+    stat('n', f'   own-class same vs own-class opp. p = {pfmt(wsr(s[own], s[own.replace("same", "opp")]))}; own same vs other-class same p = {pfmt(wsr(s[own], s[oth]))}; own same vs control p = {pfmt(wsr(s[own], s["control"]))}')
+---- OUTPUT (stream:stdout) ----
+  [n] n = 10 networks, 351 pairs; null = 1000 label permutations within each pair
+  [n] TI targets: TI same -0.0054 ± 0.0009, TI opp -0.0680 ± 0.0015, TD same -0.0261 ± 0.0009, TD opp -0.0282 ± 0.0011, control -0.0316 ± 0.0008
+  [n]    null 95 % intervals: TI same [-0.0294, -0.0288], TI opp [-0.0435, -0.0429], TD same [-0.0295, -0.0288], TD opp [-0.0435, -0.0429]
+  [n]    own-class same vs own-class opp. p = 0.002; own same vs other-class same p = 0.002; own same vs control p = 0.002
+  [n] TD targets: TI same -0.0384 ± 0.0010, TI opp -0.0410 ± 0.0009, TD same -0.0286 ± 0.0006, TD opp -0.0428 ± 0.0006, control -0.0371 ± 0.0004
+  [n]    null 95 % intervals: TI same [-0.0294, -0.0288], TI opp [-0.0435, -0.0429], TD same [-0.0296, -0.0287], TD opp [-0.0437, -0.0428]
+  [n]    own-class same vs own-class opp. p = 0.002; own same vs other-class same p = 0.002; own same vs control p = 0.002
+
+
+######## CELL 29 [markdown] ########
+## The full figure, single panels, stats file and checks
+
+######## CELL 30 [code] ########
+DRAW = dict(a=draw_a, b=draw_b, c=draw_c, d=draw_d, e=draw_e, f=draw_f, g=draw_g, h=draw_h, i=draw_i, j=draw_j, k=draw_k, l=draw_l, m=draw_m, n=draw_n)
+
+def build_full():
+    fig = plt.figure(figsize=(FIG_W * MM, FIG_H * MM)); AX = {}
+    for p, rects in LAYOUT.items():
+        AX[p] = [add_axes_mm(fig, *r, FIG_W, FIG_H) for r in rects]; DRAW[p](AX[p])
+        l, t = rects[0][0], rects[0][1]
+        fig.text((l - 5 - 4) / FIG_W if p not in ('a', 'd', 'g', 'i', 'k') else 2 / FIG_W, 1 - (t - 3) / FIG_H, p, fontsize=8, weight='bold', va='bottom', ha='left')
+    for y, s in SECTIONS: section_header(fig, y, s, FIG_W, FIG_H)
+    return fig, AX
+
+def build_panel(p, ml=13, mb=13, mt=7, mr=3):
+    rects = LAYOUT[p]; x0 = min(r[0] for r in rects); y0 = min(r[1] for r in rects)
+    w = max(r[0] + r[2] for r in rects) - x0; h = max(r[1] + r[3] for r in rects) - y0; fw, fh = w + ml + mr, h + mt + mb
+    if p == 'a': fh += 6
+    fig = plt.figure(figsize=(fw * MM, fh * MM))
+    axs = [add_axes_mm(fig, r[0] - x0 + ml, r[1] - y0 + mt, r[2], r[3], fw, fh) for r in rects]; DRAW[p](axs)
+    return fig
+
+fig, AX = build_full()
+fig.savefig(OUT + NAME + '.pdf', facecolor='white'); fig.savefig(OUT + NAME + '.svg', facecolor='white')
+fig.savefig(OUT + NAME + '.png', dpi=300, facecolor='white')
+plt.show()
+for p in LAYOUT:
+    f1 = build_panel(p); f1.savefig(PANEL_DIR + f'{p}.pdf', facecolor='white'); plt.close(f1)
+print('saved', OUT + NAME + '.{pdf,svg,png}', 'and', len(LAYOUT), 'single panels')
+---- OUTPUT (display_data) [image/png omitted] ----
+---- OUTPUT (stream:stdout) ----
+saved /Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model/paper_figures/figures/figure_s_rnn_multitask/figS_rnn_multitask.{pdf,svg,png} and 14 single panels
+
+
+######## CELL 31 [code] ########
+# ── checks: text inside the figure, column / row alignment, category counts ──
+fig.canvas.draw(); R = fig.canvas.get_renderer(); fb = fig.bbox; bad = []
+for t in fig.findobj(mpl.text.Text):
+    if not t.get_visible() or not t.get_text().strip(): continue
+    e = t.get_window_extent(R)
+    if e.x0 < fb.x0 - .5 or e.y0 < fb.y0 - .5 or e.x1 > fb.x1 + .5 or e.y1 > fb.y1 + .5: bad.append((t.get_text()[:30], [round(v) for v in e.extents]))
+print('clipping check:', 'all text inside the figure' if not bad else f'{len(bad)} text artists outside: {bad}')
+
+px = fig.get_figwidth() * 25.4; py = fig.get_figheight() * 25.4
+pos = {p: [ax.get_position() for ax in axs] for p, axs in AX.items()}
+cols = {1: ['a', 'd', 'g', 'i', 'k'], 2: ['e', 'g2', 'l'], 3: ['b', 'f', 'h', 'j', 'm'], 4: ['c', 'n']}
+first = lambda p: pos[p[:-1]][1] if p.endswith('2') and p[:-1] in pos else pos[p][0]
+for c, ps in cols.items():
+    lefts = [first(p).x0 * px for p in ps]; print(f'column {c} {ps}: left edges {np.round(lefts, 2)} mm, spread {np.ptp(lefts):.3f} mm', '✓' if np.ptp(lefts) < .05 else '✗')
+rows = {1: ['a', 'b', 'c'], 2: ['d', 'e', 'f'], 3: ['g', 'h'], 4: ['i', 'j'], 5: ['k', 'l', 'm', 'n']}
+for r, ps in rows.items():
+    tops = [ax.y1 * py for p in ps for ax in pos[p]]; bots = [ax.y0 * py for p in ps for ax in pos[p]]
+    ok = np.ptp(tops) < .05 and np.ptp(bots) < .05 if r != 1 else np.ptp(tops) < .05
+    print(f'row {r} {ps}: top spread {np.ptp(tops):.3f} mm, bottom spread {np.ptp(bots):.3f} mm', '✓' if ok else '✗')
+n_pairs = pd.Series([Q.relation(a, b, 'shared') for a, b in EC.pairs_of(TASK_ORDER)]).value_counts().reindex(TYPES)
+print('category counts', n_pairs.to_dict(), 'sum', n_pairs.sum())
+STATS.setdefault('checks', []).extend([f'category counts {n_pairs.to_dict()} (sum {n_pairs.sum()})',
+                                       'clipping: ' + ('all text inside the figure' if not bad else f'{len(bad)} artists outside')])
+---- OUTPUT (stream:stdout) ----
+clipping check: all text inside the figure
+column 1 ['a', 'd', 'g', 'i', 'k']: left edges [14. 14. 14. 14. 14.] mm, spread 0.000 mm ✓
+column 2 ['e', 'g2', 'l']: left edges [56. 56. 56.] mm, spread 0.000 mm ✓
+column 3 ['b', 'f', 'h', 'j', 'm']: left edges [100. 100. 100. 100. 100.] mm, spread 0.000 mm ✓
+column 4 ['c', 'n']: left edges [145. 145.] mm, spread 0.000 mm ✓
+row 1 ['a', 'b', 'c']: top spread 0.000 mm, bottom spread 0.000 mm ✓
+row 2 ['d', 'e', 'f']: top spread 0.000 mm, bottom spread 0.000 mm ✓
+row 3 ['g', 'h']: top spread 0.000 mm, bottom spread 0.000 mm ✓
+row 4 ['i', 'j']: top spread 0.000 mm, bottom spread 0.000 mm ✓
+row 5 ['k', 'l', 'm', 'n']: top spread 0.000 mm, bottom spread 0.000 mm ✓
+category counts {'same operation': 45, 'different operation': 171, 'spatial vs abstract': 72, 'reversed mapping': 63} sum 351
+
+
+######## CELL 32 [code] ########
+# ── stats file ──
+TITLES = dict(a='a · task performance and exclusion', b='b · split-half reliability', c='c · threshold sweep', d='d · Softplus % TI / % TD', e='e · Softplus subset decoding',
+              f='f · % TI vs 20-unit decoding within category', g='g · noise-matched analog pairs', h='h · training trajectory', i='i · silencing and behaviour',
+              j='j · removal and decoding, by category', k='k · task identity over time', l='l · stimulus vs response coding', m='m · rule-input weights', n='n · recurrent connectivity', checks='checks')
+lines = ['# Figure S-RNN multitask — robustness and the roles of TI and TD units: statistics', '',
+         'Generated by `paper_figures/figure_s_rnn_multitask.ipynb` from `multitask_ti_td/ed_cache/`. Unit of analysis = network (n = 10 unless stated);',
+         'paired two-sided Wilcoxon signed-rank tests, exact p (smallest possible with n = 10: 0.002); correlations = MixedLM with a random intercept per network.', '']
+# results that differ from what was expected (written from the 2026-10-20 run; re-check if the cache is recomputed)
+# results that differ from what was expected (written from the v2 run of 2026-10-20; re-check if the cache is recomputed)
+STATS['integrity'] = [
+    'a: with the 0.90 exclusion, 12 ReLU and 6 Softplus network-task combinations are dropped, almost all DNMS; DNMS pairs keep only 1 ReLU network (net 7). '
+    'Applied per network (as in Yang et al. 2019) the rule would leave 1 ReLU network. Every result below is unchanged in sign and significance from the 0.80 version.',
+    'b: the anti-diagonal arm is 1.2 % of unit-pairs; their task-1 preference flips between halves in 55 % of cases (5 % elsewhere) and they are weakly selective. '
+    'Only 0.56 % of unit-pairs are TI in one half and TD in the other. Requiring a consistent preference sign in both tasks keeps 88 % of unit-pairs (81 % of TD), '
+    'removes the arm (r 0.88 → 0.98) and leaves the category pattern intact (TD > TI where the response changes, p = 0.002).',
+    'f: refitted inside each network; all 40 network x category slopes are positive (p = 0.002 per category, the floor with 10 networks). The old MixedLM p-values are withdrawn.',
+    'g: no noise level reproduces the macaque three-point. Where TI-only matches the FEF value (0.80, σ ≈ 2.35) the model gives TD-only 0.48 (data 0.32) and random 0.64 (data 0.60): '
+    'noise moves the model along one curve and the FEF values lie off it. The mouse values lie near the curve (at σ ≈ 1.6, TD 0.46 vs 0.54, random 0.72 vs 0.79); '
+    'without noise the mouse-like TD-only readout is 0.17, so near-chance TD-only in the mouse is consistent with reversing TD units diluted by noise.',
+    'h: the thresholds are fixed from the final networks, so the categories average 20 % only at the end. Between categories the spread narrows over training '
+    '(% TD 30 → 22 points, % TI 22 → 12) while the ordering is present from the first checkpoint.',
+    'i: silencing TD units hurts performance no more than silencing Int units or random choice units, in every category and in either task of the changed-response pairs '
+    '(anti task: −TD −0.14 vs −Int −0.18; yes/no task: −0.07 vs −0.19), and no more on the other 25 tasks (−0.073 vs −0.071). TD units are not needed for behaviour in these networks. '
+    'Silencing TI units hurts most everywhere except the anti task of reversed pairs, where all four sets do equal damage.',
+    'j: the XOR cost of removing TD units is carried by the same- and different-family pairs (−0.015 / −0.018, p = 0.002), where XOR is not a stimulus variable; '
+    'it is small and not significant in spatial vs abstract (p = 0.064) and small in reversed-mapping pairs (p = 0.027).',
+    'k: TD subsets carry more task identity than TI subsets before go (0.65 vs 0.60, p = 0.002) but not after go (p = 0.064), and not in spatial vs abstract pairs.',
+    'l: in reversed-mapping pairs TD units are stimulus-side coders. This makes them an imperfect analog of FEF TD units, which reverse although target and movement '
+    'direction agree in both tasks.',
+    'd, e: Softplus networks reproduce the ReLU pattern in every category.']
+TITLES['integrity'] = 'results that differ from expectation'
+for p in ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'checks', 'integrity']:
+    if p in STATS: lines += [f'## {TITLES[p]}', ''] + [f'- {s}' for s in STATS[p]] + ['']
+open(OUT + NAME + '_stats.md', 'w').write('\n'.join(lines)); print('wrote', OUT + NAME + '_stats.md')
+---- OUTPUT (stream:stdout) ----
+wrote /Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model/paper_figures/figures/figure_s_rnn_multitask/figS_rnn_multitask_stats.md
+

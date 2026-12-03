@@ -262,7 +262,8 @@ def train_condition(cfg, seeds, out_dirs=None, verbose=False, save=True):
     task = make_task(cfg['task_pair'], **cfg['task_kw'])
     f_ti = None if cfg.get('composition') == 'unconstrained' else cfg['f_ti']
     model = BatchedRateRNN(task.n_inputs, task.n_outputs, seeds, n_units=cfg['n_units'], tau_ms=cfg['tau_ms'], dt_ms=cfg['dt_ms'],
-                           nonlin=cfg['nonlin'], noise_sd=cfg['noise_sd'], rec_gain=cfg['rec_gain'], f_ti=f_ti, graded=cfg.get('graded'))
+                           nonlin=cfg['nonlin'], noise_sd=cfg['noise_sd'], rec_gain=cfg['rec_gain'], f_ti=f_ti, graded=cfg.get('graded'),
+                           modal_bias=cfg.get('modal_bias', 0.0), modal_channels=cfg.get('modal_channels'))
     K = model.K
     dev = torch.device(cfg['device']); model.to(dev)
     window = task.decision_window if cfg['constraint_window'] == 'decision' else task.postcue_window

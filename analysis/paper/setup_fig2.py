@@ -129,7 +129,18 @@ tic('loaders')
 # ── mouse ───────────────────────────────────────────────────────────────────
 with open(MOUSE_PKL, 'rb') as f:
     MOUSE_DATA = pickle.load(f)
-print(f'✓ mouse: {len(MOUSE_DATA)} sessions, {len(set(s["mouse_id"] for s in MOUSE_DATA))} mice')
+# keep the GLM session set (config/session_registry.PPC_AVC, 39 sessions) so Figure 2 matches every later figure;
+# the pickle also holds KO-6-00 2026-04-06, which the registry leaves out. Dropped sessions are last in the pickle, so the
+# 'session {i}' names of the kept ones are unchanged.
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+from config.session_registry import PPC_AVC
+GLM_SESSION_IDS = {f'{m}_{d}' for m, dates in PPC_AVC.items() for d in dates}
+_dropped = [s['session_id'] for s in MOUSE_DATA if s['session_id'] not in GLM_SESSION_IDS]
+MOUSE_DATA = [s for s in MOUSE_DATA if s['session_id'] in GLM_SESSION_IDS]
+assert len(MOUSE_DATA) == len(GLM_SESSION_IDS), 'a registry session is missing from the mouse pickle'
+print(f'✓ mouse: {len(MOUSE_DATA)} sessions, {len(set(s["mouse_id"] for s in MOUSE_DATA))} mice '
+      f'(not in the GLM session registry, dropped: {", ".join(_dropped) or "none"})')
 
 MOUSE_VARS = {'choice':  dict(column='choice',  values=(0, 1)),
               'outcome': dict(column='outcome', values=(0, 1))}
