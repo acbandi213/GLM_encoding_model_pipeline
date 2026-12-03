@@ -19,3 +19,12 @@ def test_write_to_tracked_source_is_flagged_but_figure_output_is_not():
     ev = [{'path': f'{L.REPO}/core/paths.py', 'mode': 'w'}, {'path': f'{L.REPO}/paper_figures/figures/figure_2/a.svg', 'mode': 'w'},
           {'path': f'{L.REPO}/paper_figures/tables/fig2.csv', 'mode': 'w'}]
     assert closure.unmapped_writes(ev) == [f'{L.REPO}/core/paths.py']
+
+def test_package_scripts_are_not_part_of_the_exported_code():
+    ev = [{'path': f'{L.REPO}/paper_figures/package/tracehook/sitecustomize.py', 'mode': 'r'}]
+    assert not [f for f in closure.code_files(ev) if f.startswith('paper_figures/package/')]
+
+def test_fixed_extras_are_always_exported():
+    files = closure.code_files([])
+    for f in ['analysis/notebooks/data_loading.py', 'paper_figures/README.md', 'paper_figures/check_figures.py', 'paper_figures/00_data_build.ipynb']:
+        assert f in files

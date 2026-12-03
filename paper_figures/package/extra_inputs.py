@@ -10,7 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LISTS = os.path.join(HERE, 'lists')
 SESSION_FILES = ['neural_activity_windows_dff.npz', 'movement_windows.npz', 'task_df_pruned.csv', 'task_df_pruned.pkl',
                  'imaged_trials.pkl', 'stim_locked_trials.csv', 'glm_data_stacked.pkl']
-WHOLE_CACHE_FOLDERS = ['_paper_data_store', '_paper_step_cache', '_paper_step_checks_cache']
+WHOLE_CACHE_FOLDERS = ['_paper_data_store', '_paper_step_cache', '_paper_step_checks_cache',
+                       '_ti_td_snccgp_conflict_cache']        # read by 00_data_build and the legacy window
 _SESSION = re.compile(r'^mouse/processed/([^/_][^/]*)/(\d{4}-\d{2}-\d{2})/(?:([^/]+)/)?')
 _SKIP = lambda f: f == '.DS_Store' or f.startswith('._')
 

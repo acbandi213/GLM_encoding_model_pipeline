@@ -22,3 +22,7 @@ def test_untracked_repo_data_falls_back_and_noise_is_dropped():
     assert L.drive_path(f'{R}/core/__pycache__/paths.cpython-311.pyc') is None
     assert L.drive_path(f'{R}/paper_figures/package/traces/x.jsonl') is None
     assert L.drive_path(f'{R}/.git/index') is None
+
+def test_pickle_is_recognized_through_the_icloud_symlink():
+    import os
+    assert L.drive_path(os.path.realpath(L.ICLOUD_PKL)) == 'mouse/AVC_data_normalized.pkl'

@@ -1,6 +1,6 @@
 # Paper data package and reproducible figure repo: design
 
-Date: 2026-12-03. Status: draft for Akhil's approval.
+Date: 2026-12-03. Status: draft for Akhil's approval (revision 3, after his answers on 2026-12-03).
 
 ## Intent
 
@@ -16,16 +16,21 @@ They do not refit the GLMs or retrain the RNNs. Those outputs ship as data.
 
 - One drive folder, `paper_data/`, holding everything the figure notebooks read, in a layout that was designed, with a
   manifest of every file.
-- One place in the repo that decides where data lives. Setting one environment variable points the whole repo at the drive.
-- With nothing set, the repo behaves exactly as it does today on Akhil's machine (same paths, same cache names, same numbers).
+- A `code/` folder next to the data: a slim copy of the paper's code (figure notebooks plus every module they use) that
+  finds the data by its position on the drive, with one environment variable to override. It is its own git repo and can
+  be pushed to GitHub as the paper-figure repo.
+- Akhil's working repo and local data are not touched: everything is copied, nothing is moved, deleted or edited in place.
+  His local figure notebooks stay exactly as they are.
 - A build script that fills the drive from the current sources, so the drive can be rebuilt after any change.
 - A check script the collaborator runs that says, per figure, whether their numbers match Akhil's.
 - A pinned environment so the pickles load.
 
 ## Non-goals
 
-- Raw data (imaging movies, raw spike files, monkey `.mat` session files), GLM fitting and RNN training.
-- A separate clean paper repo. That is for the public release at publication.
+- Raw data (imaging movies, suite2p output, raw spike files), full GLM fitting runs and RNN training. The exported monkey
+  session `.mat` files and the mouse design matrices do ship, so single refits are possible.
+- Restructuring or cleaning the code beyond what is needed to run from the drive. Module names and folder names inside
+  `code/` stay as they are in the working repo.
 - Converting pickles to another format.
 - Public release (DANDI / Zenodo). The drive is a private hand-over.
 - Anything outside the paper figures: `RNN_modeling/`, `external_datasets/`, `Human_MFC/`, `holo_predictions/`,
@@ -71,36 +76,49 @@ scikit-learn 1.3.0, matplotlib 3.7.2. The RNN figures also need PyTorch (version
 1. **Mirror what exists, add one switch.** Copy the server tree, the iCloud pickle and the in-repo caches in their
    current shapes; one `DATA_ROOT` variable. Least work, lowest risk, but the drive layout stays a historical accident and
    the collaborator has to put cache folders back into the repo by hand.
-2. **Designed drive, same repo (chosen by Akhil).** Clean drive layout with a manifest, one path module in the existing
+2. **Designed drive, same repo (Akhil's first choice).** Clean drive layout with a manifest, one path module in the existing
    repo, a build script and a check script. Nothing forks; the collaborator clones a tagged commit. Cost: they see the
-   whole repo, handled by a README map.
+   whole repo, and the working repo's figure code gets path edits.
 3. **Standalone paper repo.** Cleanest to hand over, but a copy: fixes must be ported by hand, and untangling imports is
-   where numbers can move unnoticed. Deferred to the public release.
+   where numbers can move unnoticed.
+
+**Chosen (Akhil, revised): the designed drive of approach 2 with a slim code copy in the spirit of approach 3.** Akhil then
+asked that local files not be modified, that the shared code have its own directory structure with edited paths, that
+`code/` sit on the drive beside the data, and that it can go to GitHub as its own repo. The risk named under approach 3 is
+contained by copying files with their relative paths unchanged (no import is rewritten) and by limiting edits in the copy to
+path lines. The cost that remains: a later fix in the working repo must be re-exported, which the export script makes a
+one-command step.
 
 ## Design
 
 ### 1. The drive
 
-Formatted exFAT (reads on Mac, Windows and Linux; no 4 GB file limit). Expected size: about 35–40 GB at minimum
-(`AVC_data_normalized.pkl` alone is 26.4 GB), and 70–100 GB if the per-session dF/F windows and stacked GLM design
-matrices ship too (open decision 4).
+Formatted exFAT (reads on Mac, Windows and Linux; no 4 GB file limit). The drive has 300 GB free (Akhil). Expected size
+about 200 GB: mouse about 100 GB, monkey about 95 GB, RNN about 4 GB, caches and reference about 3 GB.
+
+Akhil's decision: ship the deeper inputs for both species, so the collaborator can define new analysis windows, rerun
+`00_data_build` and refit the Figure 3 example neurons.
 
 ```
 paper_data/
-  README.md              what this is, how to point the repo at it, how to run the check
+  README.md              what this is, how to set up the environment, how to run the check
+  code/                  the paper-figure repo (section 2)
   MANIFEST.csv           one row per file: relative path, bytes, sha256, original source path, figures that read it
   VERSION.txt            repo tag + commit the drive was built from, build date
   mouse/
     AVC_data_normalized.pkl
-    processed/           the part of ProcessedData the figures read: per-session folders (stored GLM fits, trial tables),
-                         gate0_epoch_cache.pkl, _paper_data_store/
+    processed/           the part of ProcessedData the figures read. Per session: neural_activity_windows_dff.npz,
+                         movement_windows.npz, task_df_pruned.csv, glm_data_stacked.pkl and the GLM_*_results/ folders
+                         (39 unisensory sessions + both recordings of the 12 conflict pairs); gate0_epoch_cache.pkl
   monkey/
     results/             the part of model_results_v2 the figures read: fits/, epochs/, epochs_binned/, GLM_FIG2/, WP1/, WP2/,
-                         single_neuron_coupling/
+                         single_neuron_coupling/ (stacked/ only if the trace shows a figure path reads it)
+    sessions/            the 26 exported session .mat files (86 GB): lets the behavior tables and the pursuit-step
+                         check tables be rebuilt. Builder's call to include; drop first if copy time or space is a problem.
   rnn/
     results/             multitask_ti_td/results/q1/q1_relu_shared/
     ed_cache/
-  cache/                 every recomputable intermediate: sandbox cache, example-neuron refits, dial / conflict / switch /
+  cache/                 every recomputable intermediate: _paper_data_store/ (written by 00_data_build), sandbox cache, example-neuron refits, dial / conflict / switch /
                          step / noise-correlation caches. Deleting this folder forces a true recompute from mouse/, monkey/, rnn/.
   reference/
     figures/             Akhil's panel SVGs and full-page SVGs
@@ -113,27 +131,35 @@ fitted models, trained-network results) are outside `cache/`; everything a noteb
 file falls on which side is the builder's call, following that rule. Inside `mouse/processed/` and `monkey/results/` the
 existing sub-layout is kept as it is, because many loaders build paths from session names.
 
-### 2. One path module
+### 2. The code copy
 
-A single module, `core/paths.py` extended, is the only place that knows where data lives.
+`paper_data/code/` is produced by an export script from the working repo at a named commit. Nothing in the working repo
+is edited apart from adding the package scripts themselves under `paper_figures/package/`.
 
-- One variable, `PAPER_DATA`, pointing at the `paper_data/` folder. When set, every root is derived from it
-  (mouse processed data, mouse pickle, monkey results, RNN results, each cache root).
-- When it is not set, every root keeps today's default (server, iCloud, in-repo), so Akhil's machine behaves as now.
-  The existing `GLM_BASE_DATA_PATH` and `NHP_RESULTS` variables keep working and win if set.
-- Every hard-coded copy of these paths in the paper's dependency closure is replaced by an import from this module:
-  `paper_figures/windows.py`, `setup_fig2.py`, `setup_glm.py`, `setup_coupling.py`, `analysis/ti_td_noise_corr.py`,
-  `analysis/behavior_supp/ti_td_trial.py`, `fef/config.py`, `analysis/sandbox/sandbox.py` (`CACHE_ROOT`),
-  `multitask_ti_td/ed_compute.py` and whatever else the trace in section 3 turns up. Files outside the closure are left alone.
-- Caches under `ProcessedData/_*_cache/` are redirected to `cache/` on the drive by this module, with the folder names
-  unchanged so settings hashes and cache keys still match.
-- Figure output: each notebook's `fig_dir` becomes a path derived from the repo location
-  (`<repo>/paper_figures/figures/<figure>/`), still one plain string variable at the top of the notebook and still
-  `plt.savefig(fig_dir + 'name.svg', ...)` in each cell. This is a small bend of Akhil's "absolute string" convention:
-  the value is still absolute at run time, it just is not typed by hand. Outputs go to the repo, never to the drive, so the
-  drive can be mounted read-only apart from `cache/`.
-- If `PAPER_DATA` is set but the folder or `VERSION.txt` is missing, the module fails at import with a message saying what
-  to set.
+- **What is copied:** `paper_figures/` (notebooks, `windows.py`, `paper_style.py`, `figure_layout.py`, `check_figures.py`,
+  `layouts/`, `tables/`, not `old/`, `poster/`, or generated `figures/`) and the import closure found by the trace in
+  section 3: the used parts of `analysis/paper/`, `analysis/sandbox/`, `analysis/behavior_supp/`, top-level `analysis/`
+  modules, `core/`, `models/`, `NHP_FEF/FEF_v2/fef/`, `multitask_ti_td/`, `ti_td_network_model/` and
+  `analysis/reuse_separation/lib/`. Files keep their relative paths, so every `import` and `%run` works unchanged.
+- **Path edits, made by the export script as a recorded list of exact replacements** (file, old line, new line), so the
+  export is repeatable and the full set of differences from the working repo can be read in one file:
+  - a new `paths.py` at the top of `code/` is the only place that knows where data lives. By default it derives the data
+    root from its own location (`code/..`), so on the drive nothing needs setting. `PAPER_DATA` overrides it (for a
+    collaborator who copies `code/` to their internal disk or clones it from GitHub). `PAPER_CACHE` optionally redirects
+    cache writes to a scratch folder;
+  - the hand-typed `ROOT = '/Users/akhilbandi/...'` line in each notebook's setup cell becomes a root derived from the
+    notebook's location;
+  - each hard-coded data path listed under "Facts from the repo" becomes an import from `paths.py`; `core/paths.py` and
+    `fef/config.py` defaults point at it;
+  - in-repo cache locations (`analysis/sandbox/cache/`, `analysis/notebooks/example_neurons_cache/`,
+    `multitask_ti_td/results/`, `multitask_ti_td/ed_cache/`, `analysis/behavior_supp/cache/`) resolve to the drive's
+    `cache/` and `rnn/` folders, with folder names unchanged so settings hashes and cache keys still match.
+- The export script fails if any replacement does not match exactly once, and if a search of `code/` afterwards still
+  finds `/Users/akhilbandi`, `/Volumes/Akhil Data` or `Mobile Documents`.
+- Figure output goes to `code/paper_figures/figures/<figure>/`. Data folders are only read; writes go to `cache/`
+  (or `PAPER_CACHE`).
+- `code/` is initialized as a git repo with one commit whose message names the working-repo commit it came from. Akhil
+  creates the GitHub repo and pushes it; data files are git-ignored there.
 
 ### 3. Finding what to copy: trace, do not guess
 
@@ -147,21 +173,23 @@ Files that a notebook lists but does not open (for example `os.listdir` over ses
 handled by copying the whole `GLM_*_results/` subfolder the trace touches, plus named files. Never the session directory
 itself: a mouse session folder is 18–60 GB (`suite2p/`, `spikes/`, imaging files).
 
-Two folders that are named like caches are built from raw data and ship as inputs, outside `cache/`: 
-`analysis/behavior_supp/cache/` (394 MB, Figure S1, built from the raw session files) and `_paper_step_checks_cache`
-(built from the raw monkey `.mat` files). The caches-moved-aside trace leaves them in place and `--no-cache` does not go
-below them.
+Two folders that are named like caches are built from session-level files: `analysis/behavior_supp/cache/` (394 MB,
+Figure S1) and `_paper_step_checks_cache` (from the monkey `.mat` files). They ship under `cache/`; the monkey side can be
+rebuilt from `monkey/sessions/`, the mouse side of the behavior cache only as far as the shipped mouse files allow (the
+builder checks what `extract_mouse.py` reads and ships it as an input if those files are not on the drive). The default
+`--no-cache` run leaves these two in place; rebuilding them is a separate, documented step.
 
 ### 4. Build script
 
 `paper_figures/package/build_drive.py <destination>`:
 
 - reads the traced file list, copies each file from its source into the drive layout, skipping files already present with
-  a matching checksum;
+  a matching checksum. Copy only: sources are opened read-only and never moved, renamed or deleted;
+- runs the code export of section 2 into `code/`;
 - writes `MANIFEST.csv`, `VERSION.txt` and the drive `README.md`;
 - copies the reference figures, tables and executed notebooks;
-- refuses to run if the working tree has uncommitted changes in the paper's dependency closure, so `VERSION.txt` names a
-  commit that really produced the data;
+- warns and records in `VERSION.txt` if the working tree has uncommitted changes in the exported closure, so it is known
+  exactly which code state the drive carries;
 - ends with a full checksum pass over the destination.
 
 ### 5. Check script
@@ -182,43 +210,39 @@ the builder adds them to that figure's table rather than parsing notebook output
 
 ### 6. Environment
 
-A lock file with exact versions of everything imported in the closure (Python 3.11, numpy, pandas, scipy, scikit-learn,
-matplotlib, tensorflow, torch, joblib, h5py, jupyter / nbconvert), exported from the environment that produced the reference
-outputs, plus a short `environment.yml` that installs it. Pickle loading depends on the numpy and pandas versions, so these
-are exact pins, not floors. Arial is needed for the figures to look the same; the README says so and the style falls back
-to a sans-serif font if it is missing (numbers are unaffected).
+The collaborator uses a Mac with Apple silicon, the same platform the reference numbers came from. One lock file with
+exact versions of everything imported in the closure (Python 3.11, numpy, pandas, scipy, scikit-learn, matplotlib,
+tensorflow, torch, joblib, h5py, pyarrow, jupyter / nbconvert), exported from the environment that produced the reference
+outputs, plus a short `environment.yml` that installs it. Pickle loading depends on the numpy and pandas versions, so
+these are exact pins. The README states the memory need: Figures 2, 3, S2 and S3 unpickle the 26.4 GB mouse file whole
+(builder measures peak memory on Akhil's machine and prints it in the README). Arial is needed for the figures to look the
+same and is present on macOS.
 
 TensorFlow is needed at figure time as the code stands: `core/glm_class.py` imports it at module top and `setup_glm.py`,
-`core/session_pipeline.py` and `figure_3` import that module. It stays in the lock file. PyTorch is needed for the RNN
-figures; the RNN recompute path defaults to `device='mps'` and must fall back to CPU where that is missing.
+`core/session_pipeline.py` and `figure_3` import that module. PyTorch is needed for the RNN figures (`device='mps'`).
 
-### 7. Repo hand-over
+### 7. Hand-over documents
 
-- The paper's dependency closure is committed (see open decisions) and the commit is tagged, e.g. `paper-package-v1`.
-  The drive's `VERSION.txt` records the tag.
-- A top-level `REPRODUCE.md`: install the environment, set `PAPER_DATA`, run the check, then a map of the repo saying
-  which folders the paper uses and which to ignore, and a table of figure → notebook → runtime (from the existing
-  `paper_figures/README.md`).
+- `code/README.md` (also the GitHub front page) and the drive `README.md`: install the environment, run the check, a
+  table of figure → notebook → runtime (from the existing `paper_figures/README.md`), and what each drive folder holds.
 - A short "how to extend" section: where the analysis settings live (the sandbox settings dict, `windows.PAPER_WINDOW`,
-  the setup-script config blocks). Stale-cache rule (builder's call): the path module takes an optional second variable,
-  `PAPER_CACHE`, a scratch cache root. The README tells the collaborator to set it to an empty folder before changing any
-  setting, so a changed analysis can never read Akhil's cached result or overwrite the shipped one. No cache keys are
-  added to paper code. Sandbox-driven figures (4, S4, S5, extras) are safe either way because their cache is hash-keyed.
+  the setup-script config blocks). Stale-cache rule (builder's call): the README tells the collaborator to set
+  `PAPER_CACHE` to an empty folder before changing any setting, so a changed analysis can never read Akhil's cached result
+  or overwrite the shipped one. No cache keys are added to paper code. Sandbox-driven figures (4, S4, S5, extras) are safe
+  either way because their cache is hash-keyed.
 
 ### 8. Acceptance test
 
-On Akhil's Mac, as a second user account or with the server unmounted, iCloud path renamed and the in-repo caches moved
-aside: fresh clone of the tag, new environment from the lock file, `PAPER_DATA` set to the drive.
+Run on Akhil's Mac from the drive, with the lab server unmounted, so nothing can fall back to the original locations
+(the exported code contains no path to them, which the export script has already verified).
 
 1. `check_reproduction.py --verify-drive` passes.
-2. `check_reproduction.py` (caches used) reports a match for every figure.
+2. `check_reproduction.py` (caches used) reports a match for every figure against the reference tables, which were
+   produced by the untouched working repo. This is the proof that the path edits changed no number.
 3. `check_reproduction.py --no-cache figure_4` completes and matches within the looser tolerance, proving the inputs
    behind the caches are on the drive.
-4. A search of the closure for `/Users/akhilbandi`, `/Volumes/Akhil Data` and `Mobile Documents` returns only the defaults
-   in the path module.
-
-Before any of this, the same check is run on Akhil's normal setup with `PAPER_DATA` unset, to confirm the refactor
-changed no number.
+4. `git status` in the working repo shows no change to any file that existed before, and no source file on the server,
+   in iCloud or in the repo has been moved or deleted.
 
 ## Facts from the repo the builder should know
 
@@ -228,7 +252,7 @@ changed no number.
 - Hard-coded data paths in the closure: `setup_coupling.py:33`, `ti_td_trial.py:74` and `:90`, `ti_td_noise_corr.py:43`
   (default argument of `_cache_dir`), `windows.py:65`, `setup_fig2.py:32`, `setup_glm.py:40`. `setup_step.py` and
   `setup_step_checks.py` build cache roots from `windows.BASE_DATA_PATH`, not `core.paths`. `fef/config.py` also has
-  `NHP_SESSIONS` (raw data): with `PAPER_DATA` set it must fail with a clear message, not point at the drive.
+  `NHP_SESSIONS` (the session `.mat` files): with `PAPER_DATA` set it points at `monkey/sessions/`.
 - `multitask_ti_td/q1.py` and `ed_compute.py` import code from `ti_td_network_model/` (`analysis`, `ftv`, `trialmatch`) and
   `analysis.reuse_separation.lib.decoders`. The non-goal covers that folder's data and notebooks; these modules are in the
   closure and must be committed.
@@ -257,23 +281,27 @@ changed no number.
 
 ## Left to the builder
 
-- Exact names inside the path module and the lock-file tool (pip-tools, conda-lock or `pip freeze`).
+- Exact names inside the path module, the name of the base folder (`paper_data` unless Akhil prefers another) and the
+  lock-file tool (pip-tools, conda-lock or `pip freeze`).
 - How the audit-hook trace is wired into notebook execution.
 - Which stored tables count as `cache/` versus inputs, following the rule in section 1.
-- Order of work, as long as "no number changes with `PAPER_DATA` unset" is verified before the drive is built.
+- Order of work. A sensible order: package scripts and trace first, a trial export to a local folder with a small data
+  subset, then the full copy to the drive.
 
-## Open decisions for Akhil
+## Decisions Akhil made (2026-12-03)
 
-1. **Committing.** The package needs the paper's dependency closure committed and tagged. Proposal: one commit (or a few)
-   on a new branch off the current one containing only files in the traced closure plus the package scripts, reviewed by
-   Akhil before it is made; everything else in the working tree is left as it is.
-2. **Monkey data.** The drive carries the monkey epochs and GLM fits. If that data came from another lab under terms that
-   limit passing it on, Akhil should confirm the collaborator is covered.
-3. **Repo access.** The remote is a private GitHub repo. Either the collaborator is added to it, or a `git bundle` of the
-   tag is put on the drive next to `paper_data/`.
-4. **How deep the inputs go.** `00_data_build` and Figure 3 d, f read per-session `neural_activity_windows_dff.npz`
-   (25.8 GB for the 39 sessions, plus the 12 conflict pairs); a Figure 3 example-neuron refit reads `glm_data_stacked.pkl`
-   (33.8 GB). Either these ship (drive 70–100 GB, collaborator can define new analysis windows and rerun `00_data_build`),
-   or `_paper_data_store/` ships as a fixed input with the seven prebuilt windows and the check script skips `00_data_build`.
-5. **The collaborator's machine.** OS, CPU type, RAM and GPU decide the lock-file approach, the numeric tolerance and
-   whether the 26.4 GB mouse pickle (unpickled whole for Figures 2, 3, S2, S3) can be loaded at all.
+- Designed drive, with the paper code as a slim copy in `code/` on the drive, which can also go to GitHub as its own repo.
+- Copy only: nothing local is deleted, moved or modified.
+- The collaborator uses a Mac with Apple silicon.
+- The current code was committed first (`9bcb563`, local, branch `ti-td-network-model`); the package work builds on it.
+- File paths in the notebooks and setup scripts may be edited, because the shared code and data will have a different
+  directory structure. Analysis and plotting code is not changed: every figure must come out as it is now.
+- 300 GB is available, so the deeper inputs ship. Mouse and monkey data and analyses both go on the drive.
+- The RNN results stay in (builder's call: Figures 5, S7 and S8 are paper figures and the data is about 4 GB).
+
+## Still open for Akhil (none blocks the build)
+
+1. **Monkey data.** If the monkey recordings came from another lab under terms that limit passing them on, confirm the
+   collaborator is covered before the drive leaves.
+2. **GitHub.** Creating the paper-figure repo on GitHub and pushing `code/` to it is Akhil's step, or done on his word
+   with the repo name and visibility he chooses.

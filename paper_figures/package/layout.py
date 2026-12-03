@@ -29,7 +29,7 @@ def repo_rel(src):
     return _under(src, REPO)
 
 def drive_path(src):
-    if src == ICLOUD_PKL:
+    if src in (ICLOUD_PKL, os.path.realpath(ICLOUD_PKL)):      # the iCloud folder is a link to ~/Documents on this machine
         return 'mouse/AVC_data_normalized.pkl'
     rest = _under(src, SERVER_PROCESSED)
     if rest is not None:

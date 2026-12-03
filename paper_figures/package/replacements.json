@@ -1,0 +1,266 @@
+[
+ {
+  "file": "paper_figures/00_data_build.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/extra_analysis_windows.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/extra_noise_correlations.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/extra_pursuit_step.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_1.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_2.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_3.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_4.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_5.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_s1.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_s2.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_s3.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_s4.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_s5.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_s6.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_s7.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "paper_figures/figure_s8.ipynb",
+  "old": "ROOT = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model'",
+  "new": "ROOT = __import__('os').environ.get('PAPER_CODE') or __import__('os').path.dirname(__import__('os').getcwd())   # the code folder (notebooks run from paper_figures/)",
+  "why": "code root derived from where the notebook runs"
+ },
+ {
+  "file": "core/paths.py",
+  "old": "_DEFAULT_BASE_DATA_PATH = '/Volumes/Akhil Data/Akhil/ProcessedData'",
+  "new": "_DEFAULT_BASE_DATA_PATH = __import__('paper_paths').MOUSE_PROCESSED",
+  "why": "mouse per-session data"
+ },
+ {
+  "file": "paper_figures/windows.py",
+  "old": "BASE_DATA_PATH = '/Volumes/Akhil Data/Akhil/ProcessedData'",
+  "new": "BASE_DATA_PATH = __import__('paper_paths').MOUSE_PROCESSED",
+  "why": "mouse per-session data"
+ },
+ {
+  "file": "paper_figures/windows.py",
+  "old": "STORE = os.path.join(BASE_DATA_PATH, '_paper_data_store')",
+  "new": "STORE = os.path.join(__import__('paper_paths').CACHE_PROCESSED, '_paper_data_store')",
+  "why": "data store is a rebuildable cache"
+ },
+ {
+  "file": "paper_figures/windows.py",
+  "old": "os.path.join(BASE_DATA_PATH, '_ti_td_snccgp_conflict_cache', 'pairs_epochs.pkl')",
+  "new": "os.path.join(__import__('paper_paths').CACHE_PROCESSED, '_ti_td_snccgp_conflict_cache', 'pairs_epochs.pkl')",
+  "why": "cache folder"
+ },
+ {
+  "file": "NHP_FEF/FEF_v2/fef/config.py",
+  "old": "\"NHP_SESSIONS\", \"/Volumes/Akhil Data/Akhil/FEF_Data/data\")",
+  "new": "\"NHP_SESSIONS\", __import__(\"paper_paths\").MONKEY_SESSIONS)",
+  "why": "monkey session files"
+ },
+ {
+  "file": "NHP_FEF/FEF_v2/fef/config.py",
+  "old": "\"NHP_RESULTS\", \"/Volumes/Akhil Data/Akhil/FEF_Data/model_results_v2\")",
+  "new": "\"NHP_RESULTS\", __import__(\"paper_paths\").MONKEY_RESULTS)",
+  "why": "monkey results"
+ },
+ {
+  "file": "analysis/paper/setup_fig2.py",
+  "old": "MOUSE_PKL = ('/Users/akhilbandi/Library/Mobile Documents/com~apple~CloudDocs/Documents/Portfolio/'\n             'code_projects/Context Paper Code/data/AVC_data_normalized.pkl')",
+  "new": "MOUSE_PKL = __import__('paper_paths').MOUSE_PKL",
+  "why": "mouse pickle"
+ },
+ {
+  "file": "analysis/paper/setup_glm.py",
+  "old": "MOUSE_PKL = ('/Users/akhilbandi/Library/Mobile Documents/com~apple~CloudDocs/Documents/Portfolio/'\n             'code_projects/Context Paper Code/data/AVC_data_normalized.pkl')",
+  "new": "MOUSE_PKL = __import__('paper_paths').MOUSE_PKL",
+  "why": "mouse pickle"
+ },
+ {
+  "file": "analysis/paper/setup_coupling.py",
+  "old": "FEF_RES = '/Volumes/Akhil Data/Akhil/FEF_Data/model_results_v2/single_neuron_coupling'",
+  "new": "FEF_RES = os.path.join(__import__('paper_paths').MONKEY_RESULTS, 'single_neuron_coupling')",
+  "why": "monkey results"
+ },
+ {
+  "file": "analysis/paper/setup_population.py",
+  "old": "CACHE = os.path.join(BASE_DATA_PATH, '_ti_td_snccgp_dial_cache')",
+  "new": "CACHE = os.path.join(__import__('paper_paths').CACHE_PROCESSED, '_ti_td_snccgp_dial_cache')",
+  "why": "cache folder"
+ },
+ {
+  "file": "analysis/paper/setup_switch.py",
+  "old": "CACHE = os.path.join(BASE_DATA_PATH, '_updated_figure5_v2_cache')",
+  "new": "CACHE = os.path.join(__import__('paper_paths').CACHE_PROCESSED, '_updated_figure5_v2_cache')",
+  "why": "cache folder"
+ },
+ {
+  "file": "analysis/paper/setup_switch.py",
+  "old": "DIAL_CACHE = os.path.join(BASE_DATA_PATH, '_ti_td_snccgp_dial_cache'); CONF_CACHE = os.path.join(BASE_DATA_PATH, '_ti_td_snccgp_conflict_cache')",
+  "new": "DIAL_CACHE = os.path.join(__import__('paper_paths').CACHE_PROCESSED, '_ti_td_snccgp_dial_cache'); CONF_CACHE = os.path.join(__import__('paper_paths').CACHE_PROCESSED, '_ti_td_snccgp_conflict_cache')",
+  "why": "cache folders"
+ },
+ {
+  "file": "analysis/paper/setup_step.py",
+  "old": "CACHE = os.path.join(WIN.BASE_DATA_PATH, '_paper_step_cache')",
+  "new": "CACHE = os.path.join(__import__('paper_paths').CACHE_PROCESSED, '_paper_step_cache')",
+  "why": "cache folder"
+ },
+ {
+  "file": "analysis/paper/setup_step_checks.py",
+  "old": "CHK = os.path.join(WIN.BASE_DATA_PATH, '_paper_step_checks_cache')",
+  "new": "CHK = os.path.join(__import__('paper_paths').CACHE_PROCESSED, '_paper_step_checks_cache')",
+  "why": "cache folder"
+ },
+ {
+  "file": "analysis/ti_td_noise_corr.py",
+  "old": "def _cache_dir(name, base='/Volumes/Akhil Data/Akhil/ProcessedData'):",
+  "new": "def _cache_dir(name, base=__import__('paper_paths').CACHE_PROCESSED):",
+  "why": "cache folders"
+ },
+ {
+  "file": "analysis/sandbox/sandbox.py",
+  "old": "CACHE_ROOT = os.path.join(ROOT, 'analysis', 'sandbox', 'cache')",
+  "new": "CACHE_ROOT = __import__('paper_paths').SANDBOX_CACHE",
+  "why": "sandbox cache"
+ },
+ {
+  "file": "paper_figures/figure_3.ipynb",
+  "old": "GLM_CACHE = os.path.join(ROOT, 'analysis', 'notebooks', 'example_neurons_cache', '')",
+  "new": "GLM_CACHE = os.path.join(__import__('paper_paths').EXAMPLE_NEURONS_CACHE, '')",
+  "why": "example-neuron refit cache"
+ },
+ {
+  "file": "analysis/behavior_supp/metrics.py",
+  "old": "CACHE = os.path.join(HERE, 'cache')",
+  "new": "CACHE = __import__('paper_paths').BEHAVIOR_CACHE",
+  "why": "behavior tables"
+ },
+ {
+  "file": "analysis/behavior_supp/extract_monkey.py",
+  "old": "OUT_DIR = os.path.join(HERE, 'cache', 'monkey')",
+  "new": "OUT_DIR = os.path.join(__import__('paper_paths').BEHAVIOR_CACHE, 'monkey')",
+  "why": "behavior tables"
+ },
+ {
+  "file": "multitask_ti_td/ed_compute.py",
+  "old": "CACHE = os.path.join(HERE, 'ed_cache')",
+  "new": "CACHE = __import__('paper_paths').RNN_ED_CACHE",
+  "why": "network figure cache"
+ },
+ {
+  "file": "multitask_ti_td/ed_compute.py",
+  "old": "os.path.join(HERE, 'results', 'phase0', run, 'perf.csv')",
+  "new": "os.path.join(__import__('paper_paths').RNN_RESULTS, 'phase0', run, 'perf.csv')",
+  "why": "stored network results"
+ },
+ {
+  "file": "multitask_ti_td/ed_compute.py",
+  "old": "os.path.join(HERE, 'results', 'paper_link',",
+  "new": "os.path.join(__import__('paper_paths').RNN_RESULTS, 'paper_link',",
+  "why": "stored network results"
+ },
+ {
+  "file": "multitask_ti_td/q1.py",
+  "old": "OUT = os.path.join(HERE, 'results', 'q1')",
+  "new": "OUT = os.path.join(__import__('paper_paths').RNN_RESULTS, 'q1')",
+  "why": "stored network results"
+ },
+ {
+  "file": "multitask_ti_td/q1.py",
+  "old": "os.path.join(HERE, 'results', 'phase0', run, 'perf.csv')",
+  "new": "os.path.join(__import__('paper_paths').RNN_RESULTS, 'phase0', run, 'perf.csv')",
+  "why": "stored network results"
+ },
+ {
+  "file": "analysis/nulls_labelfree/reuse.py",
+  "old": "PROTECTED_ROOTS = (ROOT, '/Volumes/Akhil Data', os.path.expanduser('~/Library/Mobile Documents'))",
+  "new": "PROTECTED_ROOTS = (ROOT, __import__('paper_paths').DATA, __import__('paper_paths').CACHE)",
+  "why": "the folders this module redirects writes away from: code and data"
+ },
+ {
+  "file": "analysis/notebooks/Fig4_composition.ipynb",
+  "old": "fig_dir = '/Users/akhilbandi/Documents/Portfolio/code_projects/Context Paper Code/GLM_encoding_model/figures/paper/Fig4/'",
+  "new": "fig_dir = __import__('os').path.join(__import__('paper_paths').CODE, 'figures', 'paper', 'Fig4', '')",
+  "why": "figure folder inside the code copy"
+ },
+ {
+  "file": "analysis/notebooks/data_loading.py",
+  "old": "def __init__(self, base_path='/Volumes/Akhil Data/Akhil/ProcessedData'):",
+  "new": "def __init__(self, base_path=__import__('paper_paths').MOUSE_PROCESSED):",
+  "why": "mouse per-session data"
+ }
+]

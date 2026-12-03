@@ -9,7 +9,8 @@ import ast, importlib.metadata as md, json, os, platform, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REQUIRED = ('numpy', 'pandas', 'scipy', 'scikit-learn', 'matplotlib', 'tensorflow', 'torch', 'joblib', 'h5py', 'pyarrow')
-ALWAYS = ('jupyter', 'nbconvert', 'nbformat', 'ipykernel', 'notebook', 'pytest')
+ALWAYS = ('jupyter', 'nbconvert', 'nbformat', 'ipykernel', 'notebook', 'pytest',
+          'pyarrow', 'fastparquet', 'openpyxl')        # used through pandas (parquet, xlsx), never imported by name
 
 def _imports(source):
     try:

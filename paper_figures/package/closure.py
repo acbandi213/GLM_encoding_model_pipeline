@@ -9,6 +9,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LISTS = os.path.join(HERE, 'lists')
 _PYC = re.compile(r'^(.*)/__pycache__/([^/]+?)\.[^./]+\.pyc$')
 _OUTPUTS = ('paper_figures/figures/', 'paper_figures/tables/')
+_NOT_CODE = _OUTPUTS + ('paper_figures/package/',)
+# code the trace cannot show: the data-build notebook is not run in the working repo (it rewrites the shared data store),
+# and a few files are for the reader, not imported
+EXTRA_CODE = ['analysis/notebooks/data_loading.py', 'paper_figures/README.md', 'paper_figures/check_figures.py',
+              'paper_figures/tables/build_supp_table.py', 'LICENSE', 'CITATION.cff']
 
 def _source_of(rel):
     m = _PYC.match(rel)
@@ -17,12 +22,13 @@ def _source_of(rel):
 def code_files(events):
     """Repo-relative tracked files the notebooks read (a compiled module counts as its source), plus the notebooks."""
     out = {f'paper_figures/{n}.ipynb' for n in figures.NOTEBOOKS}
+    out |= {f for f in EXTRA_CODE if f in L.tracked()}
     for e in events:
         rel = L.repo_rel(e['path'])
         if rel is None or e['mode'] != 'r':
             continue
         rel = _source_of(rel)
-        if rel in L.tracked() and not rel.startswith(_OUTPUTS):
+        if rel in L.tracked() and not rel.startswith(_NOT_CODE):
             out.add(rel)
     return sorted(out)
 
