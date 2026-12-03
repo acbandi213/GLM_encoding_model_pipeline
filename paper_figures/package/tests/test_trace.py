@@ -45,3 +45,25 @@ def test_figure_list_and_tables():
     assert figures.NOTEBOOKS.index('figure_s7') < figures.NOTEBOOKS.index('figure_s8')
     assert figures.table_file('figure_2') == 'fig2.csv' and figures.table_file('figure_s3') == 'ed_fig3.csv'
     assert figures.table_file('extra_pursuit_step') == 'extra_pursuit_step.csv' and figures.table_file('00_data_build') is None
+
+def _guarded(code, tmp_path, deny, allow=''):
+    env = dict(os.environ, PAPER_TRACE_OUT=str(tmp_path / 't'), PYTHONPATH=HOOK, PAPER_TRACE_DENY_WRITES=deny, PAPER_TRACE_ALLOW_WRITES=allow)
+    return subprocess.run([sys.executable, '-c', code], env=env, capture_output=True, text=True)
+
+def test_write_guard_blocks_writes_under_a_protected_folder(tmp_path):
+    prot = tmp_path / 'server data'; prot.mkdir(); (prot / 'store.pkl').write_text('original'); free = tmp_path / 'free'; free.mkdir()
+    r = _guarded(f"open({str(prot / 'store.pkl')!r}, 'w').write('new')", tmp_path, str(prot))
+    assert r.returncode != 0 and 'PermissionError' in r.stderr and 'protected' in r.stderr
+    assert (prot / 'store.pkl').read_text() == 'original'
+    r = _guarded(f"import os; os.remove({str(prot / 'store.pkl')!r})", tmp_path, str(prot))
+    assert r.returncode != 0 and (prot / 'store.pkl').exists()
+    r = _guarded(f"import os; os.rename({str(free / 'x')!r}, {str(prot / 'store.pkl')!r})", tmp_path, str(prot))
+    assert r.returncode != 0 and (prot / 'store.pkl').read_text() == 'original'
+
+def test_write_guard_allows_reads_other_folders_and_allowed_subfolders(tmp_path):
+    prot = tmp_path / 'repo'; (prot / 'figures').mkdir(parents=True); (prot / 'a.txt').write_text('x'); free = tmp_path / 'free'; free.mkdir()
+    code = (f"open({str(prot / 'a.txt')!r}).read(); open({str(free / 'b.txt')!r}, 'w').write('y'); "
+            f"open({str(prot / 'figures' / 'c.svg')!r}, 'w').write('z')")
+    r = _guarded(code, tmp_path, str(prot), allow=str(prot / 'figures'))
+    assert r.returncode == 0, r.stderr
+    assert (free / 'b.txt').read_text() == 'y' and (prot / 'figures' / 'c.svg').read_text() == 'z'
