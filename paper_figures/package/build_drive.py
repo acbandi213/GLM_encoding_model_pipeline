@@ -51,7 +51,8 @@ def build_code(dest, code_files, replacements, repo, env_dir, commit):
         pkg = os.path.join(tmp, 'package'); os.makedirs(pkg)
         for f in SHIPPED:
             shutil.copyfile(os.path.join(HERE, f), os.path.join(pkg, f))
-        shutil.copytree(os.path.join(HERE, 'tracehook'), os.path.join(pkg, 'tracehook'), ignore=shutil.ignore_patterns('__pycache__'))
+        os.makedirs(os.path.join(pkg, 'tracehook'))         # plain copyfile: exFAT rejects the metadata shutil.copytree copies
+        shutil.copyfile(os.path.join(HERE, 'tracehook', 'sitecustomize.py'), os.path.join(pkg, 'tracehook', 'sitecustomize.py'))
         for f in ('environment.yml', 'requirements.lock.txt'):
             shutil.copyfile(os.path.join(env_dir, f), os.path.join(tmp, f))
         shutil.copyfile(os.path.join(HERE, 'templates', 'gitignore'), os.path.join(tmp, '.gitignore'))
@@ -170,7 +171,8 @@ def real_inputs():
     for src, rel in extra_inputs.extra_files():
         data.setdefault(rel, (src, rel, ''))
     files, reps = export_code.load_lists()
-    return sorted(data.values(), key=lambda d: d[1]), files, reps
+    # what the cached figure runs read goes first, so the figures can be checked while the deeper inputs are still copying
+    return sorted(data.values(), key=lambda d: (d[2] == '', d[1])), files, reps
 
 if __name__ == '__main__':
     args = sys.argv[1:]
