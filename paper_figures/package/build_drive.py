@@ -4,7 +4,7 @@
 
 Resumable: rerun the same command after an interruption; files already copied are skipped.
 """
-import csv, os, shutil, subprocess, sys, tempfile, time
+import csv, os, re, shutil, subprocess, sys, tempfile, time
 from . import copyfiles, export_code, layout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,6 +42,13 @@ def _memory_note():
     return open(p).read().strip() if os.path.exists(p) else \
         '**Memory.** Figures 2, 3, S2 and S3 load a 26 GB data file whole; plan for 64 GB of RAM.'
 
+def _rmtree(path):
+    """Remove a folder. On exFAT, macOS deletes a file's '._' companion along with the file, so a missing entry is not an error."""
+    def onerror(func, p, exc):
+        if not issubclass(exc[0], FileNotFoundError):
+            raise exc[1]
+    shutil.rmtree(path, onerror=onerror)
+
 def build_code(dest, code_files, replacements, repo, env_dir, commit):
     """Export into a temp folder next to dest/code, then swap it in, keeping an existing dest/code/.git."""
     final = os.path.join(dest, 'code')
@@ -61,9 +68,12 @@ def build_code(dest, code_files, replacements, repo, env_dir, commit):
             os.rename(os.path.join(final, '.git'), os.path.join(tmp, '.git'))
         if os.path.isdir(os.path.join(final, '_check')):                 # results of earlier check runs
             os.rename(os.path.join(final, '_check'), os.path.join(tmp, '_check'))
+        old = None
         if os.path.exists(final):
-            shutil.rmtree(final)
+            old = tempfile.mkdtemp(prefix='code.old.', dir=dest); os.rmdir(old); os.rename(final, old)
         os.rename(tmp, final)
+        if old:
+            _rmtree(old)
     except BaseException:
         if os.path.isdir(os.path.join(tmp, '.git')) and not os.path.exists(os.path.join(final, '.git')):
             os.makedirs(final, exist_ok=True); os.rename(os.path.join(tmp, '.git'), os.path.join(final, '.git'))
@@ -84,17 +94,25 @@ def _reference_items(reference_dir, repo):
         items.append((x, 'reference/tables/Supplementary_Table_1.xlsx', ''))
     return items
 
-def _copy_all(dest, items, errors):
+def _copy_all(dest, items, errors, recheck=False):
     """Copy (src, drive path, figures) items; returns manifest rows. Progress is journaled so an interrupted build resumes
-    without re-reading files it already copied and checked."""
+    without re-reading files it already copied and checked. A file is skipped only if an earlier run recorded it with the
+    same source, size and modification time; recheck=True skips nothing and compares every checksum again."""
     journal = os.path.join(dest, 'MANIFEST.progress.csv')
     done = {}
     for p in (os.path.join(dest, 'MANIFEST.csv'), journal):
-        if os.path.exists(p):
+        if os.path.exists(p) and not recheck:
             with open(p, newline='') as f:
                 for r in csv.DictReader(f):
-                    done[r['path']] = r
-    new_journal = not os.path.exists(journal)
+                    if (r.get('bytes') or '').isdigit() and re.fullmatch(r'[0-9a-f]{64}', r.get('sha256') or '') and r.get('mtime'):
+                        done[r['path']] = r                # anything else is a line cut short by an interrupted run
+    new_journal = not os.path.exists(journal) or os.path.getsize(journal) == 0
+    if not new_journal:
+        with open(journal, 'rb') as f:
+            f.seek(-1, os.SEEK_END); cut = f.read(1) != b'\n'
+        if cut:
+            with open(journal, 'a') as f:
+                f.write('\n')
     rows, t0, copied = [], time.time(), 0
     with open(journal, 'a', newline='') as jf:
         w = csv.DictWriter(jf, fieldnames=copyfiles.FIELDS)
@@ -103,20 +121,21 @@ def _copy_all(dest, items, errors):
         for i, (src, rel, figs) in enumerate(items, 1):
             dst = os.path.join(dest, rel)
             try:
-                size, prev = os.path.getsize(src), done.get(rel)
-                if prev and int(prev['bytes']) == size and prev['source'] == src and os.path.isfile(dst) and os.path.getsize(dst) == size:
+                st = os.stat(src); size, mtime, prev = st.st_size, str(st.st_mtime_ns), done.get(rel)
+                if (prev and int(prev['bytes']) == size and prev['source'] == src and prev['mtime'] == mtime
+                        and os.path.isfile(dst) and os.path.getsize(dst) == size):
                     sha = prev['sha256']                           # copied and checked by an earlier run
                 else:
                     size, sha = copyfiles.copy_one(src, dst); copied += size
-                    w.writerow({'path': rel, 'bytes': size, 'sha256': sha, 'source': src, 'figures': figs}); jf.flush()
-                rows.append({'path': rel, 'bytes': size, 'sha256': sha, 'source': src, 'figures': figs})
+                    w.writerow({'path': rel, 'bytes': size, 'sha256': sha, 'source': src, 'figures': figs, 'mtime': mtime}); jf.flush()
+                rows.append({'path': rel, 'bytes': size, 'sha256': sha, 'source': src, 'figures': figs, 'mtime': mtime})
             except OSError as e:
                 errors.append(f'{src} -> {rel}: {e}')
             if i % 100 == 0:
                 print(f'  {i} of {len(items)} files, {copied / 1e9:.1f} GB copied, {(time.time() - t0) / 60:.0f} min', flush=True)
     return rows
 
-def build(dest, data, code_files, replacements, reference_dir, repo=layout.REPO, env_dir=LISTS, only=None):
+def build(dest, data, code_files, replacements, reference_dir, repo=layout.REPO, env_dir=LISTS, only=None, recheck=False):
     """data: (source, drive path[, figures]) tuples. Returns 0 if the drive verifies against its manifest."""
     dest = os.path.abspath(dest)
     if os.path.basename(dest) != 'paper_data':
@@ -140,7 +159,7 @@ def build(dest, data, code_files, replacements, reference_dir, repo=layout.REPO,
     if only in (None, 'code'):
         build_code(dest, code_files, replacements, repo, env_dir, commit[:12])
     if items:
-        rows = _copy_all(dest, items, errors)
+        rows = _copy_all(dest, items, errors, recheck)
         if only is not None and os.path.exists(os.path.join(dest, 'MANIFEST.csv')):     # keep rows of the parts not rebuilt now
             have = {r['path'] for r in rows}
             rows += [r for r in copyfiles.read_manifest(dest) if r['path'] not in have]
@@ -178,4 +197,4 @@ if __name__ == '__main__':
     args = sys.argv[1:]
     only = args[args.index('--only') + 1] if '--only' in args else None
     data, files, reps = real_inputs()
-    sys.exit(build(args[0], data, files, reps, os.path.join(HERE, 'baseline'), only=only))
+    sys.exit(build(args[0], data, files, reps, os.path.join(HERE, 'baseline'), only=only, recheck='--recheck' in args))

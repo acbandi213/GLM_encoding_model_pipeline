@@ -24,3 +24,17 @@ def test_env_overrides(tmp_path):
 def test_missing_data_fails_with_message(tmp_path):
     _, r = _load(tmp_path, version=False)
     assert r.returncode != 0 and 'paper data not found at' in r.stderr and 'set PAPER_DATA' in r.stderr
+
+def test_scratch_cache_is_seeded_with_prepared_inputs_only(tmp_path):
+    cache = tmp_path / 'paper data' / 'cache'
+    for rel in ['behavior_supp/monkey/a.csv', 'processed/_ti_td_snccgp_conflict_cache/pairs_epochs.pkl', 'processed/_paper_data_store/x.pkl']:
+        (cache / rel).parent.mkdir(parents=True, exist_ok=True); (cache / rel).write_text('d')
+    scratch = tmp_path / 'scratch'
+    _, r = _load(tmp_path, env={'PAPER_CACHE': str(scratch)}); assert r.returncode == 0, r.stderr
+    assert (scratch / 'behavior_supp' / 'monkey' / 'a.csv').read_text() == 'd'
+    assert (scratch / 'processed' / '_ti_td_snccgp_conflict_cache' / 'pairs_epochs.pkl').exists()
+    assert not (scratch / 'processed' / '_paper_data_store').exists()
+    (scratch / 'behavior_supp' / 'monkey' / 'a.csv').write_text('mine')
+    _load_again = subprocess.run([sys.executable, '-c', 'import paper_paths'], cwd=tmp_path / 'paper data' / 'code',
+                                 env=dict(os.environ, PAPER_CACHE=str(scratch)), capture_output=True, text=True)
+    assert _load_again.returncode == 0 and (scratch / 'behavior_supp' / 'monkey' / 'a.csv').read_text() == 'mine'

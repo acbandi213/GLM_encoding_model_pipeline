@@ -44,3 +44,33 @@ def test_stops_when_drive_is_too_small(tmp_path, monkeypatch):
     monkeypatch.setattr(B, '_free_bytes', lambda p: 2)
     with pytest.raises(SystemExit, match='space'):
         B.build(str(dest), [(str(src / 'd.bin'), 'mouse/d.bin', '')], ['pkg/a.py'], [], str(ref), repo=str(repo), env_dir=str(env))
+
+def test_source_changed_at_same_size_is_recopied(tmp_path):
+    repo, src, ref, env, dest = _setup(tmp_path); data = [(str(src / 'd.bin'), 'mouse/d.bin', '')]
+    B.build(str(dest), data, ['pkg/a.py'], [], str(ref), repo=str(repo), env_dir=str(env))
+    (src / 'd.bin').write_bytes(b'DATA'); os.utime(src / 'd.bin', ns=(1, 1))
+    assert B.build(str(dest), data, ['pkg/a.py'], [], str(ref), repo=str(repo), env_dir=str(env)) == 0
+    assert (dest / 'mouse' / 'd.bin').read_bytes() == b'DATA'
+
+def test_recheck_repairs_a_corrupted_copy(tmp_path):
+    repo, src, ref, env, dest = _setup(tmp_path); data = [(str(src / 'd.bin'), 'mouse/d.bin', '')]
+    B.build(str(dest), data, ['pkg/a.py'], [], str(ref), repo=str(repo), env_dir=str(env))
+    (dest / 'mouse' / 'd.bin').write_bytes(b'dXta')
+    assert B.build(str(dest), data, ['pkg/a.py'], [], str(ref), repo=str(repo), env_dir=str(env), recheck=True) == 0
+    assert (dest / 'mouse' / 'd.bin').read_bytes() == b'data'
+
+def test_cut_off_journal_line_does_not_stop_a_resume(tmp_path):
+    repo, src, ref, env, dest = _setup(tmp_path); data = [(str(src / 'd.bin'), 'mouse/d.bin', ''), (str(src / 'e.bin'), 'mouse/e.bin', '')]
+    dest.mkdir(parents=True); (dest / 'MANIFEST.progress.csv').write_text('path,bytes,sha256,source,figures\nmouse/d.bin,4mouse/e.bin,4,abc,/s,\nmouse/e.bin,4')
+    assert B.build(str(dest), data, ['pkg/a.py'], [], str(ref), repo=str(repo), env_dir=str(env)) == 0
+    assert C.verify(str(dest)) == []
+
+def test_rmtree_tolerates_entries_that_vanish(tmp_path, monkeypatch):
+    d = tmp_path / 'x'; d.mkdir(); (d / 'a.py').write_text('1'); (d / '._a.py').write_text('1')
+    real = os.unlink
+    def unlink(p, *a, **k):
+        real(p, *a, **k)
+        if os.path.basename(p) == 'a.py':
+            real('._a.py', *a, **k)                    # what macOS does on exFAT
+    monkeypatch.setattr(os, 'unlink', unlink)
+    B._rmtree(str(d)); assert not d.exists()

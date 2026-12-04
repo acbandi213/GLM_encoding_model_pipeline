@@ -28,8 +28,10 @@ The second command prints one line per figure: `MATCH` when every number in the 
 reference in `reference/tables/`, or `DIFFERS` with a file listing the values that changed. The panels are written to
 `code/paper_figures/figures/`; the originals are in `reference/figures/` for a side-by-side look.
 
-`python -m package.check_reproduction --no-cache` ignores `cache/` and recomputes everything from the input data. It takes
-many hours.
+`python -m package.check_reproduction --no-cache` ignores `cache/` and recomputes everything the notebooks compute from the
+input data. It takes many hours. Two things are always read as shipped, because separate preparation steps made them: the
+per-session behavior tables and conflict-block trial pairs (in `cache/behavior_supp/` and
+`cache/processed/_ti_td_snccgp_conflict_cache/`), and the network-model results in `rnn/ed_cache/`.
 
 {memory}
 

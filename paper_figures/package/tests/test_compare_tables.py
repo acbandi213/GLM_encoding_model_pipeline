@@ -47,3 +47,8 @@ def test_rounded_text_allows_one_unit_in_the_last_printed_digit(tmp_path):
     a = _w(tmp_path, 'a.csv', _mod(0, 'Statistic', 'slope = -0.100 per 10%, r = -0.570'))
     assert compare(a, _w(tmp_path, 'b.csv', _mod(0, 'Statistic', 'slope = -0.100 per 10%, r = -0.571')))['match']
     assert not compare(a, _w(tmp_path, 'c.csv', _mod(0, 'Statistic', 'slope = -0.100 per 10%, r = -0.575')))['match']
+
+def test_whole_number_inside_text_must_be_identical(tmp_path):
+    a = _mod(0, 'Statistic', '-9.5 [-18.8, -0.2] % (9 animals)')
+    assert compare(_w(tmp_path, 'a.csv', a), _w(tmp_path, 'b.csv', _mod(0, 'Statistic', '-9.4 [-18.9, -0.1] % (9 animals)')))['match']
+    assert not compare(_w(tmp_path, 'a.csv', a), _w(tmp_path, 'c.csv', _mod(0, 'Statistic', '-9.5 [-18.8, -0.2] % (8 animals)')))['match']

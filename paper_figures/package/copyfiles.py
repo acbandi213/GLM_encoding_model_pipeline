@@ -1,7 +1,7 @@
 """Checksummed, resumable file copy and the drive manifest (MANIFEST.csv)."""
 import csv, hashlib, os
 
-FIELDS = ['path', 'bytes', 'sha256', 'source', 'figures']
+FIELDS = ['path', 'bytes', 'sha256', 'source', 'figures', 'mtime']     # mtime: of the source, in ns, when it was copied
 _BLOCK = 8 * 1024 * 1024
 _SKIP_FILES = {'.DS_Store'}
 _SKIP_DIRS = {'.Spotlight-V100', '.fseventsd', '.Trashes', '.TemporaryItems'}

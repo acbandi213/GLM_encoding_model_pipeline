@@ -39,7 +39,8 @@ the statistics table to `paper_figures/tables/`.
 | `extra_*` | four additional analyses that are not numbered figures | minutes to 1 h |
 
 Run `figure_4` before `figure_s4`, `figure_s5` and `extra_cross_species_index`, and `figure_s7` before `figure_s8`; the
-check script already does. `paper_figures/README.md` has the full notes on each figure.
+check script already does when it runs every notebook. To recompute a single notebook without the shipped caches, use
+`--cache-dir DIR` with the same folder each time, so it finds what the earlier notebooks left there. `paper_figures/README.md` has the full notes on each figure.
 
 {memory}
 
@@ -70,3 +71,8 @@ Only the Figure 4 / S4 / S5 cache is keyed by its settings. The other caches are
 so without this a changed analysis would silently return the shipped result. With `PAPER_CACHE` set, everything is
 recomputed from the input data into your folder and the shipped caches stay as they are. A new analysis window needs
 `00_data_build` to be run first.
+
+Two exceptions. The per-session behavior tables and the conflict-block trial pairs come from separate preparation steps, so
+they are copied into your folder unchanged. The network-model figures (`figure_s7`, `figure_s8`) read finished results from
+`rnn/ed_cache/` whatever `PAPER_CACHE` is; changing a setting in `multitask_ti_td/ed_compute.py` does not recompute them,
+because the trained networks are not on the drive.

@@ -6,6 +6,7 @@ Run from the code folder:
     python -m package.check_reproduction                     # rerun every figure (shipped caches used), compare the numbers
     python -m package.check_reproduction figure_2 figure_s2  # only these
     python -m package.check_reproduction --no-cache          # recompute everything from the input data (many hours)
+    python -m package.check_reproduction --cache-dir DIR figure_4   # the same, reusing what earlier runs left in DIR
 """
 import argparse, csv, os, sys, time
 
@@ -14,7 +15,10 @@ CODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('notebooks', nargs='*', help='notebook names, e.g. figure_2 (default: all)')
-    ap.add_argument('--no-cache', action='store_true', help='ignore the shipped caches and recompute from the input data')
+    ap.add_argument('--no-cache', action='store_true', help='ignore the shipped caches and recompute from the input data (run all notebooks, or use --cache-dir: '
+                         'later notebooks need what 00_data_build and figure_4 leave in the cache)')
+    ap.add_argument('--cache-dir', metavar='DIR', default=None,
+                    help='like --no-cache, but keep the recomputed intermediates in DIR so later runs can reuse them')
     ap.add_argument('--verify-drive', action='store_true', help='only check the data files against MANIFEST.csv')
     ap.add_argument('--quick', action='store_true', help='with --verify-drive: sizes only, no checksums')
     ap.add_argument('--rtol', type=float, default=None, help='relative tolerance (default 1e-6, or 1e-4 with --no-cache)')
@@ -23,7 +27,10 @@ def main(argv=None):
 
     from . import compare_tables, figures, trace
     sys.path.insert(0, CODE)
-    if a.no_cache:
+    if a.cache_dir:
+        a.no_cache = True
+        os.environ['PAPER_CACHE'] = os.path.abspath(a.cache_dir)
+    elif a.no_cache:
         os.environ['PAPER_CACHE'] = os.path.join(CODE, '_check', 'cache_' + time.strftime('%Y%m%d_%H%M%S'))
     import paper_paths
 

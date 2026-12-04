@@ -45,3 +45,9 @@ def test_verify_drive_reports_a_missing_file(tmp_path):
     root, code = _tree(tmp_path)
     (root / 'MANIFEST.csv').write_text('path,bytes,sha256,source,figures\nmouse/a.bin,3,x,/s,\n')
     r = _check(code, '--verify-drive'); assert r.returncode == 1 and 'missing: mouse/a.bin' in r.stdout
+
+def test_cache_dir_reuses_a_named_scratch_cache(tmp_path):
+    root, code = _tree(tmp_path); mine = tmp_path / 'my cache'
+    r = _check(code, 'figure_2', '--cache-dir', str(mine))
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (code / 'cache_used.txt').read_text() == str(mine) and 'tolerance: 0.0001' in r.stdout

@@ -25,7 +25,7 @@ def _close(a, b, rtol, atol):
 
 def _cell(a, b, rtol, atol):
     """Compare two cells: numbers numerically, text exactly except that numbers printed inside it are compared as
-    numbers (a rounded number may differ by one unit in its last printed digit)."""
+    numbers (a rounded decimal may differ by one unit in its last printed digit; whole numbers must be identical)."""
     fa, fb = _num(a), _num(b)
     if fa is not None and fb is not None:
         return _close(fa, fb, rtol, atol)
@@ -38,8 +38,8 @@ def _cell(a, b, rtol, atol):
     for x, y in zip(na, nb):
         if x == y:
             continue
-        dec = max(len(s.split('e')[0].split('E')[0].partition('.')[2]) for s in (x, y))
-        if 'e' in (x + y).lower() or abs(float(x) - float(y)) > 10 ** -dec * 1.0001:
+        dec = max(len(s.partition('.')[2]) for s in (x, y))
+        if 'e' in (x + y).lower() or '.' not in x or '.' not in y or abs(float(x) - float(y)) > 10 ** -dec * 1.0001:
             return False, _rel(float(x), float(y))
         worst = max(worst, _rel(float(x), float(y)))
     return True, worst
