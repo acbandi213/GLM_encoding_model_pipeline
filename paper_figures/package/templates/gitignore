@@ -6,3 +6,5 @@ __pycache__/
 *.pyc
 figures/
 ._*
+paper_figures/tables/*.csv
+paper_figures/tables/*.xlsx
