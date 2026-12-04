@@ -27,13 +27,16 @@ def test_missing_data_fails_with_message(tmp_path):
 
 def test_scratch_cache_is_seeded_with_prepared_inputs_only(tmp_path):
     cache = tmp_path / 'paper data' / 'cache'
-    for rel in ['behavior_supp/monkey/a.csv', 'processed/_ti_td_snccgp_conflict_cache/pairs_epochs.pkl', 'processed/_paper_data_store/x.pkl']:
+    for rel in ['behavior_supp/monkey/a.csv', 'processed/_ti_td_snccgp_conflict_cache/pairs_epochs.pkl', 'processed/_paper_data_store/x.pkl',
+                'processed/_ti_td_snccgp_dial_cache/fef_probe_crosswalk_labels.csv', 'processed/_ti_td_snccgp_dial_cache/mouse_index.csv']:
         (cache / rel).parent.mkdir(parents=True, exist_ok=True); (cache / rel).write_text('d')
     scratch = tmp_path / 'scratch'
     _, r = _load(tmp_path, env={'PAPER_CACHE': str(scratch)}); assert r.returncode == 0, r.stderr
     assert (scratch / 'behavior_supp' / 'monkey' / 'a.csv').read_text() == 'd'
     assert (scratch / 'processed' / '_ti_td_snccgp_conflict_cache' / 'pairs_epochs.pkl').exists()
     assert not (scratch / 'processed' / '_paper_data_store').exists()
+    dial = scratch / 'processed' / '_ti_td_snccgp_dial_cache'
+    assert (dial / 'fef_probe_crosswalk_labels.csv').read_text() == 'd' and not (dial / 'mouse_index.csv').exists()
     (scratch / 'behavior_supp' / 'monkey' / 'a.csv').write_text('mine')
     _load_again = subprocess.run([sys.executable, '-c', 'import paper_paths'], cwd=tmp_path / 'paper data' / 'code',
                                  env=dict(os.environ, PAPER_CACHE=str(scratch)), capture_output=True, text=True)

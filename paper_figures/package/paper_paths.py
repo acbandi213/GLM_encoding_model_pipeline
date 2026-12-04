@@ -17,15 +17,19 @@ os.makedirs(CACHE, exist_ok=True)
 
 # Intermediates that are made by separate preparation steps, not by the figure notebooks. A scratch cache starts with a
 # copy of these; everything else in the cache is recomputed by the notebooks when it is missing.
-PREPARED = [os.path.join('behavior_supp'), os.path.join('processed', '_ti_td_snccgp_conflict_cache')]
+PREPARED = ['behavior_supp', os.path.join('processed', '_ti_td_snccgp_conflict_cache'),
+            os.path.join('processed', '_ti_td_snccgp_dial_cache', 'fef_probe_crosswalk_labels.csv')]
 
 def _seed(shipped, cache):
     import shutil
     for rel in PREPARED:
         src, dst = os.path.join(shipped, rel), os.path.join(cache, rel)
-        if not os.path.isdir(src) or os.path.exists(dst):
+        if os.path.exists(dst) or not os.path.exists(src):
             continue
         tmp = dst + '.seeding'
+        if os.path.isfile(src):
+            os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(src, tmp); os.replace(tmp, dst)
+            continue
         for d, _, files in os.walk(src):
             out = os.path.join(tmp, os.path.relpath(d, src)); os.makedirs(out, exist_ok=True)
             for f in files:

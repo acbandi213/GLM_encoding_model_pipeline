@@ -5,7 +5,7 @@ Run from the code folder:
     python -m package.check_reproduction --verify-drive      # every data file present and uncorrupted?
     python -m package.check_reproduction                     # rerun every figure (shipped caches used), compare the numbers
     python -m package.check_reproduction figure_2 figure_s2  # only these
-    python -m package.check_reproduction --no-cache          # recompute everything from the input data (many hours)
+    python -m package.check_reproduction --no-cache          # recompute everything from the input data (about an hour)
     python -m package.check_reproduction --cache-dir DIR figure_4   # the same, reusing what earlier runs left in DIR
 """
 import argparse, csv, os, sys, time
