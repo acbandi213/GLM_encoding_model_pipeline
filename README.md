@@ -579,6 +579,21 @@ Standard 9 groups (14 with coupling):
 **With coupling** (+5 groups):
 - **network_pc1** through **network_pc5** - Population coupling predictors
 
+### Event timing (mouse)
+
+The default, `GLM_EVENT_TIMING=paper`, is the timing of the published fits. `GLM_EVENT_TIMING=fixed` corrects five problems:
+
+1. The turn is marked at arm entry. The original rule needs a lateral speed above 20 and finds no turn on slow trials.
+2. Missing position and velocity samples are interpolated. Originally they switch the position-based predictors off.
+3. Turn predictors start before the turn and continue until about 3 s after it (9 bumps per side). Originally they cover only the first second after it, and the prediction falls too fast when they end.
+4. Outcome predictors are anchored at the trial end and blurred in time like the activity (SD 5 frames). Originally the first one starts about 0.6 s too early, and the prediction jumps in one frame at the trial end.
+5. The choice place fields fade out over 0.64 s after the turn. Originally they are cut off in one frame, which puts a step in the predicted activity.
+
+`GLM_TURN_FADE` changes the length of the fade (seconds, 0 = cut off in one frame). It has no effect on the `paper` timing.
+
+With `fixed`, stacked data and fits go to `{GLM_BASE_DATA_PATH}_fixed_timing`, so published fits are never overwritten.
+Checks: `pytest testing/test_event_timing.py`.
+
 ---
 
 ## File Descriptions
