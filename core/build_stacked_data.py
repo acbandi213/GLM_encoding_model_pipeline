@@ -22,6 +22,7 @@ if GLM_DIR not in sys.path:
 
 from core.session_pipeline import (
     BASE_DATA_PATH,
+    RAW_DATA_PATH,
     extract_data,
     generate_predictors,
     stack_design_matrices,
@@ -38,7 +39,7 @@ def build_stacked_for_one_session(mouse_ID, date, metric='deconv'):
     # For VACANT sessions, keep the _1 suffix in the filesystem path
     # (it's part of the actual directory name)
     session_dir = os.path.join(BASE_DATA_PATH, mouse_ID, date)
-    dict_path = os.path.join(session_dir, 'glm_data_dict.pkl.gz')
+    dict_path = os.path.join(RAW_DATA_PATH, mouse_ID, date, 'glm_data_dict.pkl.gz')
     stacked_path = os.path.join(session_dir, 'glm_data_stacked.pkl')
     
     # Debug: print the actual path we're checking

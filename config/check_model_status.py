@@ -27,7 +27,7 @@ from config.session_registry_multisensory import (
     PPC_VACANT,
 )
 
-from core.paths import BASE_DATA_PATH
+from core.paths import BASE_DATA_PATH, RAW_DATA_PATH
 
 # Model file patterns and their result directories
 # Each model saves to its own directory: {MODEL_NAME}_results/
@@ -118,7 +118,7 @@ def check_session_status(mouse_id, date, dataset_type='avc', verbose=False):
     session_dir = Path(BASE_DATA_PATH) / mouse_id / date
     
     status = {
-        'has_dict': (session_dir / 'glm_data_dict.pkl.gz').exists(),
+        'has_dict': (Path(RAW_DATA_PATH) / mouse_id / date / 'glm_data_dict.pkl.gz').exists(),
         'has_stacked': (session_dir / 'glm_data_stacked.pkl').exists(),
         'completed_models': {},
         'model_files': {},

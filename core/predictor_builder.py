@@ -9,6 +9,7 @@ from raw behavioural / movement data stored in glm_data_dict.
 
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.ndimage import gaussian_filter1d
 
 
 def create_cosine_bumps(x, centers, widths):
@@ -39,6 +40,49 @@ def create_cosine_bumps(x, centers, widths):
                         (np.abs(x_reshape - cent) < w / 2)
 
     return bases
+
+
+def create_warped_bumps(x, knots):
+    """
+    Raised cosine bumps at unequally spaced centers knots[1:-1]. Each bump rises
+    from the knot before it and falls to the knot after it, so the bumps add up
+    to one between the first and the last center.
+    """
+    x = np.asarray(x, dtype=float).reshape(-1)
+    bases = np.zeros((len(x), len(knots) - 2))
+    for i, (lo, mid, hi) in enumerate(zip(knots[:-2], knots[1:-1], knots[2:])):
+        up, down = (x >= lo) & (x < mid), (x >= mid) & (x < hi)
+        bases[up, i] = 0.5 - 0.5 * np.cos(np.pi * (x[up] - lo) / (mid - lo))
+        bases[down, i] = 0.5 + 0.5 * np.cos(np.pi * (x[down] - mid) / (hi - mid))
+    return bases
+
+
+def fill_missing(x):
+    """Linear interpolation over NaN samples of a 1-D trace (edges take the nearest recorded value)."""
+    x = np.asarray(x, dtype=float).flatten()
+    bad = np.isnan(x)
+    if bad.any() and not bad.all():
+        x[bad] = np.interp(np.flatnonzero(bad), np.flatnonzero(~bad), x[~bad])
+    return x
+
+
+def find_arm_entry(movement, choice, iti_start, x_thresh=1.0):
+    """
+    Turn frame = arm entry: the first frame of the last run, before the trial
+    end, in which the mouse is displaced sideways by more than `x_thresh`
+    toward the chosen side (choice 0 = left = negative x, 1 = right).
+
+    Needs only the position, not a lateral speed, so slow turns are found too.
+    If the mouse is not in the chosen arm on the last frame before `iti_start`,
+    the trial end (`iti_start`) is returned.
+    """
+    if 'x_position' not in movement:
+        raise ValueError("event_timing='fixed' needs movement['x_position'] "
+                         "(or an explicit events['turn_onset'])")
+    side = 1.0 if choice == 1 else -1.0
+    x = fill_missing(movement['x_position'])[:iti_start] * side
+    outside = np.flatnonzero(~(x > x_thresh))
+    return int(outside[-1]) + 1 if outside.size else 0
 
 
 class GLMPredictorBuilder:
@@ -144,7 +188,38 @@ class GLMPredictorBuilder:
         #   into one group named ``choice``.
         include_combined_stimulus=False,
         include_combined_choice=False,
+        # ── Event timing (mouse) ─────────────────────────────────────────
+        # 'paper' : timing used for the published fits.
+        # 'fixed' : (1) turn = arm entry (see find_arm_entry) instead of a
+        #           lateral-speed threshold that misses slow turns;
+        #           (2) missing position / velocity samples are interpolated
+        #           instead of switching the position-based predictors off;
+        #           (3) turn predictors start before the turn and end about 3 s
+        #           after it: bumps from -turn_window to +turn_window, then
+        #           wider ones set by turn_tail;
+        #           (4) outcome predictors are anchored at reward_frame and
+        #           blurred like the activity (outcome_smooth_sigma).
+        event_timing='paper',
+        arm_x_thresh=1.0,
+        # 'fixed' only: seconds over which the choice place fields fade out
+        # after the turn. 0 = switched off within one frame.
+        turn_fade=0.64,
+        # 'fixed' only: frames after the turn of the last, wider turn bumps;
+        # the final value is where the last bump reaches zero.
+        turn_tail=(22, 32, 46),
+        # 'fixed' only: SD (frames) of the Gaussian blur of the outcome bumps.
+        # Use the same value as for the activity (Y_SMOOTH_SIGMA); without it
+        # the prediction jumps in one frame at the trial end. 0 = no blur.
+        outcome_smooth_sigma=5,
     ):
+        if event_timing not in ('paper', 'fixed'):
+            raise ValueError(f"event_timing must be 'paper' or 'fixed', got {event_timing!r}")
+        self.event_timing = event_timing
+        self.arm_x_thresh = arm_x_thresh
+        self.turn_fade = turn_fade
+        self.turn_tail = tuple(turn_tail)
+        self.outcome_smooth_sigma = outcome_smooth_sigma
+
         self.sampling_rate = sampling_rate
 
         self.n_pos_bases = n_pos_bases
@@ -205,6 +280,10 @@ class GLMPredictorBuilder:
             iti_start = events.get("iti_start")
             if iti_start is not None:
                 events["reward_frame"] = iti_start + self.outcome_offset_from_iti
+
+        if "turn_onset" not in events and self.event_timing == 'fixed':
+            events["turn_onset"] = find_arm_entry(
+                movement, trial.get("choice", 0), events["iti_start"], self.arm_x_thresh)
 
         if "turn_onset" not in events:
             y_pos = np.asarray(movement.get("y_position", [])).flatten()
@@ -428,6 +507,23 @@ class GLMPredictorBuilder:
 
         return pred, names
 
+    def _place_fields_until_turn(self, y, centers, widths, turn_frame):
+        """Place fields along the stem, switched off (or faded out) at the turn."""
+        n_frames = len(y)
+        if self.event_timing == 'fixed':
+            y = np.minimum(y, self.stem_y_max)   # keep the last field on until the turn
+        bases = np.nan_to_num(create_cosine_bumps(y, centers, widths), nan=0.0)
+        if self.event_timing == 'fixed' and self.turn_fade > 0:
+            # hold the last position before the turn while the fields fade out
+            bases[turn_frame:, :] = bases[max(turn_frame - 1, 0)]
+            t = np.arange(n_frames) - turn_frame
+            n_fade = round(self.turn_fade * self.sampling_rate)
+            gain = 0.5 * (1 + np.cos(np.pi * np.clip((t + 1) / (n_fade + 1), 0, 1)))
+            return bases * gain[:, None]
+        if turn_frame < n_frames:
+            bases[turn_frame:, :] = 0.0
+        return bases
+
     def _build_spatial_choice_trial(self, movement, n_frames, choice, turn_frame):
         """
         Spatial choice place fields (0-500, TRUNCATED at turn_onset).
@@ -450,11 +546,7 @@ class GLMPredictorBuilder:
 
         x = y_pos[:n_frames].astype(float)
 
-        place_bases = create_cosine_bumps(x, centers, widths)
-        place_bases = np.nan_to_num(place_bases, nan=0.0)
-
-        if turn_frame < n_frames:
-            place_bases[turn_frame:, :] = 0.0
+        place_bases = self._place_fields_until_turn(x, centers, widths, turn_frame)
 
         pred = np.zeros((n_frames, 2 * n_pf))
         names = [f"place_left_{i+1}"  for i in range(n_pf)] + \
@@ -484,9 +576,17 @@ class GLMPredictorBuilder:
             widths = np.full(n_b, spacing * self.temporal_bump_width_ratio)
 
         time_from_turn = np.arange(n_frames, dtype=float) - turn_frame
-        time_from_turn[time_from_turn < 0] = np.nan
+        if self.event_timing == 'fixed':
+            # same bump spacing, mirrored to cover the approach to the turn,
+            # then wider bumps until turn_tail[-1] frames after it
+            centers = np.linspace(-window_frames, window_frames, 2 * n_b - 1)
+            knots = np.r_[2 * centers[0] - centers[1], centers, self.turn_tail]
+            temporal_bases = create_warped_bumps(time_from_turn, knots)
+            n_b = temporal_bases.shape[1]
+        else:
+            time_from_turn[time_from_turn < 0] = np.nan
+            temporal_bases = create_cosine_bumps(time_from_turn, centers, widths)
 
-        temporal_bases = create_cosine_bumps(time_from_turn, centers, widths)
         temporal_bases = np.nan_to_num(temporal_bases, nan=0.0)
 
         pred = np.zeros((n_frames, 2 * n_b))
@@ -518,8 +618,19 @@ class GLMPredictorBuilder:
         widths = np.full(n_b, spacing * self.temporal_bump_width_ratio)
 
         time_from_reward = np.arange(n_frames, dtype=float) - reward_frame
-        temporal_bases = create_cosine_bumps(time_from_reward, centers, widths)
-        temporal_bases = np.nan_to_num(temporal_bases, nan=0.0)
+        if self.event_timing == 'fixed':
+            # built on a padded time axis so the blur has no edge effects
+            pad = int(4 * self.outcome_smooth_sigma) + 1
+            t = np.arange(-pad, n_frames + pad, dtype=float) - reward_frame
+            t[t < 0] = np.nan
+            temporal_bases = np.nan_to_num(create_cosine_bumps(t, centers, widths), nan=0.0)
+            if self.outcome_smooth_sigma > 0:
+                temporal_bases = gaussian_filter1d(
+                    temporal_bases, self.outcome_smooth_sigma, axis=0)
+            temporal_bases = temporal_bases[pad:pad + n_frames]
+        else:
+            temporal_bases = create_cosine_bumps(time_from_reward, centers, widths)
+            temporal_bases = np.nan_to_num(temporal_bases, nan=0.0)
 
         pred = np.zeros((n_frames, 2 * n_b))
         names = ([f"outcome_correct_t{i+1}" for i in range(n_b)] +
@@ -686,10 +797,7 @@ class GLMPredictorBuilder:
             y_pos = np.pad(y_pos, (0, n_frames - y_pos.size), constant_values=np.nan)
         x = y_pos[:n_frames].astype(float)
 
-        place_bases = create_cosine_bumps(x, centers, widths)
-        place_bases = np.nan_to_num(place_bases, nan=0.0)
-        if turn_frame < n_frames:
-            place_bases[turn_frame:, :] = 0.0
+        place_bases = self._place_fields_until_turn(x, centers, widths, turn_frame)
 
         vis_pred   = np.zeros((n_frames, 2 * n_pf))
         audio_pred = np.zeros((n_frames, 2 * n_pf))
@@ -814,7 +922,8 @@ class GLMPredictorBuilder:
             turn_pred,     turn_names     = self._build_turn_onset_trial(n_frames, turn_frame, choice)
             pre_turn_pred, pre_turn_names = self._build_pre_turn_trial(n_frames, turn_frame, choice)
         else:
-            n_t = self.n_turn_bases
+            n_t = (2 * self.n_turn_bases - 2 + len(self.turn_tail)
+                   if self.event_timing == 'fixed' else self.n_turn_bases)
             n_p = self.n_pre_turn_bases
             turn_pred = np.zeros((n_frames, 2 * n_t))
             turn_names = ([f"turn_left_t{i+1}"      for i in range(n_t)] +
@@ -858,6 +967,8 @@ class GLMPredictorBuilder:
             trial_data = glm_data_dict[trial_idx]
 
             movement = trial_data.get("movement", {})
+            if self.event_timing == 'fixed':
+                movement = {k: fill_missing(v) for k, v in movement.items()}
             events_raw = trial_data.get("events", {})
 
             if "trial_length" in events_raw:

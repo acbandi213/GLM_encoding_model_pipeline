@@ -38,11 +38,11 @@ if _MODULE_DIR not in sys.path:
 
 import core.glm_class as glm_class
 from core.glm_class import make_prediction, deviance
-from core.predictor_builder import GLMPredictorBuilder, create_cosine_bumps
+from core.predictor_builder import GLMPredictorBuilder, create_cosine_bumps, find_arm_entry
 from sklearn.decomposition import PCA as _SklearnPCA
 from scipy.ndimage import gaussian_filter1d
 
-from core.paths import BASE_DATA_PATH
+from core.paths import BASE_DATA_PATH, RAW_DATA_PATH, EVENT_TIMING, TURN_FADE
 
 # Y scaling applied when loading stacked data.
 # Raw deconvolved values are tiny floats (~0.001–0.01 events/frame).
@@ -67,7 +67,7 @@ MODEL_1_DIR = 'Model_1_results'
 
 def extract_data(mouse_ID, date):
     """Load glm_data_dict (per-trial dict) from compressed pickle."""
-    save_path = f'{BASE_DATA_PATH}/{mouse_ID}/{date}/glm_data_dict.pkl.gz'
+    save_path = f'{RAW_DATA_PATH}/{mouse_ID}/{date}/glm_data_dict.pkl.gz'
     with gzip.open(save_path, 'rb') as f:
         glm_data_dict = pickle.load(f)
     return glm_data_dict
@@ -105,6 +105,9 @@ def save_glm_data(X, Y, design_matrices, predictor_names, predictor_info,
         'mouse_ID': mouse_ID,
         'date': date,
     }
+    if EVENT_TIMING != 'paper':
+        glm_data['builder_params'].update(event_timing=EVENT_TIMING, turn_fade=TURN_FADE,
+                                         outcome_smooth_sigma=Y_SMOOTH_SIGMA)
 
     save_path = os.path.join(save_dir, 'glm_data_stacked.pkl')
     print(f'Saving GLM data to: {save_path}')
@@ -223,6 +226,9 @@ def generate_predictors(glm_data_dict, plot_predictors=False, include_velocity=T
         include_spatial_choice=True,
         include_turn_onset=True,
         include_reward=True,
+        event_timing=EVENT_TIMING,
+        turn_fade=TURN_FADE,
+        outcome_smooth_sigma=Y_SMOOTH_SIGMA,
     )
 
     design_matrices, predictor_names, predictor_info = builder.build_design_matrices(glm_data_dict)
@@ -315,6 +321,8 @@ def stack_design_matrices(glm_data_dict, design_matrices, predictor_info,
         # turn_frame — use stored event if available, otherwise derive from kinematics
         if 'turn_onset' in events:
             turn_f = int(events['turn_onset'])
+        elif EVENT_TIMING == 'fixed':
+            turn_f = find_arm_entry(movement, choice, events['iti_start'])
         else:
             x_vel  = np.asarray(movement.get('x_velocity', [])).flatten()
             turn_f = n_frames - 1   # fallback
